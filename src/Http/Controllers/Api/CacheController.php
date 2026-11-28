@@ -72,7 +72,11 @@ class CacheController extends ApiBaseController
     public function clearSiteConfig(Request $request)
     {
         $context = $request->input('site') ?? $request->header('x-site');
-        
+
+        if (empty($context) || !preg_match('/^[a-zA-Z0-9._-]+$/', (string) $context)) {
+            return response()->json(['message' => 'Valid site context is required', 'status' => Response::HTTP_BAD_REQUEST], Response::HTTP_BAD_REQUEST);
+        }
+
         // Match keys with this context. Using * prefix to handle Laravel cache prefix.
         $prefix = RedisCacheManager::getApiPrefix();
         $pattern = "*{$prefix}" . CacheKeys::SITE_CONFIGS . "_{$context}_*";
@@ -98,7 +102,11 @@ class CacheController extends ApiBaseController
     public function clearLoadData(Request $request) 
     {
         $context = $request->input('site') ?? $request->header('x-site');
-        
+
+        if (empty($context) || !preg_match('/^[a-zA-Z0-9._-]+$/', (string) $context)) {
+            return response()->json(['message' => 'Valid site context is required', 'status' => Response::HTTP_BAD_REQUEST], Response::HTTP_BAD_REQUEST);
+        }
+
         // Match keys with this context. Using * prefix to handle Laravel cache prefix.
         $prefix = RedisCacheManager::getApiPrefix();
         $pattern = "*{$prefix}" . CacheKeys::LOAD_DATA . "_{$context}_*";

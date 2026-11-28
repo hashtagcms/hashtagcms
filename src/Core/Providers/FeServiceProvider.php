@@ -13,52 +13,45 @@ use HashtagCms\Core\Main\SessionManager;
 class FeServiceProvider extends ServiceProvider
 {
     /**
+     * Register per-request scoped services so mutable request state
+     * never leaks across requests (e.g. under Octane or multi-request tests).
+     *
+     * @return void
+     */
+    public function register()
+    {
+        $this->app->scoped('HashtagCms', function () {
+            return new Common();
+        });
+
+        $this->app->scoped('HashtagCmsInfoLoader', function () {
+            return new InfoLoader();
+        });
+
+        $this->app->scoped('HashtagCmsModuleLoader', function () {
+            return new ModuleLoader();
+        });
+
+        $this->app->scoped('HashtagCmsLayoutManager', function () {
+            return new LayoutManager();
+        });
+
+        $this->app->scoped('HashtagCmsCache', function () {
+            return new SessionManager();
+        });
+
+        $this->app->scoped('HashtagCmsDataLoader', function () {
+            return new DataLoader();
+        });
+    }
+
+    /**
      * Bootstrap services.
      *
      * @return void
      */
     public function boot()
     {
-
-        //This will have useful things
-        $this->app->singleton('HashtagCms', function () {
-            return new Common();
-        });
-
-        $this->app->singleton('HashtagCmsInfoLoader', function () {
-            return new InfoLoader();
-        });
-
-        $this->app->singleton('HashtagCmsModuleLoader', function () {
-            return new ModuleLoader();
-        });
-
-        $this->app->singleton('HashtagCmsLayoutManager', function () {
-            return new LayoutManager();
-        });
-
-        $this->app->singleton('HashtagCmsCache', function () {
-            return new SessionManager();
-        });
-
-        $this->app->singleton('HashtagCmsDataLoader', function () {
-            return new DataLoader();
-        });
-
-    }
-
-    /**
-     * Register services.
-     *
-     * @return void
-     */
-    public function register()
-    {
-
-    }
-
-    public function process()
-    {
-
+        //
     }
 }

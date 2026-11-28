@@ -101,7 +101,9 @@ class LayoutManager extends Results
                 return $allData;
             }
             if (isset($allData['totalModules']) && $allData['totalModules'] == 0) {
-                exit(config('hashtagcms.message.zeroModuleSelected'));
+                throw new \Illuminate\Http\Exceptions\HttpResponseException(
+                    response(config('hashtagcms.message.zeroModuleSelected'), Response::HTTP_OK)
+                );
             }
 
             //Set everything; this has to come before setting the controller info and then return the data

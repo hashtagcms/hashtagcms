@@ -13,7 +13,9 @@ class Common extends Results
 {
     public function __construct()
     {
-        info('==========- init common -===============');
+        if (config('hashtagcmsadmin.cmsInfo.debug_logging', false)) {
+            info('==========- init common -===============');
+        }
     }
 
     /**

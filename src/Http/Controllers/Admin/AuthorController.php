@@ -159,31 +159,33 @@ class AuthorController extends BaseAdminController
 
         $user = User::find($id);
 
-        //Insert/Update Roles
-        if (!empty($roles) && $updateRoles == true) {
-            $superAdminSlugs = ['super-admin', 'super-duper-admin'];
-            $requestingRoles = Role::whereIn('id', $roles)->pluck('name')->map(fn($n) => strtolower($n))->toArray();
-            $isAssigningSuperAdmin = !empty(array_intersect($requestingRoles, $superAdminSlugs));
+        if ($saveData['user_type'] === 'Staff') {
+            //Insert/Update Roles
+            if (!empty($roles) && $updateRoles == true) {
+                $superAdminSlugs = ['super-admin', 'super-duper-admin'];
+                $requestingRoles = Role::whereIn('id', $roles)->pluck('name')->map(fn($n) => strtolower($n))->toArray();
+                $isAssigningSuperAdmin = !empty(array_intersect($requestingRoles, $superAdminSlugs));
 
-            if ($isAssigningSuperAdmin && !auth()->user()->isSuperAdmin()) {
-                return htcms_admin_view('common.error', ['message' => 'Only a super-admin can grant the super-admin role.']);
+                if ($isAssigningSuperAdmin && !auth()->user()->isSuperAdmin()) {
+                    return htcms_admin_view('common.error', ['message' => 'Only a super-admin can grant the super-admin role.']);
+                }
+
+                $user->detachAllRoles(); //remove old roles
+
+                //Get Roles
+                $allRoles = Role::find($roles);
+                $user->assignMultipleRole($allRoles); //Assign new roles
             }
 
-            $user->detachAllRoles(); //remove old roles
+            //Insert/Update Site relation
+            if (!empty($sites) && $updateSites == true) {
+                $user->detachAllSites(); //remove old sites
 
-            //Get Roles
-            $allRoles = Role::find($roles);
-            $user->assignMultipleRole($allRoles); //Assign new roles
-        }
+                //Get Sites
+                $allSites = Site::find($sites);
+                $user->assignMultipleSite($allSites); //Assign new sites
 
-        //Insert/Update Site relation
-        if (!empty($sites) && $updateSites == true) {
-            $user->detachAllSites(); //remove old sites
-
-            //Get Sites
-            $allSites = Site::find($sites);
-            $user->assignMultipleSite($allSites); //Assign new sites
-
+            }
         }
 
         $viewData['id'] = $savedData['id'];

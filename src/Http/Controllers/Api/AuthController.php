@@ -4,7 +4,6 @@ namespace HashtagCms\Http\Controllers\Api;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
-use Laravel\Sanctum\HasApiTokens;
 use HashtagCms\Core\Traits\RoleManager;
 use HashtagCms\Http\Resources\UserResource;
 use HashtagCms\User;
@@ -15,7 +14,7 @@ use HashtagCms\Http\Traits\AuthLogic;
 
 class AuthController extends ApiBaseController
 {
-    use HasApiTokens, RoleManager, AuthLogic;
+    use RoleManager, AuthLogic;
 
     /**
      * @return \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response|object
@@ -151,6 +150,11 @@ class AuthController extends ApiBaseController
      */
     public function logout(Request $request)
     {
+        $user = $request->user();
+        if ($user && method_exists($user, 'currentAccessToken') && $user->currentAccessToken()) {
+            $user->currentAccessToken()->delete();
+        }
+
         return response(['message' => 'Logged out successfully'])->setStatusCode(200);
     }
 
@@ -187,11 +191,11 @@ class AuthController extends ApiBaseController
 
         //Update Profile
         $profileData = [
-            'father_name' => $data['father_name'],
-            'mother_name' => $data['mother_name'],
+            'father_name' => $data['father_name'] ?? null,
+            'mother_name' => $data['mother_name'] ?? null,
             'mobile' => $data['mobile'],
             'date_of_birth' => (!empty($data['date_of_birth'])) ? date('Y-m-d', strtotime($data['date_of_birth'])) : null,
-            'gender' => $data['gender']
+            'gender' => $data['gender'] ?? null,
         ];
 
         if ($user->profile == null) {

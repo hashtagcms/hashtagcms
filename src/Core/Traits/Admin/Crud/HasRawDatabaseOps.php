@@ -22,7 +22,7 @@ trait HasRawDatabaseOps
      * @param array $data Data to insert
      * @return bool Success status
      */
-    public function rawInsert($table = '', $data = [])
+    protected function rawInsert($table = '', $data = [])
     {
         QueryLogger::enableQueryLog();
         DB::beginTransaction();
@@ -57,7 +57,7 @@ trait HasRawDatabaseOps
      * @param array $where Where conditions
      * @return int Number of rows deleted
      */
-    public function rawDelete($table = '', $where = [])
+    protected function rawDelete($table = '', $where = [])
     {
         QueryLogger::enableQueryLog();
         DB::beginTransaction();
@@ -94,7 +94,7 @@ trait HasRawDatabaseOps
      * @param bool $enableLog Whether to enable query logging
      * @return int Number of rows updated
      */
-    public function rawUpdate($table = '', $data = [], $where = [], $enableLog = true)
+    protected function rawUpdate($table = '', $data = [], $where = [], $enableLog = true)
     {
         if ($enableLog) {
             QueryLogger::enableQueryLog();
@@ -137,7 +137,7 @@ trait HasRawDatabaseOps
      * @param string $positionColumn Column to update                (default: 'position')
      * @return int   Number of affected rows
      */
-    public function bulkUpdateIndex(
+    protected function bulkUpdateIndex(
         string $table,
         array  $rows,
         string $idColumn       = 'id',
@@ -207,7 +207,7 @@ trait HasRawDatabaseOps
      * @param array  $items   Array of [ ['where' => [col => val, ...], 'data' => [col => val, ...]], ... ]
      * @return int   Number of affected rows
      */
-    public function bulkRawUpdate(string $table, array $items): int
+    protected function bulkRawUpdate(string $table, array $items): int
     {
         if (empty($items)) {
             return 0;

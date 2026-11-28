@@ -51,14 +51,14 @@ The following public API endpoints are automatically cached:
 
 HashtagCMS provides specific endpoints to manage the cache programmatically via the `CacheController`.
 
-> **Note**: As of the latest version, all cache management endpoints are **protected** and require authentication using a valid Sanctum Bearer Token.
+> **Note**: All cache management endpoints are **protected** by `auth:sanctum` and `EnsureAdminApiAccess`. Only authenticated **Admin/Staff** users can access them (`Visitor` tokens receive `403 Forbidden`). `POST` is preferred for all `clear-*` endpoints (`GET` is retained for backwards compatibility).
 
 ### Authentication
-**Sanctum Token (Middleware Protection)**
-*   `Authorization: Bearer <your-access-token>`
+**Sanctum Token (Admin/Staff Required)**
+*   `Authorization: Bearer <admin-access-token>`
 
 **Context Validation**
-*   `x-site` (or `site` param): The site context key (e.g., `web`).
+*   `x-site` (or `site` param): Valid site context key (alphanumeric, `.`, `_`, `-`; wildcards are rejected).
 
 ### 1. List Cache Keys
 Get a list of all keys currently in the Redis cache.
@@ -66,7 +66,6 @@ Get a list of all keys currently in the Redis cache.
 *   **Endpoint:** `GET /api/hashtagcms/private/cache/v1/keys`
 *   **Headers:**
     *   `Authorization`: Bearer `<token>`
-    *   `x-site`: `<site-context>`
 *   **Parameters:**
     *   `pattern` (optional): Redis key pattern (default: `*`)
 *   **Response:**
@@ -82,20 +81,20 @@ Get a list of all keys currently in the Redis cache.
     ```
 
 ### 2. Clear Site Config
-*   **Endpoint:** `GET /api/hashtagcms/private/cache/v1/clear-site-config`
-*   **Headers:** `Authorization`, `x-site`, `x-api-secret`
-*   **Response:** `{"message": "Site config cache cleared"}`
+*   **Endpoint:** `POST /api/hashtagcms/private/cache/v1/clear-site-config` (also supports `GET`)
+*   **Headers:** `Authorization`, `x-site`
+*   **Response:** `{"success": true, "message": "Cleared N site config entries for site '...'", "keys_cleared": N}`
 
 ### 3. Clear Load Data
-*   **Endpoint:** `GET /api/hashtagcms/private/cache/v1/clear-load-data`
-*   **Headers:** `Authorization`, `x-site`, `x-api-secret`
-*   **Response:** `{"message": "Load data cache cleared"}`
+*   **Endpoint:** `POST /api/hashtagcms/private/cache/v1/clear-load-data` (also supports `GET`)
+*   **Headers:** `Authorization`, `x-site`
+*   **Response:** `{"success": true, "message": "Cleared N load data entries for site '...'", "keys_cleared": N}`
 
 ### 4. Clear All Cache
 Flush all cache entries. Use with caution.
 
-*   **Endpoint:** `GET /api/hashtagcms/private/cache/v1/clear-all`
-*   **Headers:** `Authorization`, `x-site`, `x-api-secret`
+*   **Endpoint:** `POST /api/hashtagcms/private/cache/v1/clear-all` (also supports `GET`)
+*   **Headers:** `Authorization`
 *   **Response:**
     ```json
     {
@@ -107,8 +106,8 @@ Flush all cache entries. Use with caution.
 ### 5. Clear Specific Key
 Remove a single item from the cache.
 
-*   **Endpoint:** `GET /api/hashtagcms/private/cache/v1/clear-key`
-*   **Headers:** `Authorization`, `x-site`, `x-api-secret`
+*   **Endpoint:** `POST /api/hashtagcms/private/cache/v1/clear-key` (also supports `GET`)
+*   **Headers:** `Authorization`
 *   **Parameters:**
     *   `key`: The exact cache key to remove
 *   **Response:**

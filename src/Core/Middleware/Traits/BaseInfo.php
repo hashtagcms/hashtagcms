@@ -50,14 +50,16 @@ trait BaseInfo
      */
     public function setBaseInfo($request)
     {
-
-        try {
-            DB::connection()->getPdo();
-        } catch (\Exception $e) {
-            exit('Could not connect to the database.  Please check your configuration. Error: ' . $e->getMessage());
+        if (!config('hashtagcms.externals.enable_external_api', false)) {
+            try {
+                DB::connection()->getPdo();
+            } catch (\Exception $e) {
+                logger()->error('Database connection failed: ' . $e->getMessage());
+                abort(503, app()->environment('production')
+                    ? 'Service temporarily unavailable.'
+                    : 'Could not connect to the database. Please check your configuration. Error: ' . $e->getMessage());
+            }
         }
-
-        info('BaseInfo: Start Processing...');
 
         $this->startTime = microtime(true);
 

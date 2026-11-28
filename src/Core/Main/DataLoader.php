@@ -121,47 +121,49 @@ class DataLoader
         /** set scope lang id */
         htcms_set_language_id_for_admin($lang_id);
 
-        //Start fetching everything now
-        $siteData = Site::with('lang')->where('context', $context)->first();
-        $propsData = SiteProp::where([['site_id', '=', $site_id], ['platform_id', '=', $platform_id]])->get();
+        try {
+            //Start fetching everything now
+            $siteData = Site::with('lang')->where('context', $context)->first();
+            $propsData = SiteProp::where([['site_id', '=', $site_id], ['platform_id', '=', $platform_id]])->get();
 
-        //defaults
-        $defaultData['categoryId'] = $siteData->category_id;
-        $defaultData['themeId'] = $siteData->theme_id;
-        $defaultData['platformId'] = $siteData->platform_id;
-        $defaultData['langId'] = $siteData->lang_id;
-        $defaultData['countryId'] = $siteData->country_id;
-        $defaultData['currencyId'] = $siteData->currency_id;
-        $defaultData['category'] = (new CategoryResource(Category::withoutGlobalScopes()->find($siteData->category_id)))->toArray(request());
-        //convert to resource
-        $siteInfo = (new SiteResource($siteData))->toArray(request());
-        $platformsInfo = PlatformResource::collection($siteData->platform)->toArray(request());
-        $langsInfo = LangResource::collection($siteData->language)->toArray(request());
-        $currenciesInfo = CurrencyResource::collection($siteData->currency)->toArray(request());
-        $zonesInfo = ZoneResource::collection($siteData->zone)->toArray(request());
-        $countriesInfo = CountryResource::collection($siteData->country)->toArray(request());
-        $categoriesInfo = CategoryResource::collection($siteData->categoryLang)->toArray(request());
-        $propsInfo = SitePropResource::collection($propsData)->toArray(request());
-        $festivalInfo = FestivalResource::collection($siteData->festival)->toArray(request());
+            //defaults
+            $defaultData['categoryId'] = $siteData->category_id;
+            $defaultData['themeId'] = $siteData->theme_id;
+            $defaultData['platformId'] = $siteData->platform_id;
+            $defaultData['langId'] = $siteData->lang_id;
+            $defaultData['countryId'] = $siteData->country_id;
+            $defaultData['currencyId'] = $siteData->currency_id;
+            $defaultData['category'] = (new CategoryResource(Category::withoutGlobalScopes()->find($siteData->category_id)))->toArray(request());
+            //convert to resource
+            $siteInfo = (new SiteResource($siteData))->toArray(request());
+            $platformsInfo = PlatformResource::collection($siteData->platform)->toArray(request());
+            $langsInfo = LangResource::collection($siteData->language)->toArray(request());
+            $currenciesInfo = CurrencyResource::collection($siteData->currency)->toArray(request());
+            $zonesInfo = ZoneResource::collection($siteData->zone)->toArray(request());
+            $countriesInfo = CountryResource::collection($siteData->country)->toArray(request());
+            $categoriesInfo = CategoryResource::collection($siteData->categoryLang)->toArray(request());
+            $propsInfo = SitePropResource::collection($propsData)->toArray(request());
+            $festivalInfo = FestivalResource::collection($siteData->festival)->toArray(request());
 
-        $data['site'] = $siteInfo;
-        $data['defaultData'] = $defaultData;
-        $data['platforms'] = $platformsInfo;
-        $data['langs'] = $langsInfo;
-        $data['currencies'] = $currenciesInfo;
-        $data['zones'] = $zonesInfo;
-        $data['countries'] = $countriesInfo;
-        $data['categories'] = $categoriesInfo;
-        $data['props'] = $propsInfo;
-        if (!empty($festivalInfo)) {
-            $data['festivals'] = $festivalInfo;
+            $data['site'] = $siteInfo;
+            $data['defaultData'] = $defaultData;
+            $data['platforms'] = $platformsInfo;
+            $data['langs'] = $langsInfo;
+            $data['currencies'] = $currenciesInfo;
+            $data['zones'] = $zonesInfo;
+            $data['countries'] = $countriesInfo;
+            $data['categories'] = $categoriesInfo;
+            $data['props'] = $propsInfo;
+            if (!empty($festivalInfo)) {
+                $data['festivals'] = $festivalInfo;
+            }
+        } finally {
+            /**
+             * Always restore scopes even if an exception occurs
+             */
+            htcms_set_siteId_for_admin($oldSiteId);
+            htcms_set_language_id_for_admin($oldLangId);
         }
-
-        /**
-         * reset scopes
-         */
-        htcms_set_siteId_for_admin($oldSiteId);
-        htcms_set_language_id_for_admin($oldLangId);
 
         return $data;
     }
@@ -192,8 +194,9 @@ class DataLoader
             $cacheKey = "{$prefix}" . CacheKeys::EXTERNAL_CONFIG . "_{$context}_{$lang}_{$platform}";
             $cacheTTL = config('hashtagcms.externals.external_config_cache_ttl', 60); // Default 60 minutes
 
-            $callback = function () use ($apiUrl, $queryParams) {
-                $response = Http::withHeaders([
+            $timeout = (int) config('hashtagcms.externals.external_service_timeout', 5);
+            $callback = function () use ($apiUrl, $queryParams, $timeout) {
+                $response = Http::timeout($timeout)->withHeaders([
                     'Content-Type' => 'application/json',
                 ])->get($apiUrl, $queryParams);
 

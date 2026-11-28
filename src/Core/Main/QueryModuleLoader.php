@@ -4,7 +4,7 @@ namespace HashtagCms\Core\Main;
 
 class QueryModuleLoader extends Results implements ModuleLoaderImp
 {
-    protected array $result;
+    protected array $result = [];
 
     public function __construct(?string $query = null, ?string $database = null)
     {

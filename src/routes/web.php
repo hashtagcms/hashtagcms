@@ -1,24 +1,28 @@
 <?php
 
-use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
+use HashtagCms\Core\Middleware\EnsureNotInstalled;
 use HashtagCms\Facades\HashtagCms;
 
 if (HashtagCms::isInstallationRoutesEnabled()) {
-    Route::get('/install', config('hashtagcms.namespace') . "Http\Controllers\Installer\InstallController@index");
-    Route::post('/install/save', config('hashtagcms.namespace') . "Http\Controllers\Installer\InstallController@save");
-    // Status check – safe before migrations have run
-    Route::get('/install/status', config('hashtagcms.namespace') . "Http\Controllers\Installer\InstallController@status");
-    // Trigger migrate + seed + publish from the browser (pre-auth, uses CSRF token from meta tag)
-    Route::post('/install/run', config('hashtagcms.namespace') . "Http\Controllers\Installer\InstallController@runInstall");
-    // Granular steps
-    Route::post('/install/migrate', config('hashtagcms.namespace') . "Http\Controllers\Installer\InstallController@runMigrate");
-    Route::post('/install/seed',    config('hashtagcms.namespace') . "Http\Controllers\Installer\InstallController@runSeed");
-    Route::post('/install/publish', config('hashtagcms.namespace') . "Http\Controllers\Installer\InstallController@runPublish");
+    Route::middleware([EnsureNotInstalled::class, 'web'])->group(function () {
+        $installer = config('hashtagcms.namespace') . "Http\Controllers\Installer\InstallController";
+        Route::get('/install', $installer . '@index');
+        Route::post('/install/save', $installer . '@save');
+        // Status check – safe before migrations have run
+        Route::get('/install/status', $installer . '@status');
+        // Trigger migrate + seed + publish from the browser (pre-auth, uses CSRF token from meta tag)
+        Route::post('/install/run', $installer . '@runInstall');
+        // Granular steps
+        Route::post('/install/migrate', $installer . '@runMigrate');
+        Route::post('/install/seed',    $installer . '@runSeed');
+        Route::post('/install/publish', $installer . '@runPublish');
+    });
 }
 // Get configuration values once outside the route to avoid calling on each request
 $namespace = config('hashtagcms.namespace');
@@ -50,21 +54,38 @@ Route::prefix($adminBasePath)->group(function () use ($namespace, $appNamespace,
             $method = ($method === '' && $methodType === 'GET') ? 'index' : $method;
 
             $callable = $controllerName . '@' . $method;
-            $values = explode('/', $params);
+            $values = ($params !== null && $params !== '') ? explode('/', $params) : [];
             if (!method_exists($controllerName, $method)) {
                 abort(404, "Method '{$method}' not found in {$controllerName}.");
             }
-            $ref = new ReflectionMethod($controllerName, $method);
-            $params = $ref->getParameters();
+            $ref = new \ReflectionMethod($controllerName, $method);
+
+            // Reject non-public, static, magic, or inherited framework base methods
+            $disallowedMethods = [
+                'middleware', 'getMiddleware', 'callAction',
+                'authorize', 'authorizeForUser', 'authorizeResource',
+                'dispatch', 'dispatchSync', 'validate', 'validateWith', 'validateWithBag',
+            ];
+            if (
+                !$ref->isPublic() ||
+                $ref->isStatic() ||
+                $ref->isConstructor() ||
+                $ref->isDestructor() ||
+                str_starts_with($method, '__') ||
+                in_array($method, $disallowedMethods, true) ||
+                $ref->getDeclaringClass()->getName() === \Illuminate\Routing\Controller::class
+            ) {
+                abort(403, 'Method is not accessible.');
+            }
+
             $args = [];
-
-            foreach ($params as $param) {
-                // parse signature [match, optional, type, name, default]
-                preg_match('/<(required|optional)> (?:([\\\\a-z\d_]+) )?(?:\\$(\w+))(?: = (\S+))?/i', (string) $param, $matches);
-
-                // assign untyped segments
-                if ($matches[2] == null) {
-                    $args[$matches[3]] = array_shift($values);
+            foreach ($ref->getParameters() as $param) {
+                $type = $param->getType();
+                // Assign URL segments to untyped or built-in scalar parameters (skip DI class types)
+                if ($type === null || ($type instanceof \ReflectionNamedType && $type->isBuiltin())) {
+                    if (!empty($values)) {
+                        $args[$param->getName()] = array_shift($values);
+                    }
                 }
             }
             $values = array_merge($args, $values);
@@ -81,7 +102,7 @@ Route::prefix($adminBasePath)->group(function () use ($namespace, $appNamespace,
 
                 return app()->call($callable, $values);
 
-            } catch (Exception $e) {
+            } catch (\Exception $e) {
                 Log::error('Admin route error', [
                     'controller' => $controllerName,
                     'method' => $method,
@@ -147,10 +168,14 @@ if (HashtagCms::isRoutesEnabled()) {
                 return "RouteError: I don't know what to process...";
             }
 
-        } catch (Exception $exception) {
+        } catch (\Exception $exception) {
             // Don't expose error details in production
             if (app()->environment(['production'])) {
-                abort(500, $exception->getMessage());
+                Log::error('Frontend route error', [
+                    'path' => $request->path(),
+                    'message' => $exception->getMessage(),
+                ]);
+                abort(500, 'Server Error');
             } else {
                 return [
                     'code' => method_exists($exception, 'getStatusCode') ? $exception->getStatusCode() : 500,

@@ -19,4 +19,6 @@ return [
     'throttle_analytics' => 'throttle:100,1', // 100 requests per minute
     'throttle_admin' => 'throttle:60,1', // 60 requests per minute, basically for cache apis
     'throttle_profile' => 'throttle:5,1', // 5 requests per minute
+    'throttle_login' => 'throttle:10,1', // 10 requests per minute
+    'throttle_register' => 'throttle:5,1', // 5 requests per minute
 ];  
