@@ -74,4 +74,12 @@ class CommonController extends ApiBaseController
 
         return response()->json($result, Response::HTTP_OK);
     }
+
+    /**
+     * Alias for subscribe() for backwards compatibility.
+     */
+    public function newsletter(Request $request)
+    {
+        return $this->subscribe($request);
+    }
 }

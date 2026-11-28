@@ -57,7 +57,8 @@ class Category extends AdminBaseModel
      */
     public function theme()
     {
-        return $this->belongsTo(Theme::class, 'category_id', 'theme_id');
+        return $this->hasOneThrough(Theme::class, CategorySite::class, 'category_id', 'id', 'id', 'theme_id')
+            ->withoutGlobalScope(SiteScope::class);
     }
 
     /**

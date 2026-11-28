@@ -260,7 +260,13 @@ class CategoryController extends BaseAdminController
             'microsite:site_id,id,name',
             'platform:id,name',
             'theme:site_id,id,name',
-            'category:site_id,category_id,name'
+            'category' => function ($query) {
+                $query->select(
+                    'categories.site_id',
+                    'category_langs.category_id',
+                    'category_langs.name'
+                );
+            },
         ])->find($site_id)->toArray();
 
         $categories = CategorySite::with('lang')->where([['site_id', '=', $site_id], ['platform_id', '=', $platform_id]])->orderBy('position', 'asc')->get();

@@ -192,7 +192,12 @@ class ServiceController extends ApiBaseController
             $result = RedisCacheManager::remember($key, function () use ($loader, $context, $lang, $platform, $category, $limit) {
                 return $loader->blogLatests($context, $lang, $platform, $category, $limit);
             });
-            
+
+            if (is_array($result) && isset($result['status']) && $result['status'] != 200) {
+                RedisCacheManager::forget($key);
+                return response()->json($result, $this->normalizeHttpStatus($result['status']));
+            }
+
         } catch (\Exception $exception) {
             return response()->json(['message' => $exception->getMessage()], $this->normalizeHttpStatus($exception->getCode()));
         }
