@@ -108,6 +108,34 @@ trait HasCrudOperations
     }
 
     /**
+     * Does this module offer the action at all? A module lists the row actions it shows in {@code $actionFields} ('edit', 'delete'), and a module that shows a publish toggle lists
+     * {@code publish_status} among its {@code $dataFields}. destroy() and publish() are inherited by every module, so without this check a module that offers neither (a read-only list,
+     * an audit log) could still be made to delete or publish a row by anybody who may edit. A module that declares neither property keeps the old behaviour.
+     *
+     * @param string $action 'delete' or 'publish'
+     */
+    protected function moduleAllows(string $action): bool
+    {
+        if ($action === 'publish') {
+            if (property_exists($this, 'dataFields') && is_array($this->dataFields)
+                && str_contains(implode(' ', \Illuminate\Support\Arr::flatten($this->dataFields)), 'publish_status')) {
+                return true;
+            }
+            if (! property_exists($this, 'actionFields')) {
+                return ! (property_exists($this, 'dataFields') && is_array($this->dataFields));
+            }
+
+            return in_array('publish', (array) $this->actionFields, true);
+        }
+
+        if (! property_exists($this, 'actionFields')) {
+            return true;
+        }
+
+        return in_array($action, (array) $this->actionFields, true);
+    }
+
+    /**
      * Remove the specified resource from storage.
      *
      * @param int $id
@@ -115,6 +143,10 @@ trait HasCrudOperations
      */
     public function destroy($id)
     {
+        if (! $this->moduleAllows('delete')) {
+            return json_encode(['id' => $id, 'success' => 0, 'message' => Message::getDeleteError()]);
+        }
+
         $dataSource = $this->getDataSource();
         $source = $dataSource::find($id);
 
@@ -171,6 +203,10 @@ trait HasCrudOperations
      */
     public function publish($id = 0, $status = 0)
     {
+        if (! $this->moduleAllows('publish')) {
+            return response()->json(Message::getWriteError(), 403);
+        }
+
         $dataSource = $this->getDataSource();
         $source = $dataSource::find($id);
 

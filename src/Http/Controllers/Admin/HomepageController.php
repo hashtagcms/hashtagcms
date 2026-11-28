@@ -2,6 +2,8 @@
 
 namespace HashtagCms\Http\Controllers\Admin;
 
+use HashtagCms\Core\Attributes\ChangesData;
+
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -173,6 +175,7 @@ class HomepageController extends BaseAdminController
      *
      * @return mixed
      */
+    #[ChangesData]
     public function saveSettings()
     {
 
@@ -233,6 +236,7 @@ class HomepageController extends BaseAdminController
      *
      * @return mixed
      */
+    #[ChangesData]
     public function removeModules()
     {
 
@@ -261,6 +265,7 @@ class HomepageController extends BaseAdminController
      *
      * @return array|mixed
      */
+    #[ChangesData]
     public function copyData()
     {
 

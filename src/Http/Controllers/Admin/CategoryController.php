@@ -2,6 +2,8 @@
 
 namespace HashtagCms\Http\Controllers\Admin;
 
+use HashtagCms\Core\Attributes\ChangesData;
+
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -288,6 +290,7 @@ class CategoryController extends BaseAdminController
      *
      * @return mixed
      */
+    #[ChangesData]
     public function updateThemeAndEtc()
     {
         if (!$this->checkPolicy('edit')) {
@@ -346,6 +349,7 @@ class CategoryController extends BaseAdminController
      *
      * @return mixed
      */
+    #[ChangesData]
     public function deleteCategory()
     {
         if (!$this->checkPolicy('delete')) {
@@ -400,6 +404,7 @@ class CategoryController extends BaseAdminController
      *
      * @return array|mixed
      */
+    #[ChangesData]
     public function updateThemeForAllCategories()
     {
         if (!$this->checkPolicy('edit')) {

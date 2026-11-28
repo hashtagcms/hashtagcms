@@ -2,6 +2,8 @@
 
 namespace HashtagCms\Http\Controllers\Admin;
 
+use HashtagCms\Core\Attributes\ChangesData;
+
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use HashtagCms\Core\Helpers\Message;
@@ -149,6 +151,7 @@ class GalleryController extends BaseAdminController
      *
      * @return array
      */
+    #[ChangesData]
     public function uploadFiles(Request $request)
     {
         $data = $request->all();

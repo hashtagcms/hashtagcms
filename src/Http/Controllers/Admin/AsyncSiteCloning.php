@@ -2,6 +2,8 @@
 
 namespace HashtagCms\Http\Controllers\Admin;
 
+use HashtagCms\Core\Attributes\ChangesData;
+
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use HashtagCms\Core\Helpers\Message;
@@ -20,6 +22,7 @@ trait AsyncSiteCloning
      * @param int|null $target_site_id
      * @return \Illuminate\Http\JsonResponse
      */
+    #[ChangesData]
     public function cloneSiteAsync($source_site_id = null, $target_site_id = null)
     {
         // Check authorization
