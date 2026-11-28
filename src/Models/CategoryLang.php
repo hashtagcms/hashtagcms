@@ -3,6 +3,7 @@
 namespace HashtagCms\Models;
 
 use HashtagCms\Core\Scopes\LangScope;
+use HashtagCms\Core\Scopes\SiteScope;
 
 class CategoryLang extends AdminBaseModel
 {
@@ -16,17 +17,17 @@ class CategoryLang extends AdminBaseModel
 
     public function theme()
     {
-        return $this->hasOne(Theme::class, 'id', 'theme_id');
+        return $this->hasOneThrough(Theme::class, CategorySite::class, 'category_id', 'id', 'category_id', 'theme_id')
+            ->withoutGlobalScope(SiteScope::class);
     }
 
     public function site()
     {
-        return $this->hasOne(Site::class, 'id', 'site_id');
+        return $this->hasOneThrough(Site::class, Category::class, 'id', 'id', 'category_id', 'site_id');
     }
 
     public function prefered()
     {
-
-        return $this->belongsTo(Category::class)->select(['id', 'category_id']);
+        return $this->belongsTo(Category::class, 'category_id', 'id');
     }
 }

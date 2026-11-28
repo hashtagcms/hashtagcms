@@ -198,8 +198,21 @@ class Site extends AdminBaseModel
         $site = new self;
 
         return $site->with([
-            'category:category_id,site_id,lang_id,name,title',
-            'staticmodule:id,alias',
+            'category' => function ($query) {
+                $query->select(
+                    'category_langs.category_id',
+                    'categories.site_id',
+                    'category_langs.lang_id',
+                    'category_langs.name',
+                    'category_langs.title'
+                );
+            },
+            'staticmodule' => function ($query) {
+                $query->select(
+                    'static_module_contents.id',
+                    'static_module_contents.alias'
+                );
+            },
             'theme:id,site_id,name,directory',
             'platform:id,name',
             'language:id,name,iso_code',

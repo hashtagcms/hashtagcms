@@ -102,6 +102,13 @@ Route::prefix($adminBasePath)->group(function () use ($namespace, $appNamespace,
 
                 return app()->call($callable, $values);
 
+            } catch (
+                \Illuminate\Database\Eloquent\ModelNotFoundException |
+                \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface |
+                \Illuminate\Validation\ValidationException |
+                \Illuminate\Auth\Access\AuthorizationException $e
+            ) {
+                throw $e;
             } catch (\Exception $e) {
                 Log::error('Admin route error', [
                     'controller' => $controllerName,

@@ -111,4 +111,48 @@ class SecurityAndHardeningTest extends TestCase
         $this->assertStringEndsWith('/api/hashtagcms/public/user/v1/login', config('hashtagcms.externals.login_api'));
         $this->assertStringEndsWith('/api/hashtagcms/user/v1/logout', config('hashtagcms.externals.logout_api'));
     }
+
+    public function test_site_all_info_and_category_lang_site_relation_do_not_require_category_langs_site_id(): void
+    {
+        $site = Site::allInfo(1);
+        $this->assertNotNull($site);
+        $this->assertGreaterThan(0, $site->category->count());
+        $this->assertEquals(1, $site->category->first()->site_id);
+        $this->assertNotNull($site->staticmodule);
+
+        $categoryLang = \HashtagCms\Models\CategoryLang::withoutGlobalScopes()->first();
+        $this->assertNotNull($categoryLang);
+        $this->assertNotNull($categoryLang->site);
+        $this->assertEquals(1, $categoryLang->site->id);
+        $this->assertNotNull($categoryLang->prefered);
+        // Ensure theme() relation executes cleanly via category_site without unknown-column SQL error
+        $categoryLang->theme;
+
+        $category = \HashtagCms\Models\Category::withoutGlobalScopes()->first();
+        $this->assertNotNull($category);
+        $category->theme;
+    }
+
+    public function test_newsletter_endpoint_and_blog_latests_404_and_admin_edit_404(): void
+    {
+        $prefix = config('hashtagcmsapi.route_prefix', 'api/hashtagcms');
+
+        // Bug 1: newsletter endpoint must resolve to subscribe() rather than throwing 500 BadMethodCallException
+        $this->postJson("/{$prefix}/public/common/v1/newsletter", ['email' => 'qa_test@example.com'])
+            ->assertStatus(400)
+            ->assertJson(['success' => false]);
+
+        // Bug 2: blog/latests must return 404 (not 200) for nonexistent site
+        $this->getJson("/{$prefix}/public/sites/v1/blog/latests?site=nonexistent_qa_site")
+            ->assertStatus(404)
+            ->assertJson(['status' => 404]);
+
+        // Bug 3: admin edit on nonexistent ID must return 404 (not 200/500)
+        $admin = User::where('user_type', 'Staff')->first();
+        if ($admin) {
+            $this->actingAs($admin)
+                ->get('/admin/site/edit/999999')
+                ->assertStatus(404);
+        }
+    }
 }

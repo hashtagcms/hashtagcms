@@ -76,22 +76,24 @@ Route::middleware(['api'])->prefix($prefix . '/public')->group(function () {
     /**
      * Newsletter: Submit
      */
-    Route::middleware([config('hashtagcmsapi.throttle_newsletter', 'throttle:10,1')])
-        ->post('common/v1/newsletter', [CommonController::class, 'newsletter']);
+    $newsletterThrottle = config('hashtagcmsapi.throttle_newsletter', config('hashtagcmsapi.throttle_subscribe', 'throttle:10,1'));
+
+    Route::middleware([$newsletterThrottle])
+        ->post('common/v1/newsletter', [CommonController::class, 'subscribe']);
 
     /**
      * Legacy Callback for Newsletter
      * @deprecated Use /common/v1/newsletter
      */
-    Route::middleware([config('hashtagcmsapi.throttle_newsletter', 'throttle:10,1')])
-        ->post('common/v1/configure', [CommonController::class, 'newsletter']);
+    Route::middleware([$newsletterThrottle])
+        ->post('common/v1/configure', [CommonController::class, 'subscribe']);
 
     /**
      * Legacy Callback for Subscribe
      * @deprecated Use /common/v1/newsletter
      */
-    Route::middleware([config('hashtagcmsapi.throttle_newsletter', 'throttle:10,1')])
-        ->post('common/v1/subscribe', [CommonController::class, 'newsletter']);
+    Route::middleware([$newsletterThrottle])
+        ->post('common/v1/subscribe', [CommonController::class, 'subscribe']);
 
 });
 
