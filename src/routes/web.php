@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use HashtagCms\Core\Middleware\EnsureNotInstalled;
+use HashtagCms\Core\Attributes\ChangesData;
 use HashtagCms\Facades\HashtagCms;
 
 if (HashtagCms::isInstallationRoutesEnabled()) {
@@ -76,6 +77,12 @@ Route::prefix($adminBasePath)->group(function () use ($namespace, $appNamespace,
                 $ref->getDeclaringClass()->getName() === \Illuminate\Routing\Controller::class
             ) {
                 abort(403, 'Method is not accessible.');
+            }
+
+            // The router answers GET too, and a GET carries no CSRF token: a method that changes data is refused unless it arrives as a form or a DELETE. Decided on the method that will run,
+            // not on the address, so no spelling of the address ("events-", "Events") can get round it.
+            if (in_array($methodType, ['GET', 'HEAD'], true) && ChangesData::appliesTo($ref)) {
+                abort(405, 'This action changes data, so it must be sent as a form (POST) or DELETE, not opened as a link.', ['Allow' => 'POST, DELETE']);
             }
 
             $args = [];

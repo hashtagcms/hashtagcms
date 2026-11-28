@@ -2,6 +2,8 @@
 
 namespace HashtagCms\Http\Controllers\Admin;
 
+use HashtagCms\Core\Attributes\ChangesData;
+
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Validator;
@@ -233,6 +235,7 @@ class AuthorController extends BaseAdminController
      *
      * @return mixed
      */
+    #[ChangesData]
     public function saveModulePermissions()
     {
 

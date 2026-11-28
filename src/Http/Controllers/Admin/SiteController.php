@@ -2,6 +2,8 @@
 
 namespace HashtagCms\Http\Controllers\Admin;
 
+use HashtagCms\Core\Attributes\ChangesData;
+
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
@@ -351,6 +353,7 @@ class SiteController extends BaseAdminController
      *
      * @return mixed
      */
+    #[ChangesData]
     public function saveSettings($byPrams = null)
     {
         //return array("message"=>"okay!");
@@ -421,6 +424,7 @@ class SiteController extends BaseAdminController
      *
      * @return mixed
      */
+    #[ChangesData]
     public function removeSettings()
     {
         if (!$this->checkPolicy('edit')) {
@@ -562,6 +566,7 @@ class SiteController extends BaseAdminController
      *
      * @return array
      */
+    #[ChangesData]
     public function copySettings($byPrams = null)
     {
 
@@ -871,6 +876,7 @@ class SiteController extends BaseAdminController
      * @param int|null $target_site_id
      * @return \Illuminate\Http\JsonResponse|array
      */
+    #[ChangesData]
     public function cloneSite($source_site_id = null, $target_site_id = null)
     {
         // Check authorization
