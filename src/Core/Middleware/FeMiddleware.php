@@ -25,9 +25,14 @@ class FeMiddleware
     {
         $this->request = $request;
 
-        info('================== FeMiddleware: ['.$request->path().'] ====================');
+        $debugLogging = config('hashtagcmsadmin.cmsInfo.debug_logging', false);
+        if ($debugLogging) {
+            info('================== FeMiddleware: ['.$request->path().'] ====================');
+        }
         $response = $this->process($this->request);
-        info('================== End============================================');
+        if ($debugLogging) {
+            info('================== End============================================');
+        }
 
         if ($response instanceof \Symfony\Component\HttpFoundation\Response) {
             return $response;

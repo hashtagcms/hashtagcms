@@ -159,4 +159,66 @@ class AdminPanelBrowserTest extends TestCase
         $response->assertStatus(302);
         $response->assertRedirectContains('login');
     }
+
+    /**
+     * Test non-Staff author edit hides Assigned Roles and Authorized Sites
+     * and allows saving without requiring or modifying roles/sites.
+     */
+    public function test_non_staff_author_edit_bypasses_roles_and_sites()
+    {
+        $user = $this->getStaffUser();
+        $site = Site::first();
+        $adminPath = $this->getAdminPath();
+
+        $visitor = User::create([
+            'name' => 'Visitor User',
+            'email' => 'visitor_test_' . uniqid() . '@test.com',
+            'password' => bcrypt('password'),
+            'user_type' => 'Visitor'
+        ]);
+        $contributorRole = \HashtagCms\Models\Role::where('name', 'contributor')->first();
+        if ($contributorRole) {
+            $visitor->roles()->attach($contributorRole);
+        }
+        $visitor->sites()->attach($site);
+
+        try {
+            // 1. Editing a Visitor should render rolesSectionWrapper and sitesSectionWrapper hidden
+            $editResponse = $this->actingAs($user, 'sanctum')
+                ->get("/{$adminPath}/author/edit/{$visitor->id}");
+
+            $editResponse->assertStatus(200);
+            $editResponse->assertSee('id="rolesSectionWrapper" class="space-y-2 hidden"', false);
+            $editResponse->assertSee('id="sitesSectionWrapper" class="space-y-2 hidden"', false);
+            $editResponse->assertSee('function toggleStaffFields()', false);
+
+            // 2. Saving a Visitor with updateRoles=1 and updateSites=1 should leave existing roles and sites untouched
+            $storeResponse = $this->actingAs($user, 'sanctum')
+                ->post("/{$adminPath}/author/store", [
+                    'id' => $visitor->id,
+                    'name' => 'Updated Visitor',
+                    'email' => $visitor->email,
+                    'user_type' => 'Visitor',
+                    'actionPerformed' => 'edit',
+                    'backURL' => "/{$adminPath}/author",
+                    'updateRoles' => 1,
+                    'roles' => [],
+                    'updateSites' => 1,
+                    'sites' => [],
+                ]);
+
+            $storeResponse->assertStatus(200);
+            $visitor->refresh();
+            $this->assertEquals('Updated Visitor', $visitor->name);
+            $this->assertEquals('Visitor', $visitor->user_type);
+            if ($contributorRole) {
+                $this->assertEquals([$contributorRole->id], $visitor->roles->pluck('id')->toArray());
+            }
+            $this->assertEquals([$site->id], $visitor->sites->pluck('id')->toArray());
+        } finally {
+            $visitor->detachAllRoles();
+            $visitor->detachAllSites();
+            $visitor->forceDelete();
+        }
+    }
 }

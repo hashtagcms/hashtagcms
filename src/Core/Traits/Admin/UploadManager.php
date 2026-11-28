@@ -15,7 +15,7 @@ trait UploadManager
      * @param  bool  $asJson
      * @return array|mixed|null
      */
-    public function upload(string $module = '', $files = [], $path = null, $asJson = false)
+    protected function upload(string $module = '', $files = [], $path = null, $asJson = false)
     {
 
         $imageSaved = null;

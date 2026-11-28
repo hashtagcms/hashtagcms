@@ -303,10 +303,7 @@ class LoginController extends FrontendBaseController
 
         $user = Socialite::driver($provider)->user();
 
-        dd($user);
-        //@todo: Implement Social login
-
-        // $user->token;
+        abort(501, 'Social login callback is not implemented yet.');
     }
 
     /**

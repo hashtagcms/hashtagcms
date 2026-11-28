@@ -4,6 +4,7 @@ namespace HashtagCms\Http\Controllers\Installer;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
@@ -86,6 +87,14 @@ class InstallController extends Controller
      * Step 2: Seed the DB
      */
     public function runSeed(Request $request) {
+        if ($this->tablesExist() && Site::count() > 0) {
+            return response()->json([
+                'success' => true,
+                'step'    => 'seed',
+                'message' => 'Database is already seeded.',
+            ]);
+        }
+
         return $this->runStep(function() {
             Artisan::call('db:seed', [
                 '--class' => 'HashtagCms\\Database\\Seeds\\HashtagCmsDatabaseSeeder',
@@ -185,34 +194,51 @@ class InstallController extends Controller
 
         $data = $request->all();
 
-        if (! $this->isInstalled()) {
+        $result = DB::transaction(function () use ($data) {
+            $siteInstalled = SiteProp::where('name', '=', 'site_installed')->lockForUpdate()->first();
+
+            if ($siteInstalled !== null && (string) $siteInstalled->value === '1') {
+                return null;
+            }
+
             $user = User::find(1);
-            $user->email    = $data['user_email'];
-            $user->name     = $data['name'];
-            $user->password = Hash::make($data['user_password']);
-            $user->save();
+            if ($user) {
+                $user->email    = $data['user_email'];
+                $user->name     = $data['name'];
+                $user->password = Hash::make($data['user_password']);
+                $user->save();
+            }
 
             $site = Site::with('lang')->find(1);
-            $site->name    = $data['site_name'];
-            $site->context = $data['site_context'];
-            $site->domain  = $data['site_domain'];
-            $site->save();
+            if ($site) {
+                $site->name    = $data['site_name'];
+                $site->context = $data['site_context'];
+                $site->domain  = $data['site_domain'];
+                $site->save();
 
-            $site->lang()->update(['title' => $data['site_title']]);
+                $site->lang()->update(['title' => $data['site_title']]);
+            }
 
-            $siteInstalled        = SiteProp::where('name', '=', 'site_installed')->first();
-            $siteInstalled->value = 1;
-            $siteInstalled->save();
+            if ($siteInstalled) {
+                $siteInstalled->value = 1;
+                $siteInstalled->save();
+            }
 
-            $info               = $this->getInfo();
+            $info = $this->getInfo();
             $info['isInstalled'] = 1;
-        } else {
-            $info          = $this->getInfo();
-            $info['error'] = 'Unable to make the changes. Please login to change the info.';
-            $info['title'] = 'Error!';
+
+            return $info;
+        });
+
+        if ($result === null) {
+            return response()->json([
+                'isInstalled' => true,
+                'error'       => 'Unable to make the changes. Site is already installed.',
+                'title'       => 'Error!',
+            ], 403);
         }
 
-        return $info;
+        return $result;
     }
 
     // -----------------------------------------------------------------------

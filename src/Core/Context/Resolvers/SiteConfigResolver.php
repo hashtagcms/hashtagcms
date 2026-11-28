@@ -51,13 +51,13 @@ class SiteConfigResolver implements ContextResolver
             // External API Logic
             if (empty($siteContext)) {
                 logger()->error('Unable to find context and domain mapping in config.');
-                exit('Unable to find context and domain mapping in config.');
+                abort(500, 'Unable to find context and domain mapping in config.');
             }
             $configData = $this->loadConfig($siteContext, null, null, true);
             
             if ($configData == null) {
                 logger()->error("was trying to loadConfig($siteContext)");
-                exit('Unable to load config from api');
+                abort(503, 'Unable to load config from api.');
             }
 
         } else {
@@ -65,10 +65,7 @@ class SiteConfigResolver implements ContextResolver
             $isSiteInstalled = $this->infoLoader->isSiteInstalled();
             
             if (!$isSiteInstalled) {
-                 // In a real scenario we might redirect, but following original logic:
-                 // should fetched from browser url and port
-                exit('Site is not installed. Please visit ' . config('app.url') . '/install'); 
-
+                return response('Site is not installed. Please visit ' . config('app.url') . '/install', 503);
             }
 
             if(empty($siteContext)) {
@@ -79,7 +76,7 @@ class SiteConfigResolver implements ContextResolver
             
             if ($siteDataInfo == null) {
                 logger()->error("was trying to load infoLoader->geSiteInfoByContextAndDomain($siteContext, $domain, $fullDomain)");
-                exit('Site not found');
+                abort(404, 'Site not found.');
             }
             
             $siteContext = $siteDataInfo->context;

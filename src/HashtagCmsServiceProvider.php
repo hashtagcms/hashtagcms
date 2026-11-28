@@ -23,7 +23,7 @@ use HashtagCms\Console\Commands\CmsShowInstructions;
 use HashtagCms\Console\Commands\CmsAdminPanelTestCommand;
 use HashtagCms\Core\Middleware\Admin\BeMiddleware;
 use HashtagCms\Core\Middleware\Admin\CmsModuleInfo;
-use HashtagCms\Core\Middleware\API\Etag;
+use HashtagCms\Core\Middleware\Api\Etag;
 use HashtagCms\Core\Middleware\FeMiddleware;
 use HashtagCms\Core\Providers\Admin\AdminServiceProvider;
 use HashtagCms\Core\Providers\FeServiceProvider;
@@ -49,7 +49,7 @@ class HashtagCmsServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    public function boot(RouteRegistrar $router)
+    public function boot()
     {
         //Register Custom User Provider for External API
         Auth::provider('hashtagcms_external_api', function ($app, array $config) {
@@ -125,7 +125,10 @@ class HashtagCmsServiceProvider extends ServiceProvider
 
                 // Regular form POST — redirect back with error in the URL query string
                 // so it survives the redirect without needing a started session.
-                $backUrl  = $request->headers->get('referer') ?: url()->previous();
+                // Validate Referer host to prevent open redirects.
+                $referer = $request->headers->get('referer');
+                $refererHost = $referer ? parse_url($referer, PHP_URL_HOST) : null;
+                $backUrl = ($referer && $refererHost === $request->getHost()) ? $referer : url('/');
                 $separator = str_contains($backUrl, '?') ? '&' : '?';
                 return redirect($backUrl . $separator . '_upload_error=' . urlencode($message));
             }
@@ -181,6 +184,7 @@ class HashtagCmsServiceProvider extends ServiceProvider
         $this->publishes([
             __DIR__ . '/../config/hashtagcms.php' => config_path('hashtagcms.php'),
             __DIR__ . '/../config/hashtagcmsadmin.php' => config_path('hashtagcmsadmin.php'),
+            __DIR__ . '/../config/hashtagcmscommon.php' => config_path('hashtagcmscommon.php'),
             __DIR__ . '/../config/hashtagcmsapi.php' => config_path('hashtagcmsapi.php'),
             __DIR__ . '/../config/hashtagcmslog.php' => config_path('hashtagcmslog.php'),
         ], $this->groupName . '.config');
@@ -284,10 +288,10 @@ class HashtagCmsServiceProvider extends ServiceProvider
 
                 // If there are additional middleware defined, add them to the route
                 if (!empty($additionalMiddleware) && is_array($additionalMiddleware)) {
-                    foreach ($additionalMiddleware as $middleware) {
+                    foreach ($additionalMiddleware as $extraMiddleware) {
                         // Check if this middleware is already applied to avoid duplicates
-                        if (!in_array($middleware, $route->middleware())) {
-                            $route->middleware($middleware);
+                        if (!in_array($extraMiddleware, $route->middleware())) {
+                            $route->middleware($extraMiddleware);
                         }
                     }
                 }

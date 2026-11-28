@@ -114,3 +114,21 @@ Backend configuration.
 | `chartPages` | int | Pagination limit for chart data. |
 | `imageSupportedByBrowsers` | array | List of valid image extensions (e.g. `jpg`, `webp`). |
 | `json_query_in_query_module` | bool | If `true`, allows JSON syntax in Query Module definitions. |
+
+---
+
+## `config/hashtagcmsapi.php`
+
+| Key | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `route_prefix` | string | `api/hashtagcms` | Base prefix for all HashtagCMS API routes (`HASHTAGCMS_API_PREFIX`). |
+| `api_cache_enabled` | bool | `true` | Enables Redis response caching for public API endpoints (`HASHTAGCMS_API_CACHE_ENABLED`). |
+| `cache_load_data_ttl` | int | `14400` | TTL (seconds) for `sites/v1/load-data` cache. |
+| `cache_load_data_mobile_ttl` | int | `14400` | TTL (seconds) for `sites/v1/load-data-mobile` cache. |
+| `cache_load_config_ttl` | int | `14400` | TTL (seconds) for `configs/v1/site-configs` cache. |
+| `throttle_login` | string | `throttle:10,1` | Rate limit for `public/user/v1/login`. |
+| `throttle_register` | string | `throttle:5,1` | Rate limit for `public/user/v1/register`. |
+| `throttle_profile` | string | `throttle:5,1` | Rate limit for `user/v1/profile`. |
+| `throttle_contact` | string | `throttle:2,1` | Rate limit for `public/common/v1/contact`. |
+| `throttle_analytics` | string | `throttle:100,1` | Rate limit for `public/kpi/v1/publish`. |
+| `throttle_admin` | string | `throttle:60,1` | Rate limit for `private/cache/v1/*` admin endpoints. |

@@ -30,17 +30,22 @@ class AdminServiceProvider extends ServiceProvider
 
         $this->registerPolicies();
 
-        // Only load permissions if tables exist (prevents errors during migrations/fresh install)
-        $allPermission = $this->loadPermissions();
+        // Skip DB permission loading during non-test CLI commands (e.g. migrate, route:cache)
+        if (!$this->app->runningInConsole() || $this->app->runningUnitTests()) {
+            // Only load permissions if tables exist (prevents errors during migrations/fresh install)
+            $allPermission = $this->loadPermissions();
 
-        if ($allPermission != null) {
-            Log::info("[AdminServiceProvider] Defining Gate permissions.", ['count' => $allPermission->count()]);
-            foreach ($allPermission as $permission) {
+            if ($allPermission != null) {
+                if (config('hashtagcmsadmin.cmsInfo.debug_logging', false)) {
+                    Log::info("[AdminServiceProvider] Defining Gate permissions.", ['count' => $allPermission->count()]);
+                }
+                foreach ($allPermission as $permission) {
 
-                Gate::define($permission->name, function ($user) use ($permission) {
-                    return (($user->hasRole($permission->roles)) || $user->isAdmin()) && $user->user_type == 'Staff';
-                });
+                    Gate::define($permission->name, function ($user) use ($permission) {
+                        return (($user->hasRole($permission->roles)) || $user->isAdmin()) && $user->user_type == 'Staff';
+                    });
 
+                }
             }
         }
 
@@ -66,16 +71,22 @@ class AdminServiceProvider extends ServiceProvider
 
             $ttl = (int)config('hashtagcmsadmin.permissions.cache_ttl', 0);
 
+            $debugLogging = config('hashtagcmsadmin.cmsInfo.debug_logging', false);
+
             // If TTL is 0 or less, skip caching
             if ($ttl <= 0) {
-                Log::info("[AdminServiceProvider] Loading permissions from database (cache disabled).");
+                if ($debugLogging) {
+                    Log::info("[AdminServiceProvider] Loading permissions from database (cache disabled).");
+                }
                 return $this->getPermission();
             }
 
             $cacheKey = RedisCacheManager::getInternalPrefix() . CacheKeys::CMS_PERMISSIONS_BOOT;
 
-            return Cache::remember($cacheKey, $ttl, function () {
-                Log::info("[AdminServiceProvider] Cache MISS: Loading permissions from database.");
+            return Cache::remember($cacheKey, $ttl, function () use ($debugLogging) {
+                if ($debugLogging) {
+                    Log::info("[AdminServiceProvider] Cache MISS: Loading permissions from database.");
+                }
                 return $this->getPermission();
             });
 

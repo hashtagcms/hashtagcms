@@ -2,6 +2,7 @@
 
 namespace HashtagCms\Http\Controllers\Api;
 
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use HashtagCms\Models\Site;
 use HashtagCms\Core\Main\ServiceLoader;
@@ -15,9 +16,43 @@ class ServiceController extends ApiBaseController
     use FeEssential;
 
     /**
+     * Health check endpoint
+     */
+    public function healthCheck(): array
+    {
+        return ['result' => 'okay'];
+    }
+
+    /**
+     * Placeholder for load-module endpoint
+     */
+    public function loadModule(): array
+    {
+        return ['result' => 'will be available in later version'];
+    }
+
+    /**
+     * Placeholder for load-hook endpoint
+     */
+    public function loadHook(): array
+    {
+        return ['result' => 'will be available in later version'];
+    }
+
+    /**
+     * Normalize an exception code into a valid HTTP status code.
+     */
+    private function normalizeHttpStatus(int|string $code): int
+    {
+        $status = is_numeric($code) ? (int) $code : 0;
+
+        return ($status >= 400 && $status < 600) ? $status : Response::HTTP_INTERNAL_SERVER_ERROR;
+    }
+
+    /**
      * Get data for mobile splash screen
      */
-    public function siteConfigs(Request $request): array|string
+    public function siteConfigs(Request $request): array|string|JsonResponse
     {
         $query = $request->all();
         $context = $query['site'] ?? $request->header('x-site');
@@ -41,10 +76,12 @@ class ServiceController extends ApiBaseController
             }, $ttl);
 
             if (isset($result['status']) && $result['status'] != 200) {
-                return response()->json($result, $result['status'] ?? Response::HTTP_INTERNAL_SERVER_ERROR);
+                RedisCacheManager::forget($key);
+                $status = $this->normalizeHttpStatus($result['status']);
+                return response()->json($result, $status);
             }
         } catch (\Exception $exception) {
-            return response()->json($exception->getMessage(), $exception->getCode() ?? Response::HTTP_INTERNAL_SERVER_ERROR);
+            return response()->json(['message' => $exception->getMessage()], $this->normalizeHttpStatus($exception->getCode()));
         }
 
         return $result;
@@ -58,7 +95,7 @@ class ServiceController extends ApiBaseController
      * @queryParam $platform Platform link rewrite
      * @queryParam $category Category link rewrite or id
      */
-    public function loadData(Request $request): array|string
+    public function loadData(Request $request): array|string|JsonResponse
     {
 
         $query = $request->all();
@@ -70,8 +107,8 @@ class ServiceController extends ApiBaseController
 
         $loader = new ServiceLoader();
         $keyParams = array_merge([$context, $lang, $platform, $category, $microsite], $this->getHeaderCacheKeys($request));
-        $prefix = config('hashtagcms.externals.external_api_cache_prefix', 'api_');
-        $key = RedisCacheManager::generateKey("{$prefix}load_data", $keyParams);
+        $prefix = RedisCacheManager::getApiPrefix();
+        $key = RedisCacheManager::generateKey($prefix . CacheKeys::LOAD_DATA, $keyParams);
 
         try {
             $ttl = $this->getCacheTTL('cache_load_data_ttl');
@@ -80,10 +117,12 @@ class ServiceController extends ApiBaseController
             }, $ttl);
 
             if (isset($result['status']) && $result['status'] != 200) {
-                return response()->json($result, $result['status'] ?? Response::HTTP_INTERNAL_SERVER_ERROR);
+                RedisCacheManager::forget($key);
+                $status = $this->normalizeHttpStatus($result['status']);
+                return response()->json($result, $status);
             }
         } catch (\Exception $exception) {
-            return response()->json($exception->getMessage(), $exception->getCode() ?? Response::HTTP_INTERNAL_SERVER_ERROR);
+            return response()->json(['message' => $exception->getMessage()], $this->normalizeHttpStatus($exception->getCode()));
         }
 
         return $result;
@@ -96,7 +135,7 @@ class ServiceController extends ApiBaseController
      * @queryParam $platform Platform link rewrite
      * @queryParam $category Category link rewrite or id
      */
-    public function loadDataMobile(Request $request): array|string
+    public function loadDataMobile(Request $request): array|string|JsonResponse
     {
 
         $query = $request->all();
@@ -108,8 +147,8 @@ class ServiceController extends ApiBaseController
 
         $loader = new ServiceLoader();
         $keyParams = array_merge([$context, $lang, $platform, $category, $microsite], $this->getHeaderCacheKeys($request));
-        $prefix = config('hashtagcms.externals.external_api_cache_prefix', 'api_');
-        $key = RedisCacheManager::generateKey("{$prefix}load_data", $keyParams);
+        $prefix = RedisCacheManager::getApiPrefix();
+        $key = RedisCacheManager::generateKey($prefix . CacheKeys::LOAD_DATA, $keyParams);
 
         try {
             $ttl = $this->getCacheTTL('cache_load_data_mobile_ttl');
@@ -119,10 +158,12 @@ class ServiceController extends ApiBaseController
             }, $ttl);
 
             if (isset($result['status']) && $result['status'] != 200) {
-                return response()->json($result, $result['status'] ?? Response::HTTP_INTERNAL_SERVER_ERROR);
+                RedisCacheManager::forget($key);
+                $status = $this->normalizeHttpStatus($result['status']);
+                return response()->json($result, $status);
             }
         } catch (\Exception $exception) {
-            return response()->json($exception->getMessage(), $exception->getCode() ?? Response::HTTP_INTERNAL_SERVER_ERROR);
+            return response()->json(['message' => $exception->getMessage()], $this->normalizeHttpStatus($exception->getCode()));
         }
         unset($result['html']);
 
@@ -153,7 +194,7 @@ class ServiceController extends ApiBaseController
             });
             
         } catch (\Exception $exception) {
-            return response()->json($exception->getMessage(), $exception->getCode() ?? Response::HTTP_INTERNAL_SERVER_ERROR);
+            return response()->json(['message' => $exception->getMessage()], $this->normalizeHttpStatus($exception->getCode()));
         }
         return $result;
     }

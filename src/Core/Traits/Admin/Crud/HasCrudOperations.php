@@ -118,6 +118,10 @@ trait HasCrudOperations
         $dataSource = $this->getDataSource();
         $source = $dataSource::find($id);
 
+        if ($source === null) {
+            return json_encode(['id' => $id, 'success' => 0, 'message' => 'Record not found.']);
+        }
+
         if (!$this->checkPolicy('delete', $source)) {
             return json_encode(['id' => $id, 'success' => 0, 'message' => Message::getDeleteError()]);
         }

@@ -43,9 +43,13 @@ trait Searcher
             } elseif (isset($all['q'])) {
 
                 $arr = json_decode(urldecode($all['q']));
-                $data['searchParams'] = json_decode(urldecode($all['q']));
+                $data['searchParams'] = $arr;
 
-                $paginator = $source::searchData($sourceWith, $arr->f, $arr->o, $arr->q, $where);
+                if (is_object($arr) && isset($arr->f, $arr->o, $arr->q)) {
+                    $paginator = $source::searchData($sourceWith, $arr->f, $arr->o, $arr->q, $where);
+                } else {
+                    $paginator = $source::getData($sourceWith, [], $where);
+                }
 
             } else {
 

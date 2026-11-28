@@ -20,6 +20,23 @@
             extract($results);
         }
 
+        $isStaff = ($user_type === 'Staff');
+        $rolesAttributes = [
+            'id' => 'rolesSelect',
+            'class' => 'w-full bg-white border transition-all duration-300 outline-none font-bold text-sm tracking-tight py-3.5 rounded-xl px-4 pl-3 hover:border-gray-300 border-gray-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 text-gray-900',
+            'multiple' => 'multiple',
+            'onChange' => 'document.getElementById("updateRoles").value = 1; updateRolePermissions()'
+        ];
+        $sitesAttributes = [
+            'id' => 'sitesSelect',
+            'class' => 'form-select w-full bg-white border transition-all duration-300 outline-none font-bold text-sm tracking-tight py-3.5 rounded-xl px-4 pl-3 hover:border-gray-300 border-gray-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 text-gray-900',
+            'onChange' => 'document.getElementById("updateSites").value = 1'
+        ];
+        if ($isStaff) {
+            $rolesAttributes['required'] = 'required';
+            $sitesAttributes['required'] = 'required';
+        }
+
 
     @endphp
 
@@ -52,10 +69,10 @@
                 </div>
 
                 <!-- Roles Selection -->
-                <div class="space-y-2">
+                <div id="rolesSectionWrapper" class="space-y-2 {{ $isStaff ? '' : 'hidden' }}">
                     {!! FormHelper::label('roles', 'Assigned Roles', array('class' => 'text-sm font-medium text-slate-700 block')) !!}
                     <input type="hidden" value="0" name="updateRoles" id="updateRoles" />
-                    {!! FormHelper::select('roles[]', $allRoles, array('id' => 'rolesSelect', 'class' => 'w-full bg-white border transition-all duration-300 outline-none font-bold text-sm tracking-tight py-3.5 rounded-xl px-4 pl-3 hover:border-gray-300 border-gray-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 text-gray-900', 'required' => 'required', 'multiple' => 'multiple', 'onChange' => 'document.getElementById("updateRoles").value = 1; updateRolePermissions()'), $roles) !!}
+                    {!! FormHelper::select('roles[]', $allRoles, $rolesAttributes, $roles) !!}
                     <p class="text-[10px] text-slate-400 italic">Hold Ctrl/Cmd to select multiple roles</p>
 
                     {{-- Live Role Permissions Preview --}}
@@ -105,10 +122,10 @@
                     </div>
                 </div>
 
-                <div id="sitesSectionWrapper" class="space-y-2">
+                <div id="sitesSectionWrapper" class="space-y-2 {{ $isStaff ? '' : 'hidden' }}">
                     {!! FormHelper::label('Sites', 'Authorized Sites', array('class' => 'text-sm font-medium text-slate-700 block')) !!}
                     <input type="hidden" value="0" name="updateSites" id="updateSites" />
-                    {!! FormHelper::select('sites[]', $allSites, array('class' => 'form-select w-full bg-white border transition-all duration-300 outline-none font-bold text-sm tracking-tight py-3.5 rounded-xl px-4 pl-3 hover:border-gray-300 border-gray-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 text-gray-900', 'required' => 'required', 'onChange' => 'document.getElementById("updateSites").value = 1'), $sites) !!}
+                    {!! FormHelper::select('sites[]', $allSites, $sitesAttributes, $sites) !!}
                     <p class="text-[10px] text-slate-400 italic">Select sites this author can manage</p>
                 </div>
 
@@ -124,7 +141,7 @@
 
                 <div class="space-y-2">
                     {!! FormHelper::label('user_type', 'Author Type', array('class' => 'text-sm font-medium text-slate-700 block')) !!}
-                    {!! FormHelper::select('user_type', $userTypes, array('class' => 'form-control w-full bg-white border transition-all duration-300 outline-none font-bold text-sm tracking-tight py-3.5 rounded-xl px-4 pl-3 hover:border-gray-300 border-gray-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 text-gray-900', 'required' => 'required'), $user_type, "plain_array") !!}
+                    {!! FormHelper::select('user_type', $userTypes, array('id' => 'user_type', 'class' => 'form-control w-full bg-white border transition-all duration-300 outline-none font-bold text-sm tracking-tight py-3.5 rounded-xl px-4 pl-3 hover:border-gray-300 border-gray-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 text-gray-900', 'required' => 'required', 'onChange' => 'toggleStaffFields()'), $user_type, "plain_array") !!}
                 </div>
             </div>
 
@@ -149,7 +166,36 @@
     <script>
         var __rolePermissionsMap = @json(json_decode($rolePermissionsMap ?? '{}'));
 
+        function toggleStaffFields() {
+            var userTypeSelect = document.getElementById('user_type');
+            var isStaff = userTypeSelect && userTypeSelect.value === 'Staff';
+            var rolesSection = document.getElementById('rolesSectionWrapper');
+            var rolesSelect = document.getElementById('rolesSelect');
+            var sitesSection = document.getElementById('sitesSectionWrapper');
+            var sitesSelect = document.getElementById('sitesSelect');
+            var sitesNotice = document.getElementById('sitesAutoNotice');
+
+            if (isStaff) {
+                if (rolesSection) rolesSection.classList.remove('hidden');
+                if (rolesSelect) rolesSelect.setAttribute('required', 'required');
+                if (sitesSection) sitesSection.classList.remove('hidden');
+                if (sitesSelect) sitesSelect.setAttribute('required', 'required');
+                updateRolePermissions();
+            } else {
+                if (rolesSection) rolesSection.classList.add('hidden');
+                if (rolesSelect) rolesSelect.removeAttribute('required');
+                if (sitesSection) sitesSection.classList.add('hidden');
+                if (sitesSelect) sitesSelect.removeAttribute('required');
+                if (sitesNotice) sitesNotice.classList.add('hidden');
+            }
+        }
+
         function updateRolePermissions() {
+            var userTypeSelect = document.getElementById('user_type');
+            if (userTypeSelect && userTypeSelect.value !== 'Staff') {
+                return;
+            }
+
             var select = document.getElementById('rolesSelect');
             var preview = document.getElementById('rolePermissionsPreview');
             var list = document.getElementById('rolePermissionsList');
@@ -239,7 +285,7 @@
 
         // Run on page load if roles are already selected (edit mode)
         document.addEventListener('DOMContentLoaded', function () {
-            updateRolePermissions();
+            toggleStaffFields();
         });
     </script>
 @endpush

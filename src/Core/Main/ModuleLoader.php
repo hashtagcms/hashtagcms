@@ -232,7 +232,7 @@ class ModuleLoader
                         if (method_exists($instance, 'getResult')) {
                             $data = $instance->getResult();
                         }
-                        return $this->manipulateModuleData($data, $module);
+                        return $data;
                     }
                 }
             }
@@ -242,9 +242,7 @@ class ModuleLoader
             $callableApp = $appNamespace . "Parser\ModuleParser";
             if (class_exists($callableApp) && method_exists($callableApp, $moduleType)) {
                 $moduleParser = new $callableApp;
-                $data = $moduleParser->{$moduleType}($module);
-
-                return $this->manipulateModuleData($data, $module);
+                return $moduleParser->{$moduleType}($module);
             }
         } catch (\Exception $e) {
             info("Error in calling: $dataType for module: {$module->alias}");
@@ -309,11 +307,9 @@ class ModuleLoader
         if ($is_seo_module == 1 && $this->foundSeoModule == false) {
 
             $forSeo = (array) json_decode(json_encode($data), true);
-            $forSeo = (count($forSeo) >= 1) ? $forSeo[0] : $forSeo;
+            $forSeo = (isset($forSeo[0]) && is_array($forSeo[0])) ? $forSeo[0] : $forSeo;
 
             if (count($forSeo) > 0) {
-                info('=== Set this data for seo module === ');
-                //info(json_encode($forSeo));
                 $this->foundSeoModule = true;
                 $active_key = (isset($forSeo['active_key']) && !empty($forSeo['active_key'])) ? $forSeo['active_key'] : null;
                 $page_link_rewrite = (isset($forSeo['link_rewrite']) && !empty($forSeo['link_rewrite'])) ? $forSeo['link_rewrite'] : null;
@@ -331,8 +327,8 @@ class ModuleLoader
                     'metaCanonical' => $meta_canonical,
                     'activeKey' => $active_key,
                     'link_rewrite' => $page_link_rewrite,
-                    'page_id' => $forSeo['id'],
-                    'page_name' => $forSeo['name'],
+                    'page_id' => $forSeo['id'] ?? null,
+                    'page_name' => $forSeo['name'] ?? null,
                 ];
 
                 if (isset($forSeo['header_content'])) {
@@ -413,6 +409,10 @@ class ModuleLoader
         $where = [['alias', '=', $alias], ['site_id', '=', htcms_get_site_id()]];
         $moduleInfo = Module::withoutGlobalScopes()->where($where)->first();
 
+        if ($moduleInfo === null) {
+            return $asArray ? [] : null;
+        }
+
         if ($asArray == true) {
             return $moduleInfo->toArray();
         }
@@ -466,15 +466,15 @@ class ModuleLoader
      */
     public function getModuleProps(int $moduleId, int $siteId, int $platformId): array
     {
-        $modulePropsData = ModuleProp::where([
+        $modulePropsData = ModuleProp::with('lang')->where([
             ['site_id', '=', $siteId],
             ['platform_id', '=', $platformId],
             ['module_id', '=', $moduleId],
         ])->get();
 
         $props = [];
-        foreach ($modulePropsData as $key => $prop) {
-            $props[$prop->name] = $prop->lang->value;
+        foreach ($modulePropsData as $prop) {
+            $props[$prop->name] = $prop->lang?->value;
         }
 
         return $props;

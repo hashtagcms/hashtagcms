@@ -43,10 +43,8 @@ class FrontendBaseController extends Controller
         $layoutManager = app()->HashtagCms->layoutManager();
         try {
             $data = $layoutManager->init();
-            //dd($data);
             $isContentRequired = LayoutManager::getMandatoryCheck();
 
-            info('============ Start loading data from request ============= ');
             if (isset($data['status']) && $data['status'] != 200) {
                 abort($data['status'], $data['message']);
             }
@@ -64,11 +62,9 @@ class FrontendBaseController extends Controller
             }
 
         } catch (NotFoundExceptionInterface|ContainerExceptionInterface $e) {
-            info('Error Loading in page.');
-            info($e->getMessage());
-            exit($e->getMessage());
+            logger()->error('Error loading page: ' . $e->getMessage());
+            abort(500, app()->environment('production') ? 'Server Error' : $e->getMessage());
         }
-        info('============ End loading data from request ============= ');
 
         return $layoutManager->viewMaster($layoutManager->getBaseIndex(), [], []);
     }

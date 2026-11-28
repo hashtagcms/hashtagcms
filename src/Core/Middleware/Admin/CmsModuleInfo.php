@@ -84,8 +84,23 @@ class CmsModuleInfo
             if ($debugLogging) {
                 Log::warning("[CmsModuleInfo] Module not found for path.", ['path' => $path]);
             }
+
+            // Fail closed for non-admin users accessing unregistered admin controllers,
+            // except explicitly permitted utility controllers that enforce their own checks.
+            $user = auth()->user();
+            $controllerSegment = strtolower($segments[0] ?? '');
+            $allowedUnregistered = ['ajax', 'dashboard', ''];
+
+            if ($user && !$user->isAdmin() && !in_array($controllerSegment, $allowedUnregistered, true)) {
+                Log::warning("[CmsModuleInfo] SECURITY: Access denied to unregistered module.", [
+                    'user_id' => $user->id,
+                    'path' => $path,
+                ]);
+                abort(403, "You don't have permission to access this module.");
+            }
         }
 
+        $request->attributes->set('module_info', $moduleInfo);
         $request->module_info = $moduleInfo;
 
         return $next($request);

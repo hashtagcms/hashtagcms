@@ -114,12 +114,16 @@ abstract class AdminBaseModel extends BaseModel
      */
     public static function searchData($with = '', $field = null, $opr = null, $val = null, $where = [])
     {
+        $allowedOperators = ['=', '!=', '<>', '<', '>', '<=', '>=', 'like', 'like%', '%like%', 'not like'];
+        $arr = [];
 
-        $arr = null;
+        if ($field !== null && $opr !== null && $val !== null) {
+            $normalizedOpr = strtolower(trim((string) $opr));
+            if (!in_array($normalizedOpr, $allowedOperators, true)) {
+                throw new InvalidArgumentException("Invalid search operator.");
+            }
 
-        if ($field !== null && $opr != null && $val != null) {
-
-            switch ($opr) {
+            switch ($normalizedOpr) {
                 case 'like%':
                     $val = $val . '%';
                     break;
@@ -128,32 +132,68 @@ abstract class AdminBaseModel extends BaseModel
                     break;
             }
 
-            $opr = Str::contains($opr, 'like') ? 'like' : $opr;
-
+            $opr = Str::contains($normalizedOpr, 'like') ? (str_starts_with($normalizedOpr, 'not ') ? 'not like' : 'like') : $normalizedOpr;
         }
 
-        if (Str::contains($field, '.')) {
+        $modelInstance = new static;
 
-            $field = explode('.', $field);
-            $relationWhere = $field[0];
-            $field = $field[1];
+        if (is_string($field) && Str::contains($field, '.')) {
+            $parts = explode('.', $field, 2);
+            $relationWhere = $parts[0];
+            $column = $parts[1];
+
+            if (!preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $relationWhere) || !preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $column)) {
+                throw new InvalidArgumentException("Invalid search field.");
+            }
+
+            if (!method_exists($modelInstance, $relationWhere)) {
+                throw new InvalidArgumentException("Invalid search relation.");
+            }
+
+            $relationObj = $modelInstance->{$relationWhere}();
+            if (!$relationObj instanceof \Illuminate\Database\Eloquent\Relations\Relation) {
+                throw new InvalidArgumentException("Invalid search relation.");
+            }
+
+            $relatedTable = $relationObj->getRelated()->getTable();
+            if (!Schema::hasColumn($relatedTable, $column)) {
+                throw new InvalidArgumentException("Invalid search column.");
+            }
 
             $perPage = session(CacheKeys::CMS_RECORDS_PER_PAGE, config('hashtagcmsadmin.cmsInfo.records_per_page'));
 
-            $data = self::with($with)->whereHas($relationWhere, function ($query) use ($field, $opr, $val) {
+            $query = ($with != '') ? static::with($with) : static::query();
 
-                $query->where($field, $opr, $val);
+            // Apply Contributor filter on relation searches as well
+            $user = Auth::user();
+            if ($user && $user->isContributor() && !$user->isAdmin()) {
+                $tableName = $modelInstance->getTable();
+                if (Schema::hasColumn($tableName, 'insert_by')) {
+                    $query = $query->where($tableName . '.insert_by', $user->id);
+                } elseif (Schema::hasColumn($tableName, 'user_id')) {
+                    $query = $query->where($tableName . '.user_id', $user->id);
+                }
+            }
 
-            })->orderBy((new static)->getKeyName(), 'DESC')->paginate($perPage);
+            if (count($where) > 0) {
+                foreach ($where as $item) {
+                    $query = $query->where($item['field'], $item['operator'], $item['value']);
+                }
+            }
 
-            return $data;
+            return $query->whereHas($relationWhere, function ($q) use ($column, $opr, $val) {
+                $q->where($column, $opr, $val);
+            })->orderBy($modelInstance->getKeyName(), 'DESC')->paginate($perPage);
 
-        } else {
+        } elseif (is_string($field)) {
+            if (!preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $field) || !Schema::hasColumn($modelInstance->getTable(), $field)) {
+                throw new InvalidArgumentException("Invalid search column.");
+            }
 
             $arr = ['where' => [$field, $opr, $val]];
         }
 
-        return self::getData($with, $arr);
+        return static::getData($with, $arr, $where);
     }
 
     /**

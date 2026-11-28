@@ -8,7 +8,7 @@ use HashtagCms\Models\User;
 
 trait Downloader
 {
-    public function download($checkPolicy = true)
+    public function download()
     {
 
         $user = User::find(Auth::user()->id);
@@ -33,13 +33,10 @@ trait Downloader
             }
         }
 
-        if ($checkPolicy == true || $checkPolicy == '') {
+        if (! $this->checkPolicy('read') || ! $allowed) {
 
-            if (! $this->checkPolicy('read') || ! $allowed) {
+            return response(['error' => true, 'message' => "Sorry! You don't have permission"], 403);
 
-                return response(['error' => true, 'message' => "Sorry! You don't have permission"]);
-
-            }
         }
 
         if (! isset($this->dataSource)) {
@@ -57,7 +54,8 @@ trait Downloader
         $obj = ($dataWith != '') ? $source::with($dataWith) : new $source;
         $data = $obj->get();
 
-        //dd($data->toArray());
+        $fields = [];
+
         if ($data->count() > 0) {
 
             if (is_string($dataWith) && $dataWith !== '') {
@@ -66,8 +64,6 @@ trait Downloader
 
             //Make fields
             $firstRec = $data->first()->toArray();
-
-            $fields = [];
 
             foreach ($firstRec as $key => $val) {
                 if ($key != 'deleted_at' && $key != 'created_at' && $key != 'updated_at') {

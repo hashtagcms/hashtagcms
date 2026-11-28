@@ -10,7 +10,6 @@ use HashtagCms\Core\Traits\SiteManager; // Added this import
 use HashtagCms\Models\Site;
 use HashtagCms\Models\UserProfile;
 use HashtagCms\Models\Role;
-use HashtagCms\Models\UserSite;
 
 class User extends Authenticatable
 {

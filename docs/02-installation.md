@@ -160,6 +160,13 @@ For example:
 http://localhost/install
 ```
 
+> **Database-Driven Installer Lock (`site_props.site_installed`)**:
+> All `/install*` routes are protected by the `EnsureNotInstalled` middleware and CSRF (`web`) middleware. Before migrations run, HashtagCMS automatically falls back from `SESSION_DRIVER=database` to `file` for installer requests so CSRF sessions work on an empty database. Once installation completes (`site_props.site_installed = 1`), the installer is permanently locked at the middleware level:
+> - `GET /install` redirects to `/`
+> - All other installer endpoints (`/install/status`, `/install/migrate`, `/install/seed`, `/install/publish`, `/install/save`) return `403 Forbidden`
+>
+> You can also completely disable installer route registration in your `AppServiceProvider` via `HashtagCms::disableInstallation()`.
+
 Follow the on-screen instructions to:
 1. Set up your admin account
 2. Configure site settings
