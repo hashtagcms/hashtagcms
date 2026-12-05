@@ -47,6 +47,22 @@ class InstallController extends Controller
         return view('hashtagcms::installer/index', $data);
     }
 
+    /**
+     * Serve the installer's JavaScript from the package (GET /install/installer.js).
+     * Used until "hashtagcms.assets" is published, so the browser installer works on a fresh app
+     * without running "php artisan cms:install" first.
+     */
+    public function script()
+    {
+        $path = __DIR__ . '/../../../../public/assets/installer/js/installer.js';
+        abort_unless(is_file($path), 404);
+
+        return response()->file($path, [
+            'Content-Type' => 'application/javascript; charset=utf-8',
+            'Cache-Control' => 'public, max-age=3600',
+        ]);
+    }
+
     // -----------------------------------------------------------------------
     // Status endpoint  –  GET /install/status
     // -----------------------------------------------------------------------
@@ -108,9 +124,15 @@ class InstallController extends Controller
      */
     public function runPublish(Request $request) {
         return $this->runStep(function() {
+            // vendor:publish only knows the package's paths on the command line; register them for this web request.
+            app()->getProvider(\HashtagCms\HashtagCmsServiceProvider::class)?->registerPublishing();
             Artisan::call('vendor:publish', ['--tag' => 'hashtagcms.assets', '--force' => true]);
             Artisan::call('vendor:publish', ['--tag' => 'hashtagcms.views.frontend', '--force' => true]);
             Artisan::call('vendor:publish', ['--tag' => 'hashtagcms.views.admincommon', '--force' => true]);
+            $userModel = \HashtagCms\Core\Utils\AppUserModel::useHashtagCmsUser();
+            if ($userModel === 'manual') {
+                \Illuminate\Support\Facades\Log::warning('HashtagCms installer: make app/Models/User.php extend HashtagCms\\User (use HashtagCms\\User as Authenticatable;), or the admin cannot load.');
+            }
         }, 'publish');
     }
 

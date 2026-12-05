@@ -42,6 +42,9 @@ use Illuminate\Log\Events\MessageLogged;
 
 class HashtagCmsServiceProvider extends ServiceProvider
 {
+    /** Whether registerPublishing() already ran. */
+    private bool $publishingRegistered = false;
+
     protected $groupName = 'hashtagcms';
 
     /**
@@ -180,6 +183,22 @@ class HashtagCmsServiceProvider extends ServiceProvider
      */
     protected function bootForConsole()
     {
+        $this->registerPublishing();
+    }
+
+    /**
+     * Registers the vendor:publish paths. Laravel only needs them on the command line, but the browser installer
+     * (/install) publishes assets too, so it calls this before running vendor:publish.
+     *
+     * @return void
+     */
+    public function registerPublishing()
+    {
+        if ($this->publishingRegistered) {
+            return;
+        }
+        $this->publishingRegistered = true;
+
         // Publishing the configuration file.
         // php artisan vendor:publish --tag=hashtagcms.config
         $this->publishes([

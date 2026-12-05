@@ -69,7 +69,7 @@ DB_USERNAME=
 DB_PASSWORD=
 ```
 
-- Open `app/Models/User.php` and remove or comment below lines.
+- The browser installer (`/install`) and `php artisan cms:install` make this change for you when `app/Models/User.php` is Laravel's stock model. If yours is customised, open `app/Models/User.php` and remove or comment below lines.
 
 ``` bash
 // use Illuminate\Foundation\Auth\User as Authenticatable
@@ -87,6 +87,7 @@ use HashtagCms\User as Authenticatable;
 ```
 
 ### Configure site on browser. Open it with the appUrl prefix
+(`php artisan cms:install` is optional: the browser installer runs the migrations, seeds the data and publishes the assets itself.)
 ```bash 
 http://{APP_URL}/install
 ie:
