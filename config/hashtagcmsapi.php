@@ -21,4 +21,11 @@ return [
     'throttle_profile' => 'throttle:5,1', // 5 requests per minute
     'throttle_login' => 'throttle:10,1', // 10 requests per minute
     'throttle_register' => 'throttle:5,1', // 5 requests per minute
+    'throttle_comment' => 'throttle:5,1', // 5 requests per minute
+    'throttle_password' => 'throttle:5,1', // 5 requests per minute, password forgot and reset
+    // Shared secret for a trusted frontend (for example a Java frontend in api mode). A caller that sends it as
+    // X-Htcms-Internal-Key may pass the visitor's IP in X-Forwarded-For (so throttles count visitors, not the
+    // frontend server), gets password-reset tokens back instead of an e-mail, and may set user_id on a comment.
+    // Leave empty to trust no caller.
+    'internal_key' => env('HASHTAGCMS_API_INTERNAL_KEY', ''),
 ];  

@@ -78,37 +78,28 @@ class CommentController extends FrontendBaseController
     }
 
     /**
-     * Fetch comments
-     *
-     * @param  int  $category_id
-     * @param  int  $page_id
+     * Fetch a page's or category's comments for the current site: category_id and/or page_id, order asc or desc
+     * (default desc). Without either id the list is empty. E-mail addresses are never included.
      */
     public function getComments(Request $request): array
     {
+        // Ids that aren't numbers count as none; at least one is needed, as in the API's comments endpoint.
+        $category_id = is_numeric($request->input('category_id')) ? (int) $request->input('category_id') : 0;
+        $page_id = is_numeric($request->input('page_id')) ? (int) $request->input('page_id') : 0;
+        if ($category_id <= 0 && $page_id <= 0) {
+            return [];
+        }
+        $order = strtolower((string) $request->input('order', 'desc')) === 'asc' ? 'asc' : 'desc';
 
-        $data = $request->all();
-
-        $category_id = $data['category_id'] ?? 0;
-        $page_id = $data['page_id'] ?? 0;
-        $order = $data['order'] ?? 'desc';
-
-        $comment = new Comment;
-
+        // Never the commenters' e-mail addresses: this list is public.
+        $comment = Comment::select(['id', 'parent_id', 'name', 'comment', 'category_id', 'page_id', 'user_id', 'created_at']);
         if ($category_id > 0) {
-            $comment = $comment->where('category_id', '=', $category_id);
+            $comment->where('category_id', '=', $category_id);
         }
-
         if ($page_id > 0) {
-            $comment = $comment->where('page_id', '=', $page_id);
+            $comment->where('page_id', '=', $page_id);
         }
 
-        $data = [];
-        if ($page_id > 0 || $page_id > 0) {
-            $comment = $comment->orderBy('id', $order);
-            $data = $comment->get()->toArray();
-        }
-
-        return $data;
-
+        return $comment->orderBy('id', $order)->get()->toArray();
     }
 }

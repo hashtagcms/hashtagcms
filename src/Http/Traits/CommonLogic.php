@@ -25,6 +25,19 @@ trait CommonLogic
     }
 
     /**
+     * Get Comment Validation Rules
+     * @return array
+     */
+    public function getCommentRules(): array
+    {
+        return [
+            'name' => 'required|max:255|string',
+            'email' => 'required|max:255|email',
+            'comment' => 'required|string',
+        ];
+    }
+
+    /**
      * Get Subscriber Validation Rules
      * @return array
      */

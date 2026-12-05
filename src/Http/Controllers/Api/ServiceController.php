@@ -207,6 +207,30 @@ class ServiceController extends ApiBaseController
 
 
     /**
+     * One blog post: GET public/sites/v1/blog/story?site=&lang=&category=&link_rewrite=. 404 when there is none.
+     * Not cached here; a frontend in api mode keeps its own copy.
+     * @param Request $request
+     * @return \Illuminate\Http\JsonResponse|array
+     */
+    public function blogStory(Request $request)
+    {
+        $context = $request->input('site') ?? $request->header('x-site');
+        $lang = $request->input('lang') ?? $request->header('x-lang');
+
+        $loader = new ServiceLoader();
+        try {
+            $result = $loader->blogStory((string) $context, $lang, $request->input('category'), $request->input('link_rewrite'));
+        } catch (\Exception $exception) {
+            return response()->json(['message' => $exception->getMessage()], $this->normalizeHttpStatus($exception->getCode()));
+        }
+        if (is_array($result) && isset($result['status']) && !isset($result['id']) && $result['status'] != 200) {
+            return response()->json($result, $this->normalizeHttpStatus($result['status']));
+        }
+
+        return response()->json($result);
+    }
+
+    /**
      * Get headers for cache key
      * @param Request $request
      * @return array

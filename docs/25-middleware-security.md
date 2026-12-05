@@ -43,7 +43,7 @@ Provides HTTP `ETag` / `304 Not Modified` support for `GET`/`HEAD` API responses
 
 ## API Authentication & Rate Limiting
 - **Token Revocation**: `POST /api/hashtagcms/user/v1/logout` revokes the caller's current Sanctum access token.
-- **Rate Limiting**: Configurable via `config/hashtagcmsapi.php` (`throttle_login`, `throttle_register`, `throttle_profile`, `throttle_contact`, `throttle_analytics`, `throttle_admin`).
+- **Rate Limiting**: Configurable via `config/hashtagcmsapi.php` (`throttle_login`, `throttle_register`, `throttle_profile`, `throttle_contact`, `throttle_comment`, `throttle_password`, `throttle_analytics`, `throttle_admin`). A trusted frontend that sends `HASHTAGCMS_API_INTERNAL_KEY` as `X-Htcms-Internal-Key` has its `X-Forwarded-For` believed, so the throttles count its visitors; nobody else's is.
 
 ## CSRF
 Standard Laravel CSRF protection is active for Web and Installer routes.

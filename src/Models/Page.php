@@ -86,30 +86,11 @@ class Page extends AdminBaseModel
             }
         }
 
-        $query = DB::table('pages')
-            ->join('page_langs', 'pages.id', '=', 'page_langs.page_id')
-            ->join('categories', 'categories.id', '=', 'pages.category_id')
-            ->join('users', 'users.id', '=', 'pages.insert_by')
-            ->select('categories.link_rewrite as category_link_rewrite', 'users.name as user_name', 'pages.read_count',
-                'pages.id', 'pages.site_id', 'pages.microsite_id', 'pages.platform_id', 'pages.category_id', 'pages.alias',
-                'pages.exclude_in_listing', 'pages.content_type', 'pages.position', 'pages.link_rewrite', 'pages.menu_placement',
-                'pages.enable_comments', 'pages.attachment', 'pages.img', 'pages.author', 'pages.created_at', 'pages.updated_at',
-                'page_langs.name', 'page_langs.title', 'page_langs.description', 'page_langs.page_content',
-                'page_langs.link_relation', 'page_langs.target', 'page_langs.active_key');
+        $query = self::publishedBlogQuery();
 
         if (is_array($link_rewrite)) {
             $query = $query->whereIn('categories.link_rewrite', $link_rewrite);
         }
-
-        // Add scheduling Logic
-        $now = now();
-        $query->where(function ($q) use ($now) {
-            $q->whereNull('pages.publish_at')
-              ->orWhere('pages.publish_at', '<=', $now);
-        })->where(function ($q) use ($now) {
-            $q->whereNull('pages.expire_at')
-              ->orWhere('pages.expire_at', '>=', $now);
-        });
 
         $results = $query->where($where)->orderBy('pages.created_at', 'DESC')->paginate($limit);
 
@@ -124,6 +105,66 @@ class Page extends AdminBaseModel
         }
 
         return $results;
+    }
+
+    /**
+     * One published, scheduled-in page of a category by its link rewrite, with its comment count, or null.
+     * Same rows as getLatestBlog(); the category defaults to blog.
+     *
+     * @return object|null
+     */
+    public static function getBlogStory($siteId, $langId, ?string $categoryLinkRewrite, string $linkRewrite)
+    {
+        $category = (is_string($categoryLinkRewrite) && trim($categoryLinkRewrite) !== '') ? trim($categoryLinkRewrite) : 'blog';
+        $result = self::publishedBlogQuery()
+            ->where([
+                ['pages.site_id', '=', $siteId],
+                ['page_langs.lang_id', '=', $langId],
+                ['pages.publish_status', '=', 1],
+                ['pages.deleted_at', '=', null],
+                ['categories.link_rewrite', '=', $category],
+                ['pages.link_rewrite', '=', trim($linkRewrite)],
+            ])
+            ->orderBy('pages.id', 'DESC')
+            ->first();
+
+        if ($result !== null) {
+            $result->comments_count = Comment::where([
+                ['category_id', '=', $result->category_id],
+                ['page_id', '=', $result->id],
+            ])->count();
+        }
+
+        return $result;
+    }
+
+    /**
+     * Pages joined with their langs, categories and authors, limited to the ones scheduled in now.
+     */
+    private static function publishedBlogQuery()
+    {
+        $query = DB::table('pages')
+            ->join('page_langs', 'pages.id', '=', 'page_langs.page_id')
+            ->join('categories', 'categories.id', '=', 'pages.category_id')
+            ->leftJoin('users', 'users.id', '=', 'pages.insert_by')
+            ->select('categories.link_rewrite as category_link_rewrite', 'users.name as user_name', 'pages.read_count',
+                'pages.id', 'pages.site_id', 'pages.microsite_id', 'pages.platform_id', 'pages.category_id', 'pages.alias',
+                'pages.exclude_in_listing', 'pages.content_type', 'pages.position', 'pages.link_rewrite', 'pages.menu_placement',
+                'pages.enable_comments', 'pages.attachment', 'pages.img', 'pages.author', 'pages.created_at', 'pages.updated_at',
+                'page_langs.name', 'page_langs.title', 'page_langs.description', 'page_langs.page_content',
+                'page_langs.link_relation', 'page_langs.target', 'page_langs.active_key');
+
+        // Add scheduling Logic
+        $now = now();
+        $query->where(function ($q) use ($now) {
+            $q->whereNull('pages.publish_at')
+              ->orWhere('pages.publish_at', '<=', $now);
+        })->where(function ($q) use ($now) {
+            $q->whereNull('pages.expire_at')
+              ->orWhere('pages.expire_at', '>=', $now);
+        });
+
+        return $query;
     }
 
     /**

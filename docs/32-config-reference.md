@@ -132,3 +132,6 @@ Backend configuration.
 | `throttle_contact` | string | `throttle:2,1` | Rate limit for `public/common/v1/contact`. |
 | `throttle_analytics` | string | `throttle:100,1` | Rate limit for `public/kpi/v1/publish`. |
 | `throttle_admin` | string | `throttle:60,1` | Rate limit for `private/cache/v1/*` admin endpoints. |
+| `throttle_comment` | string | `throttle:5,1` | Rate limit for `public/common/v1/comment`. |
+| `throttle_password` | string | `throttle:5,1` | Rate limit for `public/user/v1/password/forgot` and `password/reset`. |
+| `internal_key` | string | *(empty)* | Shared secret for a trusted frontend (`HASHTAGCMS_API_INTERNAL_KEY`), sent as `X-Htcms-Internal-Key`. With it the public routes believe `X-Forwarded-For` (throttles count visitors), `password/forgot` returns the token instead of mailing it, and a comment may carry `user_id`. Empty trusts no caller. |

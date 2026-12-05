@@ -57,6 +57,37 @@ Fetches a list of the latest blog posts.
 }
 ```
 
+### `GET /api/hashtagcms/public/sites/v1/blog/story`
+One published blog post, with the same keys as `blog/latests`.
+
+**Parameters**:
+-   `site`, `lang`: as for `blog/latests` (or the `x-site` and `x-lang` headers).
+-   `category`: (Optional) Category slug (default: 'blog').
+-   `link_rewrite`: The post's slug.
+
+**Response**: the post object, or `404` with `{"message": "Blog post not found", "status": 404}`.
+
+---
+
+## Comments
+
+### `GET /api/hashtagcms/public/common/v1/comments`
+Comments of a category and/or page, without e-mail addresses.
+
+**Parameters**: `site` (or `x-site`), `category_id` and/or `page_id`, `order` (`desc` by default, or `asc`).
+
+**Response**: a list of `{id, parent_id, name, comment, category_id, page_id, user_id, created_at}`. An empty list
+when neither id is given; `400` for an unknown site.
+
+### `POST /api/hashtagcms/public/common/v1/comment`
+**Body**: `site`, `name`, `email`, `comment`, `category_id`, and optionally `page_id` and `parent_id`.
+
+The comment is sanitized. The user is taken from a bearer token when one is sent; a caller with the internal key may
+send `user_id` instead. Throttled by `throttle_comment`.
+
+**Response**: `{"success": true, "message": "Comment has been posted.", "site_id": 1, "count": 12}`. `400` with field
+errors, `422` for a non-numeric id.
+
 ---
 
 ## Configuration
@@ -97,6 +128,18 @@ Returns global site settings required for app initialization.
     "password": "password"
 }
 ```
+
+### `POST /api/hashtagcms/public/user/v1/password/forgot`
+**Body**: `email`.
+
+Mails the reset link (the frontend's `password/reset/{token}` page). A caller with the internal key gets
+`{"success": true, "token": "..."}` instead and sends its own mail. `422` when no account uses the e-mail.
+Throttled by `throttle_password`.
+
+### `POST /api/hashtagcms/public/user/v1/password/reset`
+**Body**: `email`, `token`, `password`, `password_confirmation`.
+
+**Response**: `{"success": true, "status": "SUCCESS"}`, or `422` with `status` `INVALID_USER` or `INVALID_TOKEN`.
 
 ---
 

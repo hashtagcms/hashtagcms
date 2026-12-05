@@ -6,7 +6,9 @@ use HashtagCms\Http\Controllers\Api\AuthController;
 use HashtagCms\Http\Controllers\Api\CacheController;
 use HashtagCms\Http\Controllers\Api\CommonController;
 use HashtagCms\Http\Controllers\Api\Kpi\AnalyticsController;
+use HashtagCms\Http\Controllers\Api\PasswordController;
 use HashtagCms\Http\Controllers\Api\ServiceController;
+use HashtagCms\Core\Middleware\Api\TrustInternalForwardedFor;
 
 // Base prefix for all HashtagCMS API routes. Configurable via HASHTAGCMS_API_PREFIX.
 $prefix = config('hashtagcmsapi.route_prefix', 'api/hashtagcms');
@@ -17,13 +19,22 @@ $prefix = config('hashtagcmsapi.route_prefix', 'api/hashtagcms');
 Route::get($prefix . '/health-check', [ServiceController::class, 'healthCheck']);
 
 //'api', 'etag' - will add etag later
-Route::middleware(['api'])->prefix($prefix . '/public')->group(function () {
+// TrustInternalForwardedFor runs before each route's throttle, so a trusted frontend's visitors are counted, not the frontend.
+Route::middleware(['api', TrustInternalForwardedFor::class])->prefix($prefix . '/public')->group(function () {
 
     /**
      * Registration: V1
      */
     Route::middleware([config('hashtagcmsapi.throttle_register', 'throttle:5,1')])
         ->post('user/v1/register', [AuthController::class, 'register']);
+
+    /**
+     * Password reset: V1
+     */
+    Route::middleware([config('hashtagcmsapi.throttle_password', 'throttle:5,1')])->group(function () {
+        Route::post('user/v1/password/forgot', [PasswordController::class, 'forgot']);
+        Route::post('user/v1/password/reset', [PasswordController::class, 'reset']);
+    });
 
     /**
      * Login: V1
@@ -60,6 +71,18 @@ Route::middleware(['api'])->prefix($prefix . '/public')->group(function () {
      * Blog: Get Latests
      */
     Route::get('sites/v1/blog/latests', [ServiceController::class, 'blogLatests']);
+
+    /**
+     * Blog: One story
+     */
+    Route::get('sites/v1/blog/story', [ServiceController::class, 'blogStory']);
+
+    /**
+     * Comments: List and Submit
+     */
+    Route::get('common/v1/comments', [CommonController::class, 'comments']);
+    Route::middleware([config('hashtagcmsapi.throttle_comment', 'throttle:5,1')])
+        ->post('common/v1/comment', [CommonController::class, 'comment']);
 
     /**
      * Analytics: Publish

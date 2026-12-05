@@ -482,6 +482,46 @@ class DataLoader
     }
 
     /**
+     * One published blog page by category and link rewrite (PageResource keys, as blogLatests), or a 404 message.
+     * The category defaults to blog.
+     * @return array
+     */
+    public function blogStory(string $context, ?string $lang = null, ?string $category = null, ?string $linkRewrite = null)
+    {
+        if (empty($context)) {
+            return $this->getErrorMessage('Site context is missing', Response::HTTP_BAD_REQUEST);
+        }
+        if (empty($linkRewrite)) {
+            return $this->getErrorMessage('Blog post not found', Response::HTTP_NOT_FOUND);
+        }
+
+        $siteData = Site::where('context', '=', $context)->first();
+        if (empty($siteData)) {
+            return $this->getErrorMessage('Site not found', Response::HTTP_NOT_FOUND);
+        }
+
+        $langId = $siteData->lang_id;
+        if (!empty($lang)) {
+            $langData = Lang::where('iso_code', '=', $lang)->first();
+            if ($langData) {
+                $langId = $langData->id;
+            }
+        }
+
+        try {
+            $result = Page::getBlogStory($siteData->id, $langId, $category, $linkRewrite);
+        } catch (\Exception $e) {
+            logger()->error('DataLoader->blogStory: Query Error: ' . $e->getMessage());
+            return $this->getErrorMessage($e->getMessage(), Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+        if ($result === null) {
+            return $this->getErrorMessage('Blog post not found', Response::HTTP_NOT_FOUND);
+        }
+
+        return (new PageResource($result))->toArray(request());
+    }
+
+    /**
      * load from external api
      *
      * @return void
