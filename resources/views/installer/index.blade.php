@@ -86,7 +86,8 @@
         <site-installer data-site-info="{{json_encode($siteInfo)}}" data-is-installed="{{$isInstalled}}"
             data-needs-db-setup="{{isset($needsDbSetup) && $needsDbSetup ? '1' : '0'}}"></site-installer>
     </div>
-    <script async src="/assets/hashtagcms/installer/js/installer.js"></script>
+    {{-- Before the assets are published (no "php artisan cms:install"), the script is served from the package. --}}
+    <script async src="{{ file_exists(public_path('assets/hashtagcms/installer/js/installer.js')) ? asset('assets/hashtagcms/installer/js/installer.js') : url('install/installer.js') }}"></script>
 
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-CQNZRL6S2G"></script>

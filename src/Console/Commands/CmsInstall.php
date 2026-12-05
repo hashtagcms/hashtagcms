@@ -92,6 +92,13 @@ class CmsInstall extends Command
                         '--tag' => 'hashtagcms.views.admincommon',
                     ]);
 
+                    $userModel = \HashtagCms\Core\Utils\AppUserModel::useHashtagCmsUser();
+                    if ($userModel === 'updated') {
+                        $this->info('app/Models/User.php now extends HashtagCms\User.');
+                    } elseif ($userModel === 'manual') {
+                        $this->warn('Make app/Models/User.php extend HashtagCms\User: use HashtagCms\User as Authenticatable;');
+                    }
+
                     $this->showInstallationInfo();
 
                 } elseif ($hasPropsTable) {

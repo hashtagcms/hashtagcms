@@ -13,6 +13,8 @@ if (HashtagCms::isInstallationRoutesEnabled()) {
     Route::middleware([EnsureNotInstalled::class, 'web'])->group(function () {
         $installer = config('hashtagcms.namespace') . "Http\Controllers\Installer\InstallController";
         Route::get('/install', $installer . '@index');
+        // The installer's script, straight from the package, so /install works before any asset is published
+        Route::get('/install/installer.js', $installer . '@script');
         Route::post('/install/save', $installer . '@save');
         // Status check – safe before migrations have run
         Route::get('/install/status', $installer . '@status');
