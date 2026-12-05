@@ -3,7 +3,6 @@
 namespace HashtagCms;
 
 use Illuminate\Routing\Router;
-use Illuminate\Routing\RouteRegistrar;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Http\Exceptions\PostTooLargeException;
 use Illuminate\Contracts\Debug\ExceptionHandler;
@@ -16,6 +15,7 @@ use HashtagCms\Console\Commands\CmsModuleValidatorCommand;
 use HashtagCms\Console\Commands\CmsLanguageInstall;
 use HashtagCms\Console\Commands\CmsValidatorCommand;
 use HashtagCms\Console\Commands\Cmsversion;
+use HashtagCms\Console\Commands\CmsVersionBump;
 use HashtagCms\Console\Commands\ImportDatabaseData;
 use HashtagCms\Console\Commands\ExportDatabaseData;
 use HashtagCms\Console\Commands\SetupStandalone;
@@ -55,6 +55,7 @@ class HashtagCmsServiceProvider extends ServiceProvider
         Auth::provider('hashtagcms_external_api', function ($app, array $config) {
             return new ExternalApiUserProvider();
         });
+        $this->useSessionUserProviderForExternalApi();
 
         //Register Event Listener
 
@@ -232,6 +233,22 @@ class HashtagCmsServiceProvider extends ServiceProvider
     }
 
     /**
+     * With the external API on, a user who signs in through it exists only in the session. The default "eloquent"
+     * provider looks the user up in the database on the next request, finds nothing, and signs them out again, so the
+     * login seems to do nothing. Point the web guard at the session-backed provider unless the app chose another one.
+     */
+    protected function useSessionUserProviderForExternalApi(): void
+    {
+        if (!config('hashtagcms.externals.enable_external_api') || !config('hashtagcms.externals.session_user_provider', true)) {
+            return;
+        }
+        $provider = config('auth.guards.web.provider');
+        if ($provider && config("auth.providers.{$provider}.driver") === 'eloquent') {
+            config(["auth.providers.{$provider}.driver" => 'hashtagcms_external_api']);
+        }
+    }
+
+    /**
      * Register all package commands
      *
      * @return void
@@ -253,7 +270,8 @@ class HashtagCmsServiceProvider extends ServiceProvider
             CmsFrontendControllerCommand::class,
 
                 // Utility commands
-            Cmsversion::class,        
+            Cmsversion::class,
+            CmsVersionBump::class,
 
             // Data management commands
             ImportDatabaseData::class,
@@ -264,7 +282,6 @@ class HashtagCmsServiceProvider extends ServiceProvider
             
         ]);
     }
-
 
 
     /**
@@ -297,7 +314,6 @@ class HashtagCmsServiceProvider extends ServiceProvider
                 }
 
                 // Log the final middleware stack for debugging
-                //info('HashtagCms route middleware: ' . implode(', ', $route->middleware()));
             }
         });
 

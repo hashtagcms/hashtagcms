@@ -5,7 +5,6 @@ namespace HashtagCms\Http\Controllers\Api;
 use Illuminate\Http\Request;
 use HashtagCms\Core\Utils\RedisCacheManager;
 use Symfony\Component\HttpFoundation\Response;
-use Illuminate\Http\Exceptions\HttpResponseException;
 use HashtagCms\Core\Utils\CacheKeys;
 
 class CacheController extends ApiBaseController

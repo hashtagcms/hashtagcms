@@ -14,7 +14,7 @@ class ModuleResource extends JsonResource
      */
     public function toArray($request)
     {
-        $isLocal = env('APP_ENV') === 'local';
+        $isLocal = app()->environment('local');
         $isServerLater = strtolower($this->data_type) === 'servicelater';
         $data = [
             'id' => $this->id,

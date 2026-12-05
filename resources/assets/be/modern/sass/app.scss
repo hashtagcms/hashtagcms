@@ -3,3 +3,6 @@
 /* Integration-level scanning for Tailwind v4 */
 @source "../../../**/*.js";
 @source "../../../../views/be/modern/**/*.blade.php";
+@source "../../../../../node_modules/@hashtagcms/admin-ui-kit/themes/modern/components/**/*.vue";
+@source "../../../../../node_modules/@hashtagcms/admin-ui-kit/themes/modern/**/*.js";
+@source "../../../../../node_modules/@hashtagcms/admin-ui-kit/helpers/**/*.js";

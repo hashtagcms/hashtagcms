@@ -11,12 +11,19 @@ These placeholders are used to link assets (CSS, JS, Images) within your themes 
 | `%{css_path}%` | Shortcut to the theme's CSS directory. | `/assets/hashtagcms/fe/modern/css` |
 | `%{js_path}%` | Shortcut to the theme's JS directory. | `/assets/hashtagcms/fe/modern/js` |
 | `%{image_path}%` | Shortcut to the theme's Image directory. | `/assets/hashtagcms/fe/modern/img` |
+| `%{img_path}%` | Same as `%{image_path}%`. | `/assets/hashtagcms/fe/modern/img` |
+| `%{version}%` | The frontend asset version, `FE_RESOURCE_VERSION` (`hashtagcms.info.version`). | `051220260941` |
 
 **Example Usage in Header Injection:**
 ```html
-<link rel="stylesheet" href="%{css_path}%/style.css">
-<script src="%{js_path}%/main.js"></script>
+<link rel="stylesheet" href="%{css_path}%/style.css?v=%{version}%">
+<script src="%{js_path}%/main.js?v=%{version}%"></script>
 ```
+
+When no version is set, the whole `?v=%{version}%` (or `&v=`, `version=`) is dropped, so the address stays
+clean. Bump the version on each release with `php artisan cms:version-bump`. In Blade, `htcms_get_css_resource()`,
+`htcms_get_js_resource()`, `htcms_get_image_resource()` and `htcms_get_resource()` add `?v=<version>` themselves
+(nothing when no version is set), and `htcms_asset_version()` returns the version.
 
 ---
 

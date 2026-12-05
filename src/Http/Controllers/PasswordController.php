@@ -3,8 +3,6 @@
 namespace HashtagCms\Http\Controllers;
 
 use Illuminate\Auth\Events\PasswordReset;
-use Illuminate\Foundation\Auth\RedirectsUsers;
-use Illuminate\Foundation\Auth\SendsPasswordResetEmails;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -25,8 +23,6 @@ class PasswordController extends FrontendBaseController
     | explore this trait and override any methods you wish to tweak.
     |
     */
-    // use RedirectsUsers;
-    // use SendsPasswordResetEmails;
 
     /**
      * Where to redirect users after resetting their password.
@@ -143,7 +139,6 @@ class PasswordController extends FrontendBaseController
             return $this->reset($request);
         }
         try {
-            //info("Sending email");
             return $this->sendResetLinkEmail($request);
 
         } catch (\Exception $exception) {
@@ -202,7 +197,6 @@ class PasswordController extends FrontendBaseController
         // If the password was successfully reset, we will redirect the user back to
         // the application's home authenticated view. If there is an error we can
         // redirect them back to where they came from with their error message.
-        // return $response. " :: ".Password::PASSWORD_RESET;
 
         return $response == Password::PASSWORD_RESET
             ? $this->sendResetResponse($request, $response)

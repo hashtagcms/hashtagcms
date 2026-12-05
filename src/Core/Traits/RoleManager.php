@@ -104,7 +104,6 @@ trait RoleManager
 
         $permission = [];
         $user = self::find($this->id);
-        //echo "id: ".$this->id;
         if ($user->hasRole('super-admin') || $this->hasRole('super-duper-admin')) {
         } else {
             //can have multiple roles

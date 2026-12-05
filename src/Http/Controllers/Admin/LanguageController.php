@@ -3,7 +3,6 @@
 namespace HashtagCms\Http\Controllers\Admin;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use HashtagCms\Core\Helpers\Message;
 
@@ -30,8 +29,6 @@ class LanguageController extends BaseAdminController
         ]
     ];
 
-    /*protected $bindDataWithAddEdit = array("zones"=>array("dataSource"=>Zone::class, "method"=>"all"),
-                                        "currencies"=>array("dataSource"=>Currency::class, "method"=>"all"));*/
 
     /**
      * @return \Illuminate\Http\RedirectResponse|mixed
@@ -83,16 +80,13 @@ class LanguageController extends BaseAdminController
             $where = $data['id'];
             //This is in base controller
             $savedData = $this->saveData($arrSaveData, $where);
-            //$savedData = $this->saveDataWithLang($arrSaveData, $arrLangData, $where);
 
         } else {
             //This is in base controller
             $savedData = $this->saveData($arrSaveData);
 
             //Add default language in all tables based on new id
-            //Add default language in all tables based on new id
             if ($savedData['id']) {
-                //Lang::insertLangInAllTables($savedData['id']);
                 try {
                     $sourceLang = Lang::withoutGlobalScopes()->first();
                     $tables = Lang::getOnlyLangTables();
@@ -101,7 +95,6 @@ class LanguageController extends BaseAdminController
                     logger()->error("Error adding language to queue: " . $e->getMessage());
                 }
             }
-            //$savedData = $this->saveDataWithLang($arrSaveData, $arrLangData);
 
             //update language count in site table;
             try {
@@ -179,11 +172,6 @@ class LanguageController extends BaseAdminController
 
         $data = request()->all();
 
-        /*$fromLang = ($fromLang == NULL) ?? $input["fromLang"];
-        $fromSite = ($fromSite == NULL) ?? $input["fromSite"];
-        $toLang = ($toLang == NULL) ?? $input["toLang"];
-        $toSite = ($toSite == NULL) ?? $input["toSite"];
-        $tables = (sizeof($tables) == 0) ?? $input["tables"];*/
 
         $fromLang = $data['sourceLang'];
         $toLang = $data['targetLang'];
@@ -193,19 +181,13 @@ class LanguageController extends BaseAdminController
             $tables = explode(',', $tables);
         }
 
-        /*  if($fromLang == NULL || $fromSite==NULL || $toLang==NULL || $toSite == NULL || sizeof($tables) == 0) {
-              return array("error"=>true, "message"=>"Parameter is missing or mismatch");
-          }*/
 
         $mgsArr = [];
 
 
         // Dispatch queue logic
-        //event(new CopyLangData($fromLang, $toLang, $tables));
         $lang = new Lang();
         $mgsArr = $lang->copyLangData($fromLang, $toLang, $tables, true);
-
-        //$mgsArr[] = ['status' => 1, 'table' => 'Queue', 'message' => "Process has been added in the queue."];
 
 
         $data = ['isSaved' => 1, 'message' => $mgsArr];

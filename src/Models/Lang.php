@@ -52,7 +52,6 @@ class Lang extends AdminBaseModel
                 $toBeInsertedData = [];
 
                 if (count($fetchedData) > 0) {
-                    //$fetchedData = json_decode(json_encode($fetchedData), true);
                     foreach ($fetchedData as $currentData) {
                         $currentData->lang_id = $newLangId;
                         // in case there is any primary key in lang table

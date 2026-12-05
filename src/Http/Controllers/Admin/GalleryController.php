@@ -8,7 +8,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use HashtagCms\Core\Helpers\Message;
 use HashtagCms\Models\Gallery;
-use HashtagCms\Models\QueryLogger;
 
 class GalleryController extends BaseAdminController
 {

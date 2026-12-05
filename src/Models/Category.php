@@ -82,7 +82,6 @@ class Category extends AdminBaseModel
     {
 
         return $this->belongsToMany(Site::class)->withPivot($this->additionalColumns)->orderBy('position', 'ASC');
-        //return $this->belongsToMany(Site::class);
 
     }
 
@@ -144,7 +143,6 @@ class Category extends AdminBaseModel
     public static function getById($id = 0, $with = '', $platform_id = 1)
     {
 
-        //$category = Category::find($id, $with);
 
         $obj = ($with != '') ? static::with($with) : new static;
 

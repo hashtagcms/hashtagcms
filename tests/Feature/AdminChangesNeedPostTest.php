@@ -41,6 +41,13 @@ class AdminChangesNeedPostTest extends TestCase
         }
     }
 
+    public function test_publish_sent_as_a_post_reaches_the_controller(): void
+    {
+        // the admin UI kit (2.0.3+) sends the publish toggle as a POST to publish/<id>/<status>; the router must hand it to publish(), not refuse it.
+        // The log offers no publish, so publish() itself answers 403 before any query: a 403 here means the POST got through the router.
+        $this->asVisitor()->post($this->url('cmslog/publish/1/0'))->assertStatus(403);
+    }
+
     public function test_the_405_says_which_methods_are_allowed(): void
     {
         $this->asVisitor()->get($this->url('author/saveModulePermissions'))->assertStatus(405)->assertHeader('Allow', 'POST, DELETE');

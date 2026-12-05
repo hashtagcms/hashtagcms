@@ -31,9 +31,6 @@ trait Populator
         if ($source != null) {
             $data['paginator'] = $source::getData($sourceWith, [], $where);
 
-            /*echo "<pre>";
-            print_r($data["paginator"]);
-            echo "</pre>";*/
 
             if (count($actionFields) > 0 || count($data['moreActionFields']) > 0) {
                 array_push($fields, htcms_admin_config('action_field_title'));

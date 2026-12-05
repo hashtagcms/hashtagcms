@@ -5,8 +5,6 @@ namespace HashtagCms\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use HashtagCms\Http\Traits\CommonLogic;
-use HashtagCms\Models\Contact;
-use HashtagCms\Models\Subscriber;
 use HashtagCms\Core\Utils\CacheKeys;
 
 class CommonController extends FrontendBaseController
@@ -25,7 +23,6 @@ class CommonController extends FrontendBaseController
      */
     public function index(Request $request)
     {
-        //return app()->HashtagCmsInfoLoader->getInfoKeeper();
         abort(404);
     }
 
@@ -109,7 +106,6 @@ class CommonController extends FrontendBaseController
         }
 
         try {
-            //logger()->info("Posting to External API: $apiUrl using Site: $context");
 
             $response = Http::withHeaders([
                 'Content-Type' => 'application/json',
@@ -200,7 +196,6 @@ class CommonController extends FrontendBaseController
     {
         $isError = request()->get('error');
         $message = request()->get('message');
-        //return redirect("/")->with(CacheKeys::CMS_MESSAGE, array('message'=>'This is coming from common/test', 'type'=>'success'));
         if ($isError) {
             return redirect('/')->with(CacheKeys::CMS_MESSAGE_ERROR, $message ?? "This is error message coming from common/test");
         }

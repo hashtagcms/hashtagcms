@@ -28,9 +28,11 @@ HASHTAGCMS_LOGOUT_API=http://api.yoursite.com/api/hashtagcms/public/user/v1/logo
 
 *(Note: The `LoginController` will automatically determine the login/logout URLs from your config, but you can explicitly override them in `config/hashtagcms.php` if needed)*
 
-### 2. Update `config/auth.php`
+### 2. The user provider (automatic since 3.1.2)
 
-Change the user provider driver from `eloquent` to `hashtagcms_external_api`.
+Since 3.1.2 this step is done for you: with `HASHTAGCMS_ENABLE_EXTERNAL_API=true`, the web guard's user provider is switched from `eloquent` to `hashtagcms_external_api` at boot (only when it still uses `eloquent`). Without it, a user who signed in through the API was forgotten on the next request and the login seemed to do nothing. Set `HASHTAGCMS_EXTERNAL_SESSION_USER_PROVIDER=false` to turn this off and configure it yourself.
+
+To set it by hand (older versions, or with the switch off), change the user provider driver from `eloquent` to `hashtagcms_external_api`.
 
 **File**: `config/auth.php`
 

@@ -64,11 +64,9 @@ class Results
                 }
             } catch (\Exception $e) {
                 // If SmartQuery fails (e.g. invalid JSON), ignore and fall back to SQL
-                // info("SmartQuery fallback: " . $e->getMessage());
             }
         }
         // ---------------------------------------------------------
-
 
 
         try {
@@ -127,12 +125,10 @@ class Results
         preg_match_all($pattern, $subject, $matches); //PREG_OFFSET_CAPTURE
         $arr = [];
         $matches = $matches[0];
-        //info("matches: ". json_encode($matches));
         foreach ($matches as $key => $val) {
             $queryKey = $val;
             $gKey = $infoLoader->getContextVars($queryKey);
             if (isset($gKey) && $gKey != null) {
-                //info("queryKey: $queryKey queryValue:". $gKey["value"]);
                 $arr[$gKey['key']] = $gKey['value'];
             }
         }

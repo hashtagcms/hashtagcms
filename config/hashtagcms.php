@@ -23,6 +23,12 @@ return [
             'css' => 'css',
             'image' => 'img'
         ],
+        /*
+         * Frontend asset version: replaces %{version}% in theme/category header and footer content, and is added
+         * as "?v=" by htcms_get_css_resource(), htcms_get_js_resource(), htcms_get_image_resource() and htcms_get_resource().
+         * Empty means no version (and "?v=%{version}%" is dropped). Bump it with: php artisan cms:version-bump
+         */
+        'version' => env('FE_RESOURCE_VERSION', ''),
         'media_path' => '/storage/media',
         'records_per_page' => 20,
     ],
@@ -64,10 +70,22 @@ return [
      */
     'additional_middleware' => [],
     /**
+     * Custom modules: when true, a module's Data Handler (Class@method) runs only if the class implements
+     * HashtagCms\Core\Contracts\CustomModuleHandler. When false (3.1.x default) unmarked classes still run,
+     * with a deprecation warning in the log. A later release will make true the default.
+     */
+    'custom_module_strict' => env('HASHTAGCMS_CUSTOM_MODULE_STRICT', false),
+    /**
      * External API Configuration
      */
     'externals'=> array(
         'enable_external_api'=>env('HASHTAGCMS_ENABLE_EXTERNAL_API', false),
+        /*
+         * With the external API on, users who sign in through it are not in this app's database, so the default
+         * "eloquent" user provider forgets them on the next request. When true, the web guard's provider is switched to
+         * the session-backed "hashtagcms_external_api" provider automatically (only if it still uses "eloquent").
+         */
+        'session_user_provider' => env('HASHTAGCMS_EXTERNAL_SESSION_USER_PROVIDER', true),
         'external_api_cache_prefix' => env('HASHTAGCMS_EXTERNAL_API_CACHE_PREFIX', 'api_'),
         'external_api_base_url' => env('HASHTAGCMS_EXTERNAL_API_BASE_URL', env('APP_URL')),
         'config_api' => env('HASHTAGCMS_CONFIG_API', env('HASHTAGCMS_EXTERNAL_API_BASE_URL') . '/api/hashtagcms/public/configs/v1/site-configs'),

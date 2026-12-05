@@ -51,12 +51,10 @@ class HomepageController extends BaseAdminController
             $where = $data['id'];
             //This is in base controller
             $savedData = $this->saveData($arrSaveData, $where);
-            //$savedData = $this->saveDataWithLang($arrSaveData, $arrLangData, $where);
 
         } else {
             //This is in base controller
             $savedData = $this->saveData($arrSaveData);
-            //$savedData = $this->saveDataWithLang($arrSaveData, $arrLangData);
         }
 
         $viewData['id'] = $savedData['id'];
@@ -142,7 +140,6 @@ class HomepageController extends BaseAdminController
                 $themeInfo = Theme::find($theme_id);
             }
 
-            //info("theme_id ".$theme_id);
             $categoryModules = Category::getModules($category_id, $platform_id, $site_id, $microsite_id)->toArray();
         }
 

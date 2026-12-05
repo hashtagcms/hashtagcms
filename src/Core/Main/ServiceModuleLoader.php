@@ -86,7 +86,6 @@ class ServiceModuleLoader extends Results implements ModuleLoaderServiceImp
             $data = [];
             $this->foundError = true;
             $this->errorMessage = $exception->getMessage();
-            //$this->setResult([]);
         }
 
         $this->setResult($data);

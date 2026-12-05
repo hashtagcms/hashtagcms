@@ -10,7 +10,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
-use Lcobucci\JWT\Exception;
 use HashtagCms\Core\Helpers\Message;
 use HashtagCms\Models\Category;
 use HashtagCms\Models\CategoryLang;
@@ -29,12 +28,9 @@ use HashtagCms\Models\SiteProp;
 use HashtagCms\Models\StaticModuleContent;
 use HashtagCms\Models\StaticModuleContentLang;
 use HashtagCms\Models\Theme;
-use HashtagCms\Models\User;
 use HashtagCms\Models\Zone;
 use HashtagCms\Services\SiteCloner\SiteClonerService;
-use HashtagCms\Core\Utils\RedisCacheManager;
-use HashtagCms\Core\Utils\CacheKeys;
-use Illuminate\Support\Facades\Cache;
+
 class SiteController extends BaseAdminController
 {
     protected $dataFields = ['id', 'name', 'lang.title as title', 'domain', 'context'];
@@ -145,7 +141,6 @@ class SiteController extends BaseAdminController
         $arrLangData = ['data' => $langData];
 
         $arrSaveData = ['model' => $this->dataSource, 'data' => $saveData];
-
 
 
         if ($data['actionPerformed'] == 'edit') {
@@ -308,7 +303,6 @@ class SiteController extends BaseAdminController
             case 'themes':
                 $viewName = 'copier';
                 $selectedData = Theme::withoutGlobalScopes()->where('site_id', '=', $siteInfo->id)->get();
-                //info($siteInfo->id. " " .json_encode($selectedData));
                 $message = ($selectedData->count() > 0) ? 'Below themes are already available in your site.' : 'You can copy theme from desired site. Choose site option, select and click on Add Selected.';
                 //Because we are shwoing site to choose
                 $data = [
@@ -323,7 +317,6 @@ class SiteController extends BaseAdminController
                 $viewName = 'copier';
                 $selectedData = Category::withoutGlobalScopes()->with('lang')->where('site_id', '=', $siteInfo->id)->get();
 
-                //info(json_encode($selectedData));
                 $path = htcms_admin_path('category/settings');
                 $message = ($selectedData->count() > 0) ? 'Below categories are already available in your site.' : 'You can copy categories from desired site. Choose site option, select and click on Add Selected.';
                 //Because we are shwoing site to choose
@@ -343,7 +336,6 @@ class SiteController extends BaseAdminController
         $viewData['allData'] = $data;
         $viewData['backURL'] = $this->getBackURL();
 
-        //return $viewData;
         return $this->viewNow('site.' . $viewName, $viewData);
     }
 
@@ -356,7 +348,6 @@ class SiteController extends BaseAdminController
     #[ChangesData]
     public function saveSettings($byPrams = null)
     {
-        //return array("message"=>"okay!");
         if (!$this->checkPolicy('edit')) {
             if (\request()->ajax()) {
                 return response()->json(Message::getWriteError(), 401);
@@ -533,7 +524,6 @@ class SiteController extends BaseAdminController
 
                 }
                 try {
-                    //info($sData);
                     $inserted = CategorySite::insert($sData);
                 } catch (\Exception $e) {
                     DB::rollBack();
@@ -674,7 +664,6 @@ class SiteController extends BaseAdminController
             $toBeInserted = $data;
         }
 
-        //return $toBeInserted; //for testing
 
         //remove some of keys and add site id
         $finalData = [];
@@ -742,7 +731,6 @@ class SiteController extends BaseAdminController
             DB::commit();
         }
 
-        //info("toSite_id: ".$toSite_id);
         $rData['siteData'] = $source::with($withData)->where('site_id', '=', $toSite_id)->withoutGlobalScopes()->get(); //get fresh one
         $rData['inserted'] = $inserted;
         $rData['copied'] = $insertedModels;
@@ -784,27 +772,9 @@ class SiteController extends BaseAdminController
      */
     public function getSitesForUsers()
     {
-        //$user = User::find(Auth::user()->id);
 
         $allSites = Site::getSupportedSitesForUser(Auth::user()->id);
 
-        /*        $isAdmin = $user->isSuperAdmin();
-
-                $currentSiteId = htcms_get_siteId_for_admin();
-
-                $allSites = Site::all();
-                if ($isAdmin == 1) {
-                    return $allSites;
-                }
-                $supportedSites = $user->supportedSites();
-                $supportedSites = collect($supportedSites)->pluck("site_id")->toArray();
-
-                $allSites = Site::find($supportedSites);*/
-
-        //Set sites for theme
-        /*if (array_search($currentSiteId, $supportedSites) === false) {
-            htcms_set_siteId_for_admin($supportedSites[0]);
-        }*/
 
         return $allSites;
     }

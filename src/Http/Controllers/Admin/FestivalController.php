@@ -6,7 +6,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use HashtagCms\Core\Helpers\Message;
 use HashtagCms\Models\Festival;
-use HashtagCms\Models\QueryLogger;
 use HashtagCms\Models\Site;
 
 class FestivalController extends BaseAdminController
@@ -48,9 +47,6 @@ class FestivalController extends BaseAdminController
     ];
 
     //Get data for editing.
-    /*protected $bindDataWithAddEdit = array("zones"=>array("dataSource"=>Zone::class, "method"=>"all"),
-                                        "currencies"=>array("dataSource"=>Currency::class, "method"=>"all"));
-                                        */
 
     public function store(Request $request)
     {
@@ -81,7 +77,6 @@ class FestivalController extends BaseAdminController
                 ->withInput();
         }
 
-        //dd(request()->file("lottie"),  request()->file("image"));
 
         $image = $this->upload($module_name, request()->file('image'));
 
@@ -167,7 +162,6 @@ class FestivalController extends BaseAdminController
         $viewData['fields'] = ['id' => 'id', 'label' => 'name'];
 
         return htcms_admin_view('common.sorting', $viewData);
-        //return $allModules;
     }
 
     /**

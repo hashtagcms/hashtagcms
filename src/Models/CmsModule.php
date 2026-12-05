@@ -2,7 +2,6 @@
 
 namespace HashtagCms\Models;
 
-use Illuminate\Support\Facades\DB;
 
 class CmsModule extends AdminBaseModel
 {

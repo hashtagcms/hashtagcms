@@ -262,7 +262,6 @@ class Site extends AdminBaseModel
 
         $data = $finder::find($toAttachIds); //Country::find([1,2]);
 
-        //info(json_encode($data));
 
         $old = $this->$key()->get(); //$this->country()->get();
 
@@ -275,7 +274,6 @@ class Site extends AdminBaseModel
 
         $updated = $this->$key()->attach($data); //it doesn't return anything :)
 
-        //info("needToUpdateLangCount: $needToUpdateLangCount, ".Str::title($key));
 
         if ($needToUpdateLangCount) {
             self::updateLangCount();
@@ -345,7 +343,6 @@ class Site extends AdminBaseModel
     public function staticmodule()
     {
         return $this->hasManyThrough(StaticModuleContentLang::class, StaticModuleContent::class);
-        //return $this->hasMany(StaticModuleContent::class, "site_id","id");
     }
 
     /**

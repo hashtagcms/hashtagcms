@@ -35,7 +35,7 @@ class ThemesTableSeeder extends Seeder
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta http-equiv="X-UA-Compatible" content="IE=9; IE=8; IE=7; IE=EDGE; chrome=1"/>
 
-<link rel="stylesheet" href="%{css_path}%/app.css" />', 'footer_content' => '<script src="%{js_path}%/app.js"></script>', 'created_at' => $date, 'updated_at' => $date, 'deleted_at' => null],
+<link rel="stylesheet" href="%{css_path}%/app.css?v=%{version}%" />', 'footer_content' => '<script src="%{js_path}%/app.js?v=%{version}%"></script>', 'created_at' => $date, 'updated_at' => $date, 'deleted_at' => null],
         ];
 
         if (DB::table($table_name)->get()->count() == 0) {

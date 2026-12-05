@@ -29,7 +29,6 @@ class ThemeController extends BaseAdminController
 
     protected $bindDataWithAddEdit = ['sites' => ['dataSource' => Site::class, 'method' => 'all']];
 
-    //private $request;
 
     /**
      * @return \Illuminate\Http\RedirectResponse|mixed

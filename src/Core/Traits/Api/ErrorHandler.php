@@ -4,7 +4,6 @@ namespace HashtagCms\Core\Traits\Api;
 
 trait ErrorHandler
 {
-    //public $id;
 
     /**
      * @param  null  $collection

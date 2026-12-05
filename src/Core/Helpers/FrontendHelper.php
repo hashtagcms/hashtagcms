@@ -3,7 +3,7 @@
 if (!function_exists('htcms_get_resource')) {
 
     /**
-     * Get resource
+     * Get any address under the theme's asset folder, with "?v=<FE_RESOURCE_VERSION>" when a version is set
      */
     function htcms_get_resource(string $resource = ''): string
     {
@@ -21,7 +21,7 @@ if (!function_exists('htcms_get_resource')) {
         $resource = ltrim($resource, '/');
 
         if ($resource !== '') {
-            return $domain . '/' . $path . '/' . $resource;
+            return \HashtagCms\Core\Utils\AssetVersion::append($domain . '/' . $path . '/' . $resource);
         }
 
         return '';
@@ -174,11 +174,11 @@ if (!function_exists('htcms_get_language_url')) {
 if (!function_exists('htcms_get_js_resource')) {
 
     /**
-     * Get js channel path
+     * Get a theme JS address, with "?v=<FE_RESOURCE_VERSION>" when a version is set
      */
     function htcms_get_js_resource(string $path): string
     {
-        return app('HashtagCmsLayoutManager')->parseStringForPath("%{js_path}%/$path");
+        return \HashtagCms\Core\Utils\AssetVersion::append(app('HashtagCmsLayoutManager')->parseStringForPath("%{js_path}%/$path"));
     }
 
 }
@@ -186,11 +186,23 @@ if (!function_exists('htcms_get_js_resource')) {
 if (!function_exists('htcms_get_css_resource')) {
 
     /**
-     * Get css channel path
+     * Get a theme CSS address, with "?v=<FE_RESOURCE_VERSION>" when a version is set
      */
     function htcms_get_css_resource(string $path): string
     {
-        return app('HashtagCmsLayoutManager')->parseStringForPath("%{css_path}%/$path");
+        return \HashtagCms\Core\Utils\AssetVersion::append(app('HashtagCmsLayoutManager')->parseStringForPath("%{css_path}%/$path"));
+    }
+
+}
+
+if (!function_exists('htcms_asset_version')) {
+
+    /**
+     * The frontend asset version (FE_RESOURCE_VERSION), or '' when none is set
+     */
+    function htcms_asset_version(): string
+    {
+        return \HashtagCms\Core\Utils\AssetVersion::current();
     }
 
 }
@@ -198,11 +210,11 @@ if (!function_exists('htcms_get_css_resource')) {
 if (!function_exists('htcms_get_image_resource')) {
 
     /**
-     * Get image channel path
+     * Get a theme image address, with "?v=<FE_RESOURCE_VERSION>" when a version is set
      */
     function htcms_get_image_resource(string $path): string
     {
-        return app('HashtagCmsLayoutManager')->parseStringForPath("%{image_path}%/$path");
+        return \HashtagCms\Core\Utils\AssetVersion::append(app('HashtagCmsLayoutManager')->parseStringForPath("%{image_path}%/$path"));
     }
 
 }

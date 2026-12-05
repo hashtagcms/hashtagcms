@@ -2,7 +2,6 @@
 
 namespace HashtagCms;
 
-use Illuminate\Support\Facades\Route;
 
 class HashtagCms
 {

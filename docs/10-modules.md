@@ -168,6 +168,25 @@ View Name: "modules.weather"
 - Data can also be provided by a `ModuleDataModifier` or client-side JavaScript
 - Maximum flexibility for complex or one-off logic
 
+**Writing a Data Handler** (since 3.1.2):
+```php
+use HashtagCms\Core\Contracts\CustomModuleHandler;
+
+class MapData implements CustomModuleHandler
+{
+    // Data Handler: App\Modules\MapData@markers
+    // $args is the module's Service Params, parsed as a query string.
+    public function markers($module, array $args = []): array
+    {
+        return [['lat' => 28.6, 'lng' => 77.2]];
+    }
+}
+```
+- The method must be public and not static. Magic methods (`__…`) are never called.
+- Implement `CustomModuleHandler` on every handler class. With `HASHTAGCMS_CUSTOM_MODULE_STRICT=true`
+  (`hashtagcms.custom_module_strict`), classes without it are refused. In 3.1.x the switch is off: they still run and a
+  deprecation warning is logged. A later release will turn it on by default.
+
 **Example**:
 ```php
 // Module Configuration

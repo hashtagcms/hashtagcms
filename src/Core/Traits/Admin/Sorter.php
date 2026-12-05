@@ -14,15 +14,10 @@ trait Sorter
         $fields = $data['dataFields'];
 
         $actionFields = $data['actionFields'];
-        // $allModules = $data['all'];
-        //$supportedLangs = $data['supportedLangs'];
 
         if ($source != null) {
 
             $data['paginator'] = $source::getData($sourceWith);
-            /*echo "<pre>";
-            print_r($data["paginator"]);
-            echo "</pre>";*/
 
             if (count($actionFields) > 0) {
                 array_push($fields, htcms_admin_config('action_field_title'));

@@ -4,7 +4,6 @@ namespace HashtagCms\Database\Seeds;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 /**
  * Base seeder class with support for checking existing records

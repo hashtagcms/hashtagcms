@@ -67,7 +67,7 @@ class HelperTest extends TestCase
         // htcms_admin_asset check
         $asset = htcms_admin_asset('style.css');
         $this->assertStringContainsString('http://localhost/assets/fe/style.css', $asset);
-        $this->assertStringContainsString('verions=1.0.0', $asset);
+        $this->assertStringContainsString('v=1.0.0', $asset);
     }
 
     /**
