@@ -92,7 +92,6 @@ class Module extends AdminBaseModel
             $fromCategory = DB::table('categories')
                 ->join('category_site', 'categories.id', '=', 'category_site.category_id')
                 ->where($fromWhere)->first();
-            //info($fromCategory);
             if (empty($fromCategory)) {
                 return ['success' => false, 'error' => true, 'message' => 'Could not find the source category. Unable to copy'];
             }
@@ -123,7 +122,6 @@ class Module extends AdminBaseModel
         $newData = [];
 
         $user_id = auth()->user()->id;
-        //info("user_id". $user_id);
 
         foreach ($data as $row) {
             $current = $row;
@@ -159,7 +157,6 @@ class Module extends AdminBaseModel
 
         DB::commit();
 
-        //info(json_encode($newData));
         //inesrt new
         return ['success' => $inserted, 'message' => 'Modules are copied for the category'];
 

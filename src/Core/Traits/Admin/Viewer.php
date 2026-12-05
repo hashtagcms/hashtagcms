@@ -67,7 +67,6 @@ trait Viewer
     protected function checkPolicy($rights = '', $resource = null, $module = null)
     {
 
-        //return false;
 
         $moduleInfo = $this->getModuleInfo($module);
 

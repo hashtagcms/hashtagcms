@@ -160,8 +160,6 @@ trait BlogPageCommon
             $savedData = $this->saveDataWithLang($arrSaveData, $arrLangData);
         }
 
-        // print_r($arrLangData);
-        // exit;
         //
         $viewData['id'] = $savedData['id'];
         $viewData['saveData'] = $data;

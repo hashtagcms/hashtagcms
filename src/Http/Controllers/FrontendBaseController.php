@@ -55,7 +55,10 @@ class FrontendBaseController extends Controller
                 abort(Response::HTTP_NOT_FOUND, 'Content not found!');
             }
 
-            if (isset($data['isLoginRequired']) && $data['isLoginRequired'] && auth()->guest()) {
+            // Never from the login page itself: a module on it that lists a members-only page would mark the
+            // login page as members-only too, and it would send guests to itself until the browser gave up.
+            if (isset($data['isLoginRequired']) && $data['isLoginRequired'] && auth()->guest()
+                && !$request->is('login', '*/login', '*/*/login')) {
                 $redirectUrl = request()->getRequestUri();
 
                 return redirect("/login?redirect=" . urlencode($redirectUrl));

@@ -345,7 +345,6 @@ class LayoutManager extends Results
         $themeFolder = $this->themeFolder;
         $viewName = $themeFolder.'.'.$directory.'.'.$viewName;
 
-        //info("viewName: ".$viewName);
         return str_replace('/', '.', $viewName);
     }
 
@@ -378,7 +377,6 @@ class LayoutManager extends Results
     {
         $viewName = str_replace('/', '.', $viewName);
 
-        //info("getDataForView ". $viewName." ". json_encode(isset($this->viewData[$viewName]) ? $this->viewData[$viewName] : array()));
         return isset($this->viewData[$viewName]) ? $this->viewData[$viewName] : [];
     }
 
@@ -419,7 +417,6 @@ class LayoutManager extends Results
         $infoKeeper = app()->HashtagCmsInfoLoader->getInfoKeeper();
 
         info('Parsing content');
-        //info(json_encode($infoKeeper));
         try {
             foreach ($hooks as $key => $hook) {
                 $placeholder = $hook['placeholder'];
@@ -428,12 +425,10 @@ class LayoutManager extends Results
                 if (! isset($allData[$placeholder])) {
                     $allData[$placeholder] = [];
                 }
-                //dd("modules", $modules);
                 foreach ($modules as $index => $module) {
                     $viewData = $this->getParsedViewData($module, $infoKeeper);
                     $allData[$placeholder][] = $viewData;
                 }
-                //info("placeholder: ".$placeholder);
             }
         } catch (\Exception $exception) {
             logger()->error('Error while parsing: '.$exception->getMessage());
@@ -446,7 +441,6 @@ class LayoutManager extends Results
             $viewData = $this->getParsedViewData($moduleT, $infoKeeper);
             $allData[$placeholder][] = $viewData;
         }
-        // info("parseBodyContent: 3");
         //make string
         foreach ($allData as $placeholder => $data) {
             $bodyContent = str_replace($placeholder, implode('', $data), $bodyContent);
@@ -493,7 +487,6 @@ class LayoutManager extends Results
      */
     public function getParsedViewDataFromMultipleModules(array $modules, array $infoKeeper): string
     {
-        //dd("modules", $modules);
         $parseData = [];
         foreach ($modules as $index => $module) {
             $parseData[] = $this->getParsedViewData($module, $infoKeeper);
@@ -545,7 +538,6 @@ class LayoutManager extends Results
             logger()->error("getParsedViewData: Some parsing error: $viewName");
         }
 
-        //logger()->info("getParsedViewData done");
         return $this->parseStringForView($viewData);
     }
 
@@ -630,7 +622,6 @@ class LayoutManager extends Results
                 $val = preg_replace("/\%{cms.module.|}\%/", '', $val);
                 $moduleInfo = $ml->getModuleInfo($val, false);
                 $mData = $ml->getModuleData($moduleInfo);
-                //dd($moduleInfo, $mData);
                 $vData = view()->make($this->getViewName($moduleInfo->view_name), ['data' => $mData])->render();
 
                 $viewData = str_replace("%{cms.module.$val}%", $vData, $viewData);
@@ -676,15 +667,17 @@ class LayoutManager extends Results
             $patterns[1] = '/%{css_path}%/';
             $patterns[2] = '/%{js_path}%/';
             $patterns[3] = '/%{image_path}%/';
+            $patterns[4] = '/%{img_path}%/';
 
             $replacements = [];
             $replacements[0] = '/'.$this->getResourcePath();
             $replacements[1] = $this->getCssPath();
             $replacements[2] = $this->getJsPath();
             $replacements[3] = $this->getImagePath();
-            //info("asset: this->getJsPath() ".asset($this->getJsPath()) ." === ". $str);
+            $replacements[4] = $this->getImagePath();
 
             $str = preg_replace($patterns, $replacements, $str);
+            $str = \HashtagCms\Core\Utils\AssetVersion::replace($str);
 
             return $str;
         }
@@ -758,7 +751,6 @@ class LayoutManager extends Results
         $active = htcms_get_category_info('activeKey');
         $active_css = ($data['active_key'] == $active) ? ' '.$css['active'] : '';
         $otherAttributes = '';
-        //$title = $data['title'];
 
         $link_rewrite = (isset($data['link_navigation']) && ! empty($data['link_navigation']) && $data['link_navigation'] != null) ? $data['link_navigation'] : $data['link_rewrite'];
         $link_rewrite = htcms_get_path($link_rewrite);
@@ -785,7 +777,6 @@ class LayoutManager extends Results
 
         $liCss = $liCss.$active_css;
 
-        //$liStart = ($isChild == true) ? "" : "<li class='$liCss' $dataCss>";
         $liStart = "<li class='$liCss' $dataCss>";
 
         return "$liStart<a $otherAttributes class='$aCss' href='$link_rewrite'>$text</a>$liEnd";

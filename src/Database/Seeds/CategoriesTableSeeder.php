@@ -1,7 +1,6 @@
 <?php
 namespace HashtagCms\Database\Seeds;
 
-use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
 class CategoriesTableSeeder extends BaseSeeder

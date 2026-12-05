@@ -4,7 +4,6 @@ namespace HashtagCms\Console\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\DB;
 
 class CmsLanguageInstall extends Command
 {
@@ -20,7 +19,6 @@ class CmsLanguageInstall extends Command
      *
      * @var array
      */
-    //protected $aliases = ['cms:language-install', 'hashtagcms:language-install'];    
 
     /**
      * The console command description.

@@ -18,13 +18,31 @@ use HashtagCms\Models\Theme;
 
 class CategoryController extends BaseAdminController
 {
+    /** The category_site columns the category settings screen may change. Names go into the SQL, so nothing else is taken from the request. */
+    public const CATEGORY_SITE_COLUMNS = ['theme_id', 'icon', 'icon_css', 'header_content', 'footer_content', 'exclude_in_listing', 'position', 'cache_category'];
+
+    /** Keeps only the allowed keys whose values are scalars or null. */
+    private static function onlyColumns(mixed $values, array $allowed): array
+    {
+        if (!is_array($values)) {
+            return [];
+        }
+        $out = [];
+        foreach ($allowed as $column) {
+            if (array_key_exists($column, $values) && (is_scalar($values[$column]) || $values[$column] === null)) {
+                $out[$column] = $values[$column];
+            }
+        }
+
+        return $out;
+    }
+
     protected $dataFields = ['id', 'lang.name as name', 'link_rewrite', 'publish_status', 'read_count', 'updated_at'];
 
     protected $dataSource = Category::class;
 
     protected $dataWith = ['lang'];
 
-    //protected $minResults = 2;
 
     protected $moreActionBarItems = [
         [
@@ -296,13 +314,15 @@ class CategoryController extends BaseAdminController
         if (!$this->checkPolicy('edit')) {
             return htcms_admin_view('common.error', Message::getWriteError(), \request()->ajax());
         }
-        $request = request()->all();
-        $where = $request['where'];
-        //@todo: unset microsite for now - will add in db
-        unset($where['microsite_id']);
-        $where['site_id'] = htcms_get_siteId_for_admin();
-        $data = $request['data'];
+        $siteId = htcms_get_siteId_for_admin();
+        $where = self::onlyColumns(request()->input('where', []), ['category_id', 'platform_id']);
+        $where['site_id'] = $siteId;
+        $data = self::onlyColumns(request()->input('data', []), self::CATEGORY_SITE_COLUMNS);
+        if (empty($data) || !isset($where['category_id'])) {
+            return response()->json(['isSaved' => 0, 'message' => 'Nothing to save'], 422);
+        }
         $rData['isSaved'] = $this->rawUpdate('category_site', $data, $where);
+        Site::clearConfigCache($siteId);
 
         return $rData;
     }
@@ -377,17 +397,19 @@ class CategoryController extends BaseAdminController
             return htcms_admin_view('common.error', Message::getWriteError(), \request()->ajax());
         }
 
-        $request = request()->all();
-        $datas = $request['data'];
         $siteId = htcms_get_siteId_for_admin();
 
-        // Build normalised items: each has a composite WHERE (category_id + site_id) and data
-        $items = array_map(function ($value) use ($siteId) {
-            return [
-                'where' => array_merge($value['where'], ['site_id' => $siteId]),
-                'data' => $value['data'],
-            ];
-        }, $datas);
+        // Build normalised items: each has a composite WHERE (category_id + platform_id + site_id) and only a position.
+        // Column names go into the SQL, so only these are taken from the request; the site is always the admin's own.
+        $items = [];
+        foreach ((array) request()->input('data', []) as $value) {
+            $where = self::onlyColumns($value['where'] ?? [], ['category_id', 'platform_id']);
+            $data = self::onlyColumns($value['data'] ?? [], ['position']);
+            if (!isset($where['category_id'], $where['platform_id'], $data['position'])) {
+                continue;
+            }
+            $items[] = ['where' => $where + ['site_id' => $siteId], 'data' => $data];
+        }
 
         try {
             $affected = $this->bulkRawUpdate('category_site', $items);
@@ -410,12 +432,17 @@ class CategoryController extends BaseAdminController
         if (!$this->checkPolicy('edit')) {
             return htcms_admin_view('common.error', Message::getWriteError(), \request()->ajax());
         }
-        $request = request()->all();
-        $data = $request['data'];
-        $where = $request['where'];
+        $siteId = htcms_get_siteId_for_admin();
+        $data = self::onlyColumns(request()->input('data', []), ['theme_id']);
+        $where = self::onlyColumns(request()->input('where', []), ['platform_id']);
+        $where['site_id'] = $siteId;
+        if (empty($data)) {
+            return response()->json(['error' => true, 'message' => 'Nothing to save'], 422);
+        }
         try {
             DB::beginTransaction();
             $updated = $this->rawUpdate('category_site', $data, $where);
+            Site::clearConfigCache($siteId);
         } catch (\Exception $exception) {
             DB::rollBack();
 

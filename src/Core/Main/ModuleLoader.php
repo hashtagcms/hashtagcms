@@ -7,6 +7,7 @@ use HashtagCms\Core\Utils\InfoKeys;
 use HashtagCms\Models\Module;
 use HashtagCms\Models\ModuleProp;
 use HashtagCms\Events\ModuleLoaded;
+use HashtagCms\Core\Contracts\CustomModuleHandler;
 
 /**
  * Class ModuleLoader
@@ -27,12 +28,14 @@ class ModuleLoader
 
     private bool $contentFound = true;
 
+    /** Unmarked custom handler classes already warned about in this process. */
+    private static array $warnedHandlers = [];
+
     private array $sharedModuleData = [];
 
     public function __construct()
     {
         $this->common = app()->HashtagCms;
-        //$this->infoLoader->setContextVars($key, $lr);
     }
 
     /**
@@ -167,39 +170,62 @@ class ModuleLoader
      */
     public function getCustomModule(mixed $module): ?array
     {
-        $handler = $module->data_handler;
-        info("ModuleLoader: handler: " . $handler . " module_name: " . $module->name . ' check: ' . (strpos($handler, '@') !== false));
+        $handler = (string) ($module->data_handler ?? '');
         $data = [];
+        if (strpos($handler, '@') === false) {
+            return $data;
+        }
         try {
-            if (strpos($handler, '@') !== false) {
-                list($class, $method) = explode('@', $handler);
-                if (class_exists($class)) {
-                    $instance = app($class);
-                    if (method_exists($instance, $method)) {
-                        // Pass module info and params
-                        $params = $module->service_params;
-                        $args = [];
-                        if ($params) {
-                            parse_str($params, $args);
-                        }
-                        // Call the method
-                        $data = $instance->{$method}($module, $args);
-                        // Ensure array return
-                        $data = (is_array($data)) ? $data : json_decode(json_encode($data), true);
-                    } else {
-                        info("ModuleLoader: Method $method not found in $class");
-                    }
-                } else {
-                    info("ModuleLoader: Class $class not found");
-                }
-            } else {
-                //info("ModuleLoader: Invalid handler format. Expected Class@method");
+            [$class, $method] = explode('@', $handler, 2);
+            if (!$this->isAllowedCustomHandler($class, $method)) {
+                return $data;
             }
+            $args = [];
+            if ($module->service_params) {
+                parse_str($module->service_params, $args);
+            }
+            $data = app($class)->{$method}($module, $args);
+            $data = (is_array($data)) ? $data : json_decode(json_encode($data), true);
         } catch (\Exception $e) {
-            info("ModuleLoader: Error executing custom module: " . $e->getMessage());
+            logger()->error("ModuleLoader: Error executing custom module {$module->name}: " . $e->getMessage());
         }
 
         return $data;
+    }
+
+    /**
+     * A Custom module's handler must be an existing class with a public, non-static, non-magic method.
+     * With hashtagcms.custom_module_strict on, the class must also implement CustomModuleHandler.
+     * Without it, an unmarked class still runs but a deprecation warning is logged once per class.
+     */
+    protected function isAllowedCustomHandler(string $class, string $method): bool
+    {
+        if (!class_exists($class)) {
+            logger()->warning("ModuleLoader: Custom module handler class $class not found");
+            return false;
+        }
+        if ($method === '' || str_starts_with($method, '__') || !method_exists($class, $method)) {
+            logger()->warning("ModuleLoader: Custom module handler method $class@$method not found or not allowed");
+            return false;
+        }
+        $reflection = new \ReflectionMethod($class, $method);
+        if (!$reflection->isPublic() || $reflection->isStatic()) {
+            logger()->warning("ModuleLoader: Custom module handler $class@$method must be a public, non-static method");
+            return false;
+        }
+        if (is_subclass_of($class, CustomModuleHandler::class)) {
+            return true;
+        }
+        if (config('hashtagcms.custom_module_strict', false)) {
+            logger()->warning("ModuleLoader: Custom module handler $class is refused: it does not implement " . CustomModuleHandler::class);
+            return false;
+        }
+        if (!isset(self::$warnedHandlers[$class])) {
+            self::$warnedHandlers[$class] = true;
+            logger()->warning("ModuleLoader: Custom module handler $class does not implement " . CustomModuleHandler::class
+                . '. It still runs, but will be refused once hashtagcms.custom_module_strict is on (the default in a later release).');
+        }
+        return true;
     }
 
     public function getServiceLaterModule(mixed $module): ?array
@@ -294,7 +320,6 @@ class ModuleLoader
 
         $moduleType = "get{$dataType}Module";
 
-        //info("dataHandler: ".$dataHandler);
         $data = match (strtolower($dataType)) {
             'query', 'service', 'urlservice', 'queryservice', 'static', 'custom', 'servicelater' => $this->{$moduleType}($module_obj),
             default => $this->getUnknownModule($module_obj),
@@ -311,6 +336,12 @@ class ModuleLoader
 
             if (count($forSeo) > 0) {
                 $this->foundSeoModule = true;
+
+                // Only the page's main (SEO) module says whether the page is members-only: its first row is the page
+                // being shown. Other modules, such as a "latest posts" list, may hold members-only rows on a public page.
+                if ((int) ($forSeo['required_login'] ?? 0) === 1) {
+                    $this->loginRequired = true;
+                }
                 $active_key = (isset($forSeo['active_key']) && !empty($forSeo['active_key'])) ? $forSeo['active_key'] : null;
                 $page_link_rewrite = (isset($forSeo['link_rewrite']) && !empty($forSeo['link_rewrite'])) ? $forSeo['link_rewrite'] : null;
                 $meta_title = (isset($forSeo['meta_title']) && !empty($forSeo['meta_title'])) ? $forSeo['meta_title'] : null;
@@ -338,17 +369,9 @@ class ModuleLoader
             }
         }
 
-        // Is there any module that requires login?
-        // let check it
-        if (isset($data[0]) && isset($data[0]->required_login) && $data[0]->required_login == 1) {
-            info('Login is required');
-            $this->loginRequired = true;
-        }
-
         // Is there any module is required in a category?
         // let's check it -- && self::getMandatoryCheck()
         if (($is_mandatory == 1 && is_array($data) && count($data) === 0)) {
-            //dd("Mandatory content is missing");
             $this->contentFound = false;
         }
 
@@ -357,7 +380,6 @@ class ModuleLoader
 
         //Check if this is sharable
         if ($is_shared == 1) {
-            //info("module_obj->site_id ". json_encode($module_obj));
             $this->setSharedModuleData($module_obj->alias, $data);
         }
 

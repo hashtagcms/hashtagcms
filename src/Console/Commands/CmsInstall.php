@@ -153,7 +153,7 @@ class CmsInstall extends Command
     private function showInstallationInfo()
     {
 
-        $siteInstall = env('APP_URL').'/install';
+        $siteInstall = config('app.url').'/install';
         $this->alert("Please visit $siteInstall to configure your site.");
     }
 }

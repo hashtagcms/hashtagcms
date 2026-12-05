@@ -40,7 +40,6 @@ class UrlServiceModuleLoader extends Results implements ModuleLoaderServiceImp
         if (isset($arguments['resultType'])) {
             $headers['Content-Type'] = $arguments['resultType'];
         }
-        //dd("url ".$url, $arguments);
         try {
             $ml = new ServiceModuleLoader($url, $method_type, $arguments, $headers);
 

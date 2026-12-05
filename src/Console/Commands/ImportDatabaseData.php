@@ -85,7 +85,7 @@ class ImportDatabaseData extends Command
         }
         
         // Get APP_URL from environment
-        $appUrl = env('APP_URL');
+        $appUrl = config('app.url');
         if (empty($appUrl)) {
             $this->error('APP_URL not set in environment!');
             return;

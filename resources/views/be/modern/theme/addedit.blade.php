@@ -115,6 +115,9 @@
                                                 class="text-[10px] bg-white px-2 py-1 rounded border border-blue-100 font-bold">%{image_path}%</code>
                                             <code
                                                 class="text-[10px] bg-white px-2 py-1 rounded border border-blue-100 font-bold">%{resource_path}%</code>
+                                            <code
+                                                class="text-[10px] bg-white px-2 py-1 rounded border border-blue-100 font-bold"
+                                                title="FE_RESOURCE_VERSION, e.g. app.css?v=%{version}% (dropped when no version is set)">%{version}%</code>
                                         </div>
                                     </section>
                                 </div>
@@ -136,7 +139,7 @@
 
                     <div class="space-y-2">
                         {!! FormHelper::label('header_content', 'Global Header Injection', array('class' => 'text-sm font-medium text-slate-700 block')) !!}
-                        {!! FormHelper::textarea('header_content', $header_content, array('class' => 'form-control w-full bg-white border transition-all duration-300 outline-none font-bold text-xs tracking-tight py-3.5 rounded-xl px-4 pl-3 hover:border-gray-300 border-gray-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 text-gray-900', 'rows' => '6', 'placeholder' => '<link rel="stylesheet" href="%{css_path}%/app.css" />')) !!}
+                        {!! FormHelper::textarea('header_content', $header_content, array('class' => 'form-control w-full bg-white border transition-all duration-300 outline-none font-bold text-xs tracking-tight py-3.5 rounded-xl px-4 pl-3 hover:border-gray-300 border-gray-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 text-gray-900', 'rows' => '6', 'placeholder' => '<link rel="stylesheet" href="%{css_path}%/app.css?v=%{version}%" />')) !!}
                     </div>
                     <div class="space-y-2">
                         {!! FormHelper::label('footer_content', 'Global Footer Injection', array('class' => 'text-sm font-medium text-slate-700 block')) !!}

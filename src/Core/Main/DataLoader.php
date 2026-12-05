@@ -9,7 +9,6 @@ use Illuminate\Support\Str;
 use HashtagCms\Core\Traits\LayoutHandler;
 use HashtagCms\Http\Resources\CategoryResource;
 /** Models */
-use HashtagCms\Http\Resources\CategorySiteResource;
 use HashtagCms\Http\Resources\CountryResource;
 use HashtagCms\Http\Resources\CurrencyResource;
 
@@ -268,7 +267,6 @@ class DataLoader
 
         $microsite = (isset($microsite)) ? $microsite : 0; //will have something to handle later
         $microsite_id = $microsite;
-        //$clearCache = $params['clearCache'] ?? false;
 
         $langData = Lang::where('iso_code', '=', $lang)->first();
 
@@ -390,7 +388,6 @@ class DataLoader
         $platformInfo = (new PlatformResource($platformData))->toArray(request());
         $categoryInfo = (new CategoryResource($categoryData))->toArray(request());
 
-        //$categorySiteInfo = (new CategorySiteResource($categorySiteData))->toArray(request());
         $themeInfo = (new ThemeResource($themeData))->toArray(request());
         $propsInfo = (SitePropResource::collection($propsData))->toArray(request());
 
@@ -727,9 +724,6 @@ class DataLoader
 
         $metaLinks = [];
 
-        /*if($metaCanonical !== null) {
-            $metaLinks[] = array("rel" => "canonical", "href" => $metaCanonical);
-        }*/
         //fav icon
         if (isset($siteData->favicon) && !empty(trim($siteData->favicon))) {
             $metaLinks[] = ['rel' => 'shortcut icon', 'href' => htcms_get_media($siteData->favicon)]; //this helper is in admin
@@ -785,7 +779,6 @@ class DataLoader
             array_shift($pathArr); //remove first one
             $param = implode('/', $pathArr);
         }
-        //dd("linkRewrite ".$linkRewrite);
         //get the priority for the full path first
         $now = now();
         $categoryData = Category::with(['lang'])
@@ -818,10 +811,8 @@ class DataLoader
             $selectedCategory = ($selectedCategory !== null) ? $selectedCategory : $categoryData[0];
         }
         $isParamRequired = Str::contains($selectedCategory->link_rewrite_pattern ?? '', '?') ? false : true;
-        //dd("selectedCategory ".$selectedCategory);
         return ['linkRewrite' => $linkRewrite, 'param' => $param, 'fullPath' => $path, 'categoryData' => $selectedCategory, 'paramRequired' => $isParamRequired];
     }
-
 
 
     /**

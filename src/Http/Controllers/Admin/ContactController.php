@@ -14,7 +14,5 @@ class ContactController extends BaseAdminController
 
     protected $showAddButton = false;
 
-    /*protected $bindDataWithAddEdit = array("zones"=>array("dataSource"=>Zone::class, "method"=>"all"),
-                                        "currencies"=>array("dataSource"=>Currency::class, "method"=>"all"));*/
 
 }

@@ -64,7 +64,6 @@ trait UploadManager
         $storedName = '';
         if ($module != '' && $file != null && $module != null) {
             $upload_path = $this->getFolder($module);
-            //dd($upload_path);
             if ($asJson) {
                 $storedName = Str::uuid().'.json';
                 Storage::putFileAs($upload_path, new File($file), $storedName);

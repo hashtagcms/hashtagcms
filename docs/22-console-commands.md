@@ -45,6 +45,30 @@ HashtagCMS Version: 3.0.1
 
 ---
 
+#### cms:version-bump
+
+Bump the asset versions added to CSS, JS and image addresses as `?v=`, so browsers and CDNs fetch the
+new files after a release. It writes the new value to `.env`, re-caches the config if it was cached,
+and clears the cached load-data API responses.
+
+| Key | Used by |
+| :--- | :--- |
+| `FE_RESOURCE_VERSION` (`hashtagcms.info.version`) | `%{version}%` in theme/category header and footer, `htcms_get_css_resource()`, `htcms_get_js_resource()`, `htcms_get_image_resource()`, `htcms_get_resource()` |
+| `BE_RESOURCE_VERSION` (`hashtagcmsadmin.cmsInfo.version`) | `htcms_admin_asset()` in the admin panel |
+
+**Usage**:
+```bash
+php artisan cms:version-bump              # both, set to the current date and time (ddMMyyyyHHmm)
+php artisan cms:version-bump --fe         # only the frontend
+php artisan cms:version-bump --be         # only the admin panel
+php artisan cms:version-bump --set=3.1.2  # a value of your own
+php artisan cms:version-bump --show       # print the current values, change nothing
+```
+
+Restart a long-lived server (Octane, queue workers) afterwards.
+
+---
+
 ## Code Generation
 
 ### cms:module _(Interactive Wizard)_

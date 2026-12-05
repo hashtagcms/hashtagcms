@@ -22,7 +22,6 @@ class RegisterController extends FrontendBaseController
    | provide this functionality without requiring any additional code.
    |
    */
-    // use RedirectsUsers;
     public function redirectPath()
     {
         if (method_exists($this, 'redirectTo')) {

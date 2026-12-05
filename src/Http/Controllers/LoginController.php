@@ -2,7 +2,6 @@
 
 namespace HashtagCms\Http\Controllers;
 
-use Illuminate\Foundation\Auth\RedirectsUsers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Lang;
@@ -11,11 +10,9 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Auth\Events\Lockout;
-//use Laravel\Socialite;
 use Laravel\Socialite\Facades\Socialite;
 use Illuminate\Support\Facades\Http;
 use App\Models\User;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Cache\RateLimiter as CacheRateLimiter;
 use Illuminate\Http\JsonResponse;
@@ -35,7 +32,6 @@ class LoginController extends FrontendBaseController
     */
     private $route = '/login';
 
-    // use RedirectsUsers;
     public function redirectPath()
     {
         if (method_exists($this, 'redirectTo')) {
@@ -58,8 +54,6 @@ class LoginController extends FrontendBaseController
      */
     public function __construct(Request $request)
     {
-        //$this->redirectTo = (URL::previous() != URL::current()) ? URL::previous() : $this->redirectTo;
-        //info("URL::previous() ======  ".URL::previous());
 
         $this->middleware('guest')->except('logout', 'socialcallback');
 
@@ -72,15 +66,18 @@ class LoginController extends FrontendBaseController
     {
 
         if (Auth::id() > 0) {
-            if ($request->filled('redirect')) {
-                return redirect($request->input('redirect'));
-            }
-            return redirect()->intended(URL::previous());
+            // Already signed in: send them on, but never back to this page. The login route is reached
+            // through the frontend router, so the 'guest' middleware set in the constructor does not run here,
+            // and URL::previous() is this same page whenever the last page they opened was the login form
+            // (a second tab, a refresh, the back button): redirecting there looped until the browser gave up.
+            $target = $request->input('redirect') ?: $request->session()->pull('url.intended') ?: URL::previous();
+
+            return redirect($this->safeRedirect($target, $request));
         } else {
 
             if ($request->method() == 'POST') {
 
-                $this->redirectPath = ($request->input('redirect') == null || $request->input('redirect') == '') ? '/' : $request->input('redirect');
+                $this->redirectPath = $this->safeRedirect($request->input('redirect'), $request);
 
                 $validator = Validator::make($request->all(), [
                     $this->username() => 'required|string',
@@ -223,7 +220,45 @@ class LoginController extends FrontendBaseController
             return redirect($this->redirectPath());
         }
 
-        return redirect()->intended($this->redirectPath()); //URL::previous()
+        $intended = $request->session()->pull('url.intended');
+
+        return redirect($intended ? $this->safeRedirect($intended, $request) : $this->redirectPath());
+    }
+
+    /**
+     * Where to send a signed-in user: a path on this site that is not the login page itself.
+     * Anything else (another host, "//host", a "javascript:" link, the login page) goes to the home page,
+     * so the redirect parameter can neither send people off-site nor send them round in a loop.
+     */
+    protected function safeRedirect(?string $target, Request $request): string
+    {
+        $fallback = '/';
+        $target = trim((string) $target);
+        if ($target === '' || str_contains($target, '\\') || preg_match('/[\x00-\x1F]/', $target)) {
+            return $fallback;
+        }
+
+        $parts = parse_url($target);
+        if ($parts === false) {
+            return $fallback;
+        }
+        if (isset($parts['scheme']) || isset($parts['host'])) {
+            // an absolute address is kept only when it points at this site
+            $scheme = strtolower($parts['scheme'] ?? '');
+            if (!in_array($scheme, ['http', 'https'], true) || strcasecmp($parts['host'] ?? '', $request->getHost()) !== 0) {
+                return $fallback;
+            }
+        } elseif (!str_starts_with($target, '/') || str_starts_with($target, '//')) {
+            return $fallback;
+        }
+
+        $path = $parts['path'] ?? '/';
+        $path = '/' . ltrim($path, '/');
+        if (rtrim($path, '/') === rtrim($this->route, '/') || str_ends_with(rtrim($path, '/'), $this->route)) {
+            return $fallback;
+        }
+
+        return $path . (isset($parts['query']) ? '?' . $parts['query'] : '') . (isset($parts['fragment']) ? '#' . $parts['fragment'] : '');
     }
 
     /**
@@ -236,9 +271,6 @@ class LoginController extends FrontendBaseController
     {
        info('We can use some of hooks here');
 
-        /*if ($user->user_type == "Visitor") {
-            return redirect("/");
-        }*/
     }
 
     /**
@@ -298,7 +330,6 @@ class LoginController extends FrontendBaseController
 
         if ((int) $error_code > 0) {
             return parent::index($request);
-            //return $this->viewMaster($theme, "index", $data);
         }
 
         $user = Socialite::driver($provider)->user();

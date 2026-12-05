@@ -6,9 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use HashtagCms\Core\Traits\RoleManager;
 use HashtagCms\Http\Resources\UserResource;
-use HashtagCms\User;
 
-use HashtagCms\Models\UserProfile;
 
 use HashtagCms\Http\Traits\AuthLogic;
 

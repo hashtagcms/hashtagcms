@@ -19,8 +19,6 @@ class CommentController extends BaseAdminController
 
     protected $showAddButton = false;
 
-    /*protected $bindDataWithAddEdit = array("zones"=>array("dataSource"=>Zone::class, "method"=>"all"),
-                                        "currencies"=>array("dataSource"=>Currency::class, "method"=>"all"));*/
 
     /**
      * @return \Illuminate\Http\RedirectResponse|mixed
@@ -28,7 +26,6 @@ class CommentController extends BaseAdminController
     public function store(Request $request)
     {
 
-        //$module_name = $request->module_info->controller_name;
 
         if (! $this->checkPolicy('edit')) {
             return htcms_admin_view('common.error', Message::getWriteError());
@@ -54,21 +51,16 @@ class CommentController extends BaseAdminController
 
         $arrSaveData = ['model' => $this->dataSource,  'data' => $saveData];
 
-        //This is how you create lang data
-        //$langData["name"] = $data["lang_name"];
-        //$arrLangData = array("data"=>$langData);
 
         if ($data['actionPerformed'] == 'edit') {
 
             $where = $data['id'];
             //This is in base controller
             $savedData = $this->saveData($arrSaveData, $where);
-            //$savedData = $this->saveDataWithLang($arrSaveData, $arrLangData, $where);
 
         } else {
             //This is in base controller
             $savedData = $this->saveData($arrSaveData);
-            //$savedData = $this->saveDataWithLang($arrSaveData, $arrLangData);
         }
 
         $viewData['id'] = $savedData['id'];

@@ -217,6 +217,18 @@ trait HasRawDatabaseOps
         $dataKeys  = array_keys($items[0]['data']);
         $whereKeys = array_keys($items[0]['where']);
 
+        // Column names are written into the SQL: refuse anything that is not a plain identifier
+        foreach (array_merge($dataKeys, $whereKeys) as $column) {
+            if (!is_string($column) || !preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $column)) {
+                throw new \InvalidArgumentException('Invalid column name.');
+            }
+        }
+        foreach ($items as $item) {
+            if (array_keys($item['data']) !== $dataKeys || array_keys($item['where']) !== $whereKeys) {
+                throw new \InvalidArgumentException('Every item must have the same columns.');
+            }
+        }
+
         // ── SET  ─────────────────────────────────────────────────────────────
         // For each column being SET, build one CASE WHEN block:
         //   `position` = CASE WHEN `category_id` = ? AND `site_id` = ? THEN ? ... END

@@ -18,7 +18,6 @@ class LogoutController extends FrontendBaseController
     |
     */
 
-    // use AuthenticatesUsers;
 
     /**
      * Where to redirect users after login.

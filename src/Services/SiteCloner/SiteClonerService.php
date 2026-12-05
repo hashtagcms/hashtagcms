@@ -2,7 +2,6 @@
 
 namespace HashtagCms\Services\SiteCloner;
 
-use Illuminate\Support\Collection;
 use HashtagCms\Models\Site;
 use HashtagCms\Services\SiteCloner\Steps\AttachPivotRelationsStep;
 use HashtagCms\Services\SiteCloner\Steps\CopySettingsStep;

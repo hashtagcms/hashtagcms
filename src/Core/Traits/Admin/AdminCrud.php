@@ -36,8 +36,4 @@ trait AdminCrud
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    /*public function store()
-    {
-        This has to be in controller because of Validator
-    }*/
 }

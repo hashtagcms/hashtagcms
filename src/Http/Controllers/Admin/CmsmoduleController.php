@@ -11,7 +11,6 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use HashtagCms\Core\Helpers\Message;
 use HashtagCms\Models\CmsModule;
-use HashtagCms\Models\QueryLogger;
 use HashtagCms\Core\Utils\RedisCacheManager;
 
 class CmsmoduleController extends BaseAdminController
@@ -116,7 +115,6 @@ class CmsmoduleController extends BaseAdminController
         $viewData['fields'] = ['id' => 'id', 'label' => 'name'];
 
         return htcms_admin_view('common.sorting', $viewData);
-        //return $allModules;
     }
 
     /**
@@ -295,7 +293,6 @@ class CmsmoduleController extends BaseAdminController
 
             $saveData['position'] = $this->dataSource::count() + 1;
 
-            //info($saveData);
 
             $arrSaveData = ['model' => $this->dataSource, 'data' => $saveData];
 
@@ -339,7 +336,6 @@ class CmsmoduleController extends BaseAdminController
     private function isExists($name, $isController = true)
     {
 
-        //$namespace = app()->getNamespace();
         $namespace = config('hashtagcms.namespace');
         $namespace = (Str::endsWith($namespace, '\\')) ? substr($namespace, 0, strlen($namespace) - 1) : $namespace;
 

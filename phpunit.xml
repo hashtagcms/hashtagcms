@@ -24,7 +24,7 @@
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="DB_CONNECTION" value="sqlite"/>
-        <env name="DB_DATABASE" value="/Users/marghoobsuleman/www/suleman/opensourced/focused/hashtagcms/packages-testing/database/dusk.sqlite"/>
+        <env name="DB_DATABASE" value="../packages-testing/database/dusk.sqlite"/>
         <env name="CACHE_STORE" value="array"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>

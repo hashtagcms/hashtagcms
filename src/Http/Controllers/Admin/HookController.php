@@ -66,12 +66,10 @@ class HookController extends BaseAdminController
             $where = $data['id'];
             //This is in base controller
             $savedData = $this->saveData($arrSaveData, $where);
-            //$savedData = $this->saveDataWithLang($arrSaveData, $arrLangData, $where);
 
         } else {
             //This is in base controller
             $savedData = $this->saveData($arrSaveData);
-            //$savedData = $this->saveDataWithLang($arrSaveData, $arrLangData);
         }
 
         $viewData['id'] = $savedData['id'];

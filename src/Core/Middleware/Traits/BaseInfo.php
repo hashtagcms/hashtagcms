@@ -3,7 +3,6 @@
 namespace HashtagCms\Core\Middleware\Traits;
 
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use HashtagCms\Core\Main\DataLoader;
 use HashtagCms\Core\Main\InfoLoader;
 /**
@@ -12,7 +11,6 @@ use HashtagCms\Core\Main\InfoLoader;
 use HashtagCms\Core\Main\LayoutManager;
 use HashtagCms\Core\Main\SessionManager;
 use HashtagCms\Core\Utils\LayoutKeys;
-use HashtagCms\Models\Category;
 
 use HashtagCms\Core\Context\ContextPipeline;
 use HashtagCms\Core\Context\Resolvers\SiteConfigResolver;

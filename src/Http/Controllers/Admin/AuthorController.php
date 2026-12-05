@@ -29,7 +29,6 @@ class AuthorController extends BaseAdminController
 
     protected $dataWith = 'roles';
 
-    //protected $dataWhere = array(array("field"=>"user_type", "operator"=>"=", "value"=>"Staff"));
 
     protected $actionFields = ['edit', 'delete']; //This is last column of the row
 
@@ -280,7 +279,6 @@ class AuthorController extends BaseAdminController
             //Delete old
             CmsPermission::detachOldModules($userId);
 
-            //return $arrSaveData = array('model' => CmsPermission::class, 'data' => $saveData);
             $this->rawInsert('cms_permissions', $saveData);
             $savedData = ['isSaved' => true];
 

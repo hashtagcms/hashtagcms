@@ -115,7 +115,6 @@ class Page extends AdminBaseModel
 
         if (count($results) > 0) {
             foreach ($results as $result) {
-                //dd($result);
                 $whereComment = [
                     ['category_id', '=', $result->category_id],
                     ['page_id', '=', $result->id],

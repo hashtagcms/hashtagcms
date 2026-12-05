@@ -9,7 +9,6 @@ use HashtagCms\Models\Lang;
 use HashtagCms\Models\Platform;
 use HashtagCms\Models\Site;
 use HashtagCms\Models\SiteProp;
-use HashtagCms\Models\Theme;
 
 class InfoLoader
 {
@@ -323,7 +322,6 @@ class InfoLoader
         //get domain wise or defautl one
         $assetPath = (isset($assetPath[$host])) ? $assetPath[$host] : $assetPath;
         $baseUrl = $assetPath['base_url'];
-        //dd($matches[1]);
         foreach ($matches[1] as $index => $match) {
             $str = $baseUrl.$match;
             $content = str_replace($match, $str, $content);
@@ -356,8 +354,6 @@ class InfoLoader
     public function setFooterContent(array $footerContent): void
     {
         $content = $footerContent[0]['html'];
-        //$content .= $content;
-        //$content .= $content;
         $this->infoData[InfoKeys::FOOTER_CONTENT] = $this->addDomainInCssAndJsPath($content);
     }
 

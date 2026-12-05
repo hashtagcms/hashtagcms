@@ -2,7 +2,6 @@
 
 namespace HashtagCms\Core\Main;
 
-use HashtagCms\Models\Site;
 
 /** v2 */
 class ServiceLoader extends DataLoader

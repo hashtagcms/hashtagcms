@@ -58,7 +58,6 @@ class BlogController extends FrontendBaseController
            
             return parent::index($request);
         }
-         //dd($callableValue);
         
         return parent::index($request);
 

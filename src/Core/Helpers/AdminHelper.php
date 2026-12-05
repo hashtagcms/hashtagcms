@@ -68,7 +68,7 @@ if (! function_exists('htcms_admin_asset')) {
         $path = htcms_admin_config('theme_assets');
         $appUrl = htcms_admin_config('app_url');
 
-        return $appUrl.'/'.$path.'/'.$url.$preFix.'verions='.htcms_admin_config('version');
+        return $appUrl.'/'.$path.'/'.$url.$preFix.'v='.htcms_admin_config('version');
     }
 }
 
@@ -187,7 +187,6 @@ if (! function_exists('htcms_is_view_exist')) {
         }
         
 
-        
         return false;
     }
 
@@ -218,7 +217,6 @@ if (! function_exists('htcms_set_language_id_for_admin')) {
      */
     function htcms_set_language_id_for_admin($id)
     {
-        //session()->put(CacheKeys::CMS_LANG_ID, $id);        
         session([CacheKeys::CMS_LANG_ID => $id]);
         session()->save();        
         return true;

@@ -55,15 +55,17 @@ trait LayoutHandler
             $patterns[1] = '/%{css_path}%/';
             $patterns[2] = '/%{js_path}%/';
             $patterns[3] = '/%{image_path}%/';
+            $patterns[4] = '/%{img_path}%/';
 
             $replacements = [];
             $replacements[0] = '/'.$resourcePath;
             $replacements[1] = $cssPath;
             $replacements[2] = $jsPath;
             $replacements[3] = $imgPath;
-            //info("asset: this->getJsPath() ".asset($this->getJsPath()) ." === ". $str);
+            $replacements[4] = $imgPath;
 
             $str = preg_replace($patterns, $replacements, $str);
+            $str = \HashtagCms\Core\Utils\AssetVersion::replace($str);
 
             return $str;
         }

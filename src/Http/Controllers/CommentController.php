@@ -5,7 +5,6 @@ namespace HashtagCms\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use HashtagCms\Models\Comment;
-use HashtagCms\Models\Page;
 
 class CommentController extends FrontendBaseController
 {
@@ -31,9 +30,7 @@ class CommentController extends FrontendBaseController
         $rules = ['name' => 'required|max:255|string',
             'email' => 'required|max:255|email',
             'comment' => 'required|string'];
-        //dd($rules);
         $validator = Validator::make($request->all(), $rules);
-        //dd($validator);
         //If error
         if ($validator->fails()) {
 
