@@ -181,6 +181,9 @@ if (HashtagCms::isRoutesEnabled()) {
                 return "RouteError: I don't know what to process...";
             }
 
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $exception) {
+            // abort(404), abort(503) etc. keep their status and Laravel's error page (it was a 500 in production).
+            throw $exception;
         } catch (\Exception $exception) {
             // Don't expose error details in production
             if (app()->environment(['production'])) {
