@@ -53,7 +53,7 @@ and clears the cached load-data API responses.
 
 | Key | Used by |
 | :--- | :--- |
-| `FE_RESOURCE_VERSION` (`hashtagcms.info.version`) | `%{version}%` in theme/category header and footer, `htcms_get_css_resource()`, `htcms_get_js_resource()`, `htcms_get_image_resource()`, `htcms_get_resource()` |
+| `FE_RESOURCE_VERSION` (`hashtagcms.fe_resource_version`) | `%{version}%` in theme/category header and footer, `htcms_get_css_resource()`, `htcms_get_js_resource()`, `htcms_get_image_resource()`, `htcms_get_resource()` |
 | `BE_RESOURCE_VERSION` (`hashtagcmsadmin.cmsInfo.version`) | `htcms_admin_asset()` in the admin panel |
 
 **Usage**:

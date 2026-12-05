@@ -12,7 +12,7 @@ These placeholders are used to link assets (CSS, JS, Images) within your themes 
 | `%{js_path}%` | Shortcut to the theme's JS directory. | `/assets/hashtagcms/fe/modern/js` |
 | `%{image_path}%` | Shortcut to the theme's Image directory. | `/assets/hashtagcms/fe/modern/img` |
 | `%{img_path}%` | Same as `%{image_path}%`. | `/assets/hashtagcms/fe/modern/img` |
-| `%{version}%` | The frontend asset version, `FE_RESOURCE_VERSION` (`hashtagcms.info.version`). | `051220260941` |
+| `%{version}%` | The frontend asset version, `FE_RESOURCE_VERSION` (`hashtagcms.fe_resource_version`). | `051220260941` |
 
 **Example Usage in Header Injection:**
 ```html
