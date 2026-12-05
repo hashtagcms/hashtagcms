@@ -25,9 +25,19 @@ class AssetVersionTest extends TestCase
 
     public function test_the_version_comes_from_config(): void
     {
-        config(['hashtagcms.info.version' => 'cfg9']);
+        config(['hashtagcms.info.version' => null, 'hashtagcms.fe_resource_version' => 'cfg9']);
         $this->assertSame('/a.css?v=cfg9', AssetVersion::replace('/a.css?v=%{version}%'));
         $this->assertSame('/a.css?v=cfg9', AssetVersion::append('/a.css'));
+    }
+
+    public function test_an_older_published_config_without_the_key_still_gets_the_version(): void
+    {
+        // Apps that published config/hashtagcms.php before 3.1.2 have an 'info' array without 'version'.
+        // mergeConfigFrom() only fills missing top-level keys, so the version must not live inside 'info'.
+        config(['hashtagcms.info' => ['view_folder' => 'hashtagcms::fe'], 'hashtagcms.fe_resource_version' => 'old1']);
+        $this->assertSame('old1', AssetVersion::current());
+        config(['hashtagcms.info.version' => 'own2']);
+        $this->assertSame('own2', AssetVersion::current());
     }
 
     public function test_append_adds_v_unless_there_is_no_version(): void
@@ -40,7 +50,7 @@ class AssetVersionTest extends TestCase
 
     public function test_theme_content_gets_paths_and_version(): void
     {
-        config(['hashtagcms.info.version' => '42']);
+        config(['hashtagcms.fe_resource_version' => '42']);
         $layout = app('HashtagCmsLayoutManager');
         $layout->setThemePath('modern');
         $html = $layout->parseStringForPath('<link href="%{css_path}%/app.css?v=%{version}%"><img src="%{img_path}%/x.png">');

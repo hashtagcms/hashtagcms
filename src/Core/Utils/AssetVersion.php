@@ -16,7 +16,9 @@ class AssetVersion
     /** The configured frontend asset version, or '' when none is set. */
     public static function current(): string
     {
-        return trim((string) config('hashtagcms.info.version', ''));
+        $version = trim((string) config('hashtagcms.info.version', ''));
+
+        return $version !== '' ? $version : trim((string) config('hashtagcms.fe_resource_version', ''));
     }
 
     /** Replaces %{version}% in $str; with no version, drops the whole "?v=%{version}%" parameter. */

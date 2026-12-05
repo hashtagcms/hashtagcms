@@ -23,15 +23,17 @@ return [
             'css' => 'css',
             'image' => 'img'
         ],
-        /*
-         * Frontend asset version: replaces %{version}% in theme/category header and footer content, and is added
-         * as "?v=" by htcms_get_css_resource(), htcms_get_js_resource(), htcms_get_image_resource() and htcms_get_resource().
-         * Empty means no version (and "?v=%{version}%" is dropped). Bump it with: php artisan cms:version-bump
-         */
-        'version' => env('FE_RESOURCE_VERSION', ''),
         'media_path' => '/storage/media',
         'records_per_page' => 20,
     ],
+    /*
+     * Frontend asset version: replaces %{version}% in theme/category header and footer content, and is added
+     * as "?v=" by htcms_get_css_resource(), htcms_get_js_resource(), htcms_get_image_resource() and htcms_get_resource().
+     * Empty means no version (and "?v=%{version}%" is dropped). Bump it with: php artisan cms:version-bump
+     * It is a top-level key so that apps with an older published config/hashtagcms.php still get it.
+     * ('info.version', if you set it in your own config, takes precedence.)
+     */
+    'fe_resource_version' => env('FE_RESOURCE_VERSION', ''),
     'media' => [
         'upload_path' => 'public/media',
         'http_path' => '/storage/media',

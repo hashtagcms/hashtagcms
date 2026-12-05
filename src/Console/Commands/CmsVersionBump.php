@@ -31,7 +31,7 @@ class CmsVersionBump extends Command
     public function handle(): int
     {
         if ($this->option('show')) {
-            $this->line(self::FE_KEY . '=' . config('hashtagcms.info.version', ''));
+            $this->line(self::FE_KEY . '=' . \HashtagCms\Core\Utils\AssetVersion::current());
             $this->line(self::BE_KEY . '=' . config('hashtagcmsadmin.cmsInfo.version', ''));
 
             return self::SUCCESS;
@@ -39,7 +39,7 @@ class CmsVersionBump extends Command
 
         $keys = [];
         if ($this->option('fe') || !$this->option('be')) {
-            $keys[self::FE_KEY] = (string) config('hashtagcms.info.version', '');
+            $keys[self::FE_KEY] = (string) \HashtagCms\Core\Utils\AssetVersion::current();
         }
         if ($this->option('be') || !$this->option('fe')) {
             $keys[self::BE_KEY] = (string) config('hashtagcmsadmin.cmsInfo.version', '');
