@@ -141,9 +141,12 @@ class AdminPanelBrowserTest extends TestCase
         $user = $this->getStaffUser();
         $adminPath = $this->getAdminPath();
         
+        // Publish changes data, so since 3.1.1 it is POST only (admin-ui-kit 2.0.3 sends POST); GET is refused.
+        $this->actingAs($user, 'sanctum')->get("/{$adminPath}/category/publish/1/1")->assertStatus(405);
+
         // Toggling status for category ID 1
-        $response = $this->actingAs($user, 'sanctum')->get("/{$adminPath}/category/publish/1");
-        
+        $response = $this->actingAs($user, 'sanctum')->post("/{$adminPath}/category/publish/1/1");
+
         $response->assertStatus(200);
         $response->assertJsonStructure(['id', 'status', 'meta']);
     }

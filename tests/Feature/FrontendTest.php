@@ -70,8 +70,22 @@ class FrontendTest extends TestCase
             );
         }
     }
+
+    /**
+     * A page that does not exist is a 404 (it was a 200 JSON body locally and a 500 in production).
+     */
+    public function test_a_missing_page_is_a_404_in_every_environment()
+    {
+        $this->seed(HashtagCmsDatabaseSeeder::class);
+        $this->installSite(['site_domain' => 'localhost', 'site_context' => 'web']);
+
+        $this->get('/no-such-page-xyz')->assertStatus(404);
+
+        $this->app['env'] = 'production';
+        try {
+            $this->get('/no-such-page-xyz')->assertStatus(404);
+        } finally {
+            $this->app['env'] = 'testing'; // teardown's rollback asks for confirmation in production
+        }
+    }
 }
-
-
-
-

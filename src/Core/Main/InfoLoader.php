@@ -52,7 +52,12 @@ class InfoLoader
      */
     public function isSiteInstalled(): bool
     {
-        $siteProp = SiteProp::where('name', '=', 'site_installed')->first();
+        try {
+            $siteProp = SiteProp::where('name', '=', 'site_installed')->first();
+        } catch (\Illuminate\Database\QueryException $e) {
+            // Tables not migrated yet (fresh database): not installed, so the frontend points to /install.
+            return false;
+        }
 
         return $siteProp ? $siteProp['value'] == 1 : false;
     }
