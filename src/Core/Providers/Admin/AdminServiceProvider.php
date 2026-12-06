@@ -14,6 +14,7 @@ use HashtagCms\Models\Permission;
 use Illuminate\Support\Facades\Schema;
 use HashtagCms\Core\Utils\RedisCacheManager;
 use HashtagCms\Core\Utils\CacheKeys;
+use HashtagCms\Core\Policies\AdminAccess;
 class AdminServiceProvider extends ServiceProvider
 {
     protected $policies = [
@@ -29,6 +30,10 @@ class AdminServiceProvider extends ServiceProvider
     {
 
         $this->registerPolicies();
+
+        // In the admin panel, @can, $user->can() and authorize() on a CMS permission (read, edit, download, ...)
+        // are answered by the module policy, like checkPolicy(). Other abilities are left to Laravel.
+        Gate::before(fn ($user, string $ability, array $arguments = []) => AdminAccess::gateBefore($user, $ability, $arguments));
 
         // Skip DB permission loading during non-test CLI commands (e.g. migrate, route:cache)
         if (!$this->app->runningInConsole() || $this->app->runningUnitTests()) {

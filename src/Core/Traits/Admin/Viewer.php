@@ -8,6 +8,7 @@ use HashtagCms\Models\CmsModule;
 use HashtagCms\Models\CmsPermission;
 use HashtagCms\Core\Helpers\Message;
 use Illuminate\Support\Facades\Log;
+use HashtagCms\Core\Policies\AdminAccess;
 
 trait Viewer
 {
@@ -32,70 +33,35 @@ trait Viewer
     }
 
     /**
+     * The user's admin flag and their grant on the module (see {@see AdminAccess::moduleInfo()}).
+     *
      * @param  null  $module_name
      * @return array
      */
     public function getModuleInfo($module_name = null)
     {
-        $user = Auth::user();
-        $isSuperAdmin = $user->isAdmin();
-
-        // Tier 3: Request-Level Cache Optimization
-        // If the middleware already pre-fetched and attached the permission, use it.
-        $requestModule = request()->module_info;
-        if ($module_name === null && isset($requestModule->permission)) {
-            $permission = $requestModule->permission;
-            Log::info("[Viewer:getModuleInfo] Using pre-fetched permission from middleware cache.", ['module' => $requestModule->controller_name]);
-        } else {
-            $id = ($module_name == null) ? ($requestModule?->id ?? 0) : CmsModule::getInfoByName($module_name)?->id ?? 0;
-            $permission = $isSuperAdmin ? true : CmsPermission::has($id, $user->id);
-            Log::info("[Viewer:getModuleInfo] Re-fetching/checking permission.", [
-                'module_id' => $id,
-                'module_name' => $module_name,
-                'is_super_admin' => $isSuperAdmin,
-                'has_permission' => ($permission !== false)
-            ]);
-        }
-
-        return compact('isSuperAdmin', 'permission');
+        return AdminAccess::moduleInfo($module_name);
     }
 
     /**
-     * @param  $rights  - 'read'|'write' etc
+     * Whether the signed-in user may perform `$rights` (read, edit, delete, publish, download, or any permission
+     * in the `permissions` table) on this module, and on `$resource` when given. See {@see AdminAccess::allows()}.
+     *
+     * @param  string  $rights
      * @return bool
      */
     protected function checkPolicy($rights = '', $resource = null, $module = null)
     {
+        return AdminAccess::allows((string) $rights, $resource, $module);
+    }
 
-
-        $moduleInfo = $this->getModuleInfo($module);
-
-        Log::info("[Viewer:checkPolicy] Checking rights.", [
-            'rights' => $rights,
-            'is_super_admin' => $moduleInfo['isSuperAdmin']
-        ]);
-
-        if (!$moduleInfo['isSuperAdmin']) {
-            // A read-only grant lets the user look, nothing more: every action but read is refused,
-            // whatever the role allows (edit, delete, publish, approve, or any custom action).
-            if ($rights !== 'read' && $this->isReadOnly($moduleInfo['permission']) == true) {
-                Log::warning("[Viewer:checkPolicy] Denied: Module is readonly.", ['rights' => $rights]);
-                return false;
-            }
-
-            if (Gate::denies($rights, [$moduleInfo['permission'], $resource]) || $moduleInfo['permission'] == false) {
-                Log::warning("[Viewer:checkPolicy] Denied: Gate check or permission missing.", [
-                    'rights' => $rights,
-                    'has_permission_object' => ($moduleInfo['permission'] !== false)
-                ]);
-                return false;
-            }
-        }
-
-        Log::info("[Viewer:checkPolicy] Access granted.", ['rights' => $rights]);
-
-        return true;
-
+    /**
+     * Same as {@see checkPolicy()}: `if ($this->can('download', $record)) { ... }`.
+     * Laravel's `$this->authorize('download', $record)` asks the same policy and answers a refusal with a 403.
+     */
+    protected function can(string $action, $resource = null, ?string $module = null): bool
+    {
+        return AdminAccess::allows($action, $resource, $module);
     }
 
     /**

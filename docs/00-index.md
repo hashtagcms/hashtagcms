@@ -27,6 +27,7 @@ Welcome to the comprehensive HashtagCMS Developer Documentation. This guide will
 14. [Custom Modules](14-custom-modules.md) - Creating custom modules
 15. [Hooks & Events](15-hooks-events.md) - Extending functionality with hooks
 16. [User Management & Permissions](16-users-permissions.md) - Managing users and roles
+47. [Adding Your Own Permission](47-adding-your-own-permission.md) - Custom admin actions (`export`, `download`, ...): `#[AdminAction]`, `can()`, `@can`, read-only grants
 17. [Database & Data Structure](17-database-models.md) - Understanding the database structure
 
 ### Extended Features

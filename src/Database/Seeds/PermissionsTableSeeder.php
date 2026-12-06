@@ -20,7 +20,8 @@ class PermissionsTableSeeder extends Seeder
             array('id' => '2','name' => 'edit','label' => 'Write Access','created_at' => $date,'updated_at' => $date,'deleted_at' => NULL),
             array('id' => '3','name' => 'delete','label' => 'Delete Access','created_at' => $date,'updated_at' => $date,'deleted_at' => NULL),
             array('id' => '4','name' => 'approve','label' => 'Approval Access','created_at' => $date,'updated_at' => $date,'deleted_at' => NULL),
-            array('id' => '5','name' => 'publish','label' => 'Publish Access','created_at' => $date,'updated_at' => $date,'deleted_at' => NULL)
+            array('id' => '5','name' => 'publish','label' => 'Publish Access','created_at' => $date,'updated_at' => $date,'deleted_at' => NULL),
+            array('id' => '6','name' => 'download','label' => 'Download Access','created_at' => $date,'updated_at' => $date,'deleted_at' => NULL)
         );
 
         if(DB::table($table_name)->get()->count() == 0) {

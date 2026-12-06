@@ -115,6 +115,14 @@ Backend configuration.
 | `imageSupportedByBrowsers` | array | List of valid image extensions (e.g. `jpg`, `webp`). |
 | `json_query_in_query_module` | bool | If `true`, allows JSON syntax in Query Module definitions. |
 
+### `permissions` Array
+| Key | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `module_cache_ttl` | int | `86400` | How long the URL-to-module mapping is cached (seconds). |
+| `cache_key_prefix` | string | `cms_permissions_` | Session key prefix of the cached module grants. |
+| `cache_ttl` | int | `0` | Permission cache TTL (seconds); `0` turns it off. |
+| `readonly_actions` | array | `['read', 'download']` | Actions a read-only module grant still allows; every other action is refused. See [Adding Your Own Permission](47-adding-your-own-permission.md). |
+
 ---
 
 ## `config/hashtagcmsapi.php`

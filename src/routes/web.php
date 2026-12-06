@@ -8,6 +8,8 @@ use Illuminate\Support\Str;
 use HashtagCms\Core\Middleware\EnsureInstallClaim;
 use HashtagCms\Core\Middleware\EnsureNotInstalled;
 use HashtagCms\Core\Attributes\ChangesData;
+use HashtagCms\Core\Attributes\AdminAction;
+use HashtagCms\Core\Policies\AdminAccess;
 use HashtagCms\Facades\HashtagCms;
 
 if (HashtagCms::isInstallationRoutesEnabled()) {
@@ -86,6 +88,12 @@ Route::prefix($adminBasePath)->group(function () use ($namespace, $appNamespace,
             // not on the address, so no spelling of the address ("events-", "Events") can get round it.
             if (in_array($methodType, ['GET', 'HEAD'], true) && ChangesData::appliesTo($ref)) {
                 abort(405, 'This action changes data, so it must be sent as a form (POST) or DELETE, not opened as a link.', ['Allow' => 'POST, DELETE']);
+            }
+
+            // #[AdminAction('download')]: the method needs that permission on this module, checked before it runs.
+            $adminAction = AdminAction::of($ref);
+            if ($adminAction !== null && ! AdminAccess::allows($adminAction)) {
+                abort(403, "You don't have permission to {$adminAction} in this module.");
             }
 
             $args = [];

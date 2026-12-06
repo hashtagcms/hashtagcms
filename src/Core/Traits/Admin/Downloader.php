@@ -2,41 +2,16 @@
 
 namespace HashtagCms\Core\Traits\Admin;
 
-use Illuminate\Support\Facades\Auth;
-use HashtagCms\Models\CmsModule;
-use HashtagCms\Models\User;
+use HashtagCms\Core\Attributes\AdminAction;
 
 trait Downloader
 {
+    #[AdminAction('download')]
     public function download()
     {
-
-        $user = User::find(Auth::user()->id);
-        $isAdmin = $user->isSuperAdmin();
-        $allowed = true;
-
-        if (! $isAdmin) {
-
-            $allowed = false;
-
-            //get module info by controller
-            $cmsModule = CmsModule::where('controller_name', '=', request()->module_info->controller_name)->first('id');
-
-            //if found
-            if ($cmsModule != null) {
-
-                $allowed = $user->cmsmodules()->where('module_id', '=', $cmsModule->id)->count();
-
-            } else {
-
-                return ['message' => 'Unknown module.'];
-            }
-        }
-
-        if (! $this->checkPolicy('read') || ! $allowed) {
-
+        // The admin router has already checked the `download` permission on this module (#[AdminAction]).
+        if (! $this->checkPolicy('download')) {
             return response(['error' => true, 'message' => "Sorry! You don't have permission"], 403);
-
         }
 
         if (! isset($this->dataSource)) {

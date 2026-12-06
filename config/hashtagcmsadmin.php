@@ -63,7 +63,10 @@ return [
     'permissions' => [
         'module_cache_ttl' => 60 * 60 * 24,
         'cache_key_prefix' => 'cms_permissions_',
-        'cache_ttl' => 0 //60 * 60 * 24, // 24 hours
+        'cache_ttl' => 0, //60 * 60 * 24, // 24 hours
+        // Actions a read-only module grant still allows. Every other action (edit, delete, publish, approve and
+        // your own permissions) is refused on a read-only grant. See docs: "Adding your own permission".
+        'readonly_actions' => ['read', 'download'],
     ],
     // example: 
     // {

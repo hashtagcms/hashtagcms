@@ -20,10 +20,14 @@ During the application boot process, `AdminServiceProvider` iterates through all
 - **Logic**: A closure is bound to each permission name (e.g., `read`, `publish`).
 - **Update**: We solved a critical bug where role comparisons failed due to object-level intersection. We now use **ID-based intersection** for reliability.
 
-### Layer 2: The Module Entry Layer (Trait Check)
-Every admin controller uses the `Viewer` trait. Before any request is processed, the system identifies the target module and checks the user's base access.
-- **Implementation**: `Viewer::checkPolicy($rights, $resource, $module)`
-- **Mechanism**: Fetches `CmsPermission` for the current user and module. If the user isn't assigned to that module in `cms_permissions`, access is denied immediately.
+### Layer 2: The Module Entry Layer (One Check)
+Every admin permission check goes through `HashtagCms\Core\Policies\AdminAccess::allows($action, $resource, $module)`.
+`Viewer::checkPolicy()`, the controller's `can()`, Laravel's `authorize()`, `@can` in Blade, `$user->can()` and the
+`#[AdminAction('...')]` mark on a controller method all call it.
+- **Mechanism**: Fetches `CmsPermission` for the current user and module. If the user isn't assigned to that module in `cms_permissions`, access is denied.
+- **Read-only grants**: allow only the actions in `hashtagcmsadmin.permissions.readonly_actions` (default `read`, `download`).
+- **Gate hook**: a `Gate::before` callback answers permission names (rows of `permissions`) asked through Laravel's Gate during an admin request with `AdminAccess::allows()`, so `@can('export')` follows the module policy. Other abilities are left to Laravel.
+- **Router**: a controller method marked `#[AdminAction('export')]` is checked before it runs (403 when refused).
 
 ### Layer 3: The Data Layer (Policy Enforcement)
 Once inside a module, the system uses Laravel Policies to enforce fine-grained rules.
@@ -41,6 +45,8 @@ To allow for infinite extensibility without modifying core code, the system uses
 2. **Magic Fallback (`__call`)**: Any custom permission added to the database (e.g., `export`, `duplicate`, `assign`) is automatically handled by the `BaseCmsPolicy::__call()` method.
 3. **Automatic Gate Resolution**: The magic method forwards the check to the registered Laravel Gate, making the system 100% database-extensible.
 
+See [Adding Your Own Permission](47-adding-your-own-permission.md) for a worked example.
+
 ---
 
 ## 4. Performance & Caching Architecture
@@ -57,6 +63,7 @@ To handle high-volume administrative tasks, the permission system implements a m
 **Configuration Keys**:
 - `hashtagcmsadmin.permissions.cache_ttl` (0 to DISABLE; > 0 to ENABLE)
 - `hashtagcmsadmin.permissions.cache_key_prefix` (Session Prefix)
+- `hashtagcmsadmin.permissions.readonly_actions` (actions a read-only grant still allows; default `['read', 'download']`)
 
 ---
 
@@ -66,6 +73,6 @@ To handle high-volume administrative tasks, the permission system implements a m
 | :--- | :--- |
 | **Super Admin / Admin** | Bypasses all policy checks (Read/Write everything). |
 | **Editor** | Full CRUD on any content within authorized modules. |
-| **Approver** | Status-only access: Read, Mark Approved, and Publish. |
+| **Approver** | Status-only access: Read, Mark Approved, Publish and Download. |
 | **Contributor** | Full CRUD, but strictly restricted to content they created. |
-| **ReadOnly** | View-only access specifically for assigned modules. |
+| **ReadOnly** | View-only access (Read, Download) specifically for assigned modules. |
