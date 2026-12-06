@@ -107,12 +107,8 @@ class ProfileController extends FrontendBaseController
 
         $validator = Validator::make($request->all(), $rules);
 
-        if ($validator->fails()) {
-
-            return redirect()->back()
-                ->withErrors($validator)
-                ->withInput();
-        }
+        // Redirects back with the errors and input, or answers 422 JSON to a JSON request.
+        $validator->validate();
 
         $data = $request->all();
 
@@ -173,11 +169,8 @@ class ProfileController extends FrontendBaseController
     {
         $validator = Validator::make($request->all(), $rules);
 
-        if ($validator->fails()) {
-            return redirect()->back()
-                ->withErrors($validator)
-                ->withInput();
-        }
+        // Redirects back with the errors and input, or answers 422 JSON to a JSON request.
+        $validator->validate();
 
         $token = session(CacheKeys::CMS_API_TOKEN);
         $apiUrl = config('hashtagcms.externals.user_profile_update_api');

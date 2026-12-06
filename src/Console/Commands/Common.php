@@ -562,7 +562,7 @@ trait Common
         }
 
         $lines[] = "        \$langData['updated_at'] = htcms_get_current_date();";
-        $lines[] = "        if (\$data['actionPerformed'] !== 'edit') {";
+        $lines[] = "        if ((\$data['actionPerformed'] ?? '') !== 'edit') {";
         $lines[] = "            \$langData['created_at'] = htcms_get_current_date();";
         $lines[] = "        }";
         $lines[] = "        \$arrLangData = ['data' => \$langData];";

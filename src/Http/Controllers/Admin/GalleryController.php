@@ -117,7 +117,7 @@ class GalleryController extends BaseAdminController
 
         $viewData['id'] = $savedData['id'];
         $viewData['saveData'] = $data;
-        $viewData['backURL'] = $data['backURL'];
+        $viewData['backURL'] = $data['backURL'] ?? null;
         $viewData['isSaved'] = $savedData['isSaved'];
 
         return htcms_admin_view('common.saveinfo', $viewData);

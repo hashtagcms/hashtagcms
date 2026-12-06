@@ -61,12 +61,8 @@ class BlogController extends BaseAdminController
 
         $validator = Validator::make($request->all(), $rules);
 
-        if ($validator->fails()) {
-
-            return redirect()->back()
-                ->withErrors($validator)
-                ->withInput();
-        }
+        // Redirects back with the errors and input, or answers 422 JSON to a JSON request.
+        $validator->validate();
 
         $data = $request->all();
 

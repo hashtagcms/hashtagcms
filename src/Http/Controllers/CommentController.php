@@ -4,10 +4,13 @@ namespace HashtagCms\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use HashtagCms\Http\Traits\CommonLogic;
 use HashtagCms\Models\Comment;
 
 class CommentController extends FrontendBaseController
 {
+    use CommonLogic;
+
     /**
      * Render page (@override)
      *
@@ -47,15 +50,19 @@ class CommentController extends FrontendBaseController
 
         }
 
-        $data = $request->all();
-        unset($data['_token']);
-
-        $data['site_id'] = $data['site_id'] ?? htcms_get_site_id();
+        // Only the fields a visitor fills in; the site and the user come from the request, never from the form.
+        $data = [];
+        foreach (['name', 'email', 'comment'] as $field) {
+            $data[$field] = $this->plainText($request->input($field));
+        }
+        foreach (['category_id', 'page_id', 'parent_id'] as $field) {
+            $value = $request->input($field);
+            $data[$field] = is_numeric($value) ? (int) $value : null;
+        }
+        $data['site_id'] = htcms_get_site_id();
 
         $user = auth()->user();
-        if ($user != null) {
-            $data['user_id'] = $user->id;
-        }
+        $data['user_id'] = $user?->id;
 
         $message = 'Comment has been posted.';
         $success = true;

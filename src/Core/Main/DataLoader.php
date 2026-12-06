@@ -274,7 +274,7 @@ class DataLoader
         if ($langData === null) {
             logger()->error('DataLoader->loadData: Lang not found');
 
-            return $this->getErrorMessage('Lang not found', Response::HTTP_BAD_REQUEST);
+            return $this->getErrorMessage('Lang not found', Response::HTTP_NOT_FOUND);
         }
 
         //set lang scope
@@ -287,7 +287,7 @@ class DataLoader
         if (empty($siteData)) {
             logger()->error('DataLoader->loadData: site not found');
 
-            return $this->getErrorMessage('Site not found', Response::HTTP_BAD_REQUEST);
+            return $this->getErrorMessage('Site not found', Response::HTTP_NOT_FOUND);
         }
 
         logger("DataLoader->loadData: Found site: {$siteData->id}, lang: {$langData->id}");
@@ -300,6 +300,11 @@ class DataLoader
 
         //platform
         $platformData = Platform::where('link_rewrite', $platform)->first();
+        if ($platformData === null) {
+            logger('DataLoader->loadData: Platform not found');
+
+            return $this->getErrorMessage('Platform not found', Response::HTTP_NOT_FOUND);
+        }
 
         //parse url and choose link_rewrite
         $filterdCategory = $this->parseCategoryUrl($category, $siteData->id);

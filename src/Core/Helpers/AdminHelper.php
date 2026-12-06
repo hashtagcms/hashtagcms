@@ -44,7 +44,7 @@ if (! function_exists('htcms_admin_view')) {
         if (isset($data['backUrl']) && !isset($data['backURL'])) {
             $data['backURL'] = $data['backUrl'];
         } else if (isset($data['backURL']) && !isset($data['backUrl'])) {
-            $data['backUrl'] = $data['backURL'];
+            $data['backUrl'] = $data['backURL'] ?? null;
         }
 
         if ($isAjax) {

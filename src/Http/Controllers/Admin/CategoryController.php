@@ -121,12 +121,8 @@ class CategoryController extends BaseAdminController
 
         $validator = Validator::make($request->all(), $rules);
 
-        if ($validator->fails()) {
-
-            return redirect()->back()
-                ->withErrors($validator)
-                ->withInput();
-        }
+        // Redirects back with the errors and input, or answers 422 JSON to a JSON request.
+        $validator->validate();
 
 
         $data = $request->all();
@@ -137,7 +133,7 @@ class CategoryController extends BaseAdminController
 
         $saveData['is_root_category'] = $data['is_root_category'] ?? 0;
 
-        if ($saveData['is_root_category'] == 1 && $data['actionPerformed'] == 'edit') {
+        if ($saveData['is_root_category'] == 1 && ($data['actionPerformed'] ?? '') == 'edit') {
             Category::where('id', '!=', $data['id'])
                 ->where('site_id', $data['site_id'])
                 ->update(['is_root_category' => 0]);
@@ -208,7 +204,7 @@ class CategoryController extends BaseAdminController
         $langData['updated_at'] = htcms_get_current_date();
         $siteData['updated_at'] = htcms_get_current_date();
 
-        if ($data['actionPerformed'] !== 'edit') {
+        if (($data['actionPerformed'] ?? '') !== 'edit') {
             //created at
             $saveData['created_at'] = htcms_get_current_date();
             $langData['created_at'] = htcms_get_current_date();
@@ -216,7 +212,7 @@ class CategoryController extends BaseAdminController
         }
 
         //update position only if created
-        if ($data['actionPerformed'] !== 'edit') {
+        if (($data['actionPerformed'] ?? '') !== 'edit') {
             $siteData['position'] = $this->dataSource::count() + 1;
         }
 
@@ -226,7 +222,7 @@ class CategoryController extends BaseAdminController
         $arrLangData = ['data' => $langData];
         $arrSiteData = ['data' => $siteData, 'site_id' => $siteData['site_id']];
 
-        if ($data['actionPerformed'] == 'edit') {
+        if (($data['actionPerformed'] ?? '') == 'edit') {
 
             $where = $data['id'];
             $saveData['update_by'] = Auth::user()->id;
@@ -253,7 +249,7 @@ class CategoryController extends BaseAdminController
 
         $viewData['id'] = $savedData['id'];
         $viewData['saveData'] = $data;
-        $viewData['backURL'] = $data['backURL'];
+        $viewData['backURL'] = $data['backURL'] ?? null;
         $viewData['isSaved'] = $savedData['isSaved'];
 
         return htcms_admin_view('common.saveinfo', $viewData);

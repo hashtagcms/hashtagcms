@@ -187,12 +187,8 @@ class PasswordController extends FrontendBaseController
 
         $validator = Validator::make($request->all(), $this->rules());
 
-        if ($validator->fails()) {
-
-            return redirect()->back()
-                ->withErrors($validator)
-                ->withInput();
-        }
+        // Redirects back with the errors and input, or answers 422 JSON to a JSON request.
+        $validator->validate();
 
         // Here we will attempt to reset the user's password. If it is successful we
         // will update the password on an actual user model and persist it to the

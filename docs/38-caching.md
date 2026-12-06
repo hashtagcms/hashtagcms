@@ -81,19 +81,19 @@ Get a list of all keys currently in the Redis cache.
     ```
 
 ### 2. Clear Site Config
-*   **Endpoint:** `POST /api/hashtagcms/private/cache/v1/clear-site-config` (also supports `GET`)
+*   **Endpoint:** `POST /api/hashtagcms/private/cache/v1/clear-site-config`
 *   **Headers:** `Authorization`, `x-site`
 *   **Response:** `{"success": true, "message": "Cleared N site config entries for site '...'", "keys_cleared": N}`
 
 ### 3. Clear Load Data
-*   **Endpoint:** `POST /api/hashtagcms/private/cache/v1/clear-load-data` (also supports `GET`)
+*   **Endpoint:** `POST /api/hashtagcms/private/cache/v1/clear-load-data`
 *   **Headers:** `Authorization`, `x-site`
 *   **Response:** `{"success": true, "message": "Cleared N load data entries for site '...'", "keys_cleared": N}`
 
 ### 4. Clear All Cache
 Flush all cache entries. Use with caution.
 
-*   **Endpoint:** `POST /api/hashtagcms/private/cache/v1/clear-all` (also supports `GET`)
+*   **Endpoint:** `POST /api/hashtagcms/private/cache/v1/clear-all`
 *   **Headers:** `Authorization`
 *   **Response:**
     ```json
@@ -106,7 +106,7 @@ Flush all cache entries. Use with caution.
 ### 5. Clear Specific Key
 Remove a single item from the cache.
 
-*   **Endpoint:** `POST /api/hashtagcms/private/cache/v1/clear-key` (also supports `GET`)
+*   **Endpoint:** `POST /api/hashtagcms/private/cache/v1/clear-key`
 *   **Headers:** `Authorization`
 *   **Parameters:**
     *   `key`: The exact cache key to remove

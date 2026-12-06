@@ -137,7 +137,7 @@ trait BlogPageCommon
         $saveData['updated_at'] = htcms_get_current_date();
         $langData['updated_at'] = htcms_get_current_date();
 
-        if ($data['actionPerformed'] !== 'edit') {
+        if (($data['actionPerformed'] ?? '') !== 'edit') {
             $saveData['insert_by'] = $data['insert_by'];
             $saveData['created_at'] = htcms_get_current_date();
             $langData['created_at'] = htcms_get_current_date();
@@ -148,7 +148,7 @@ trait BlogPageCommon
         $arrSaveData = ['model' => $this->dataSource,  'data' => $saveData];
         $arrLangData = ['data' => $langData];
         //
-        if ($data['actionPerformed'] == 'edit') {
+        if (($data['actionPerformed'] ?? '') == 'edit') {
             $where = $data['id'];
 
             //This is in base controller
@@ -163,7 +163,7 @@ trait BlogPageCommon
         //
         $viewData['id'] = $savedData['id'];
         $viewData['saveData'] = $data;
-        $viewData['backURL'] = $data['backURL'];
+        $viewData['backURL'] = $data['backURL'] ?? null;
         $viewData['isSaved'] = $savedData['isSaved'];
 
         return $viewData;

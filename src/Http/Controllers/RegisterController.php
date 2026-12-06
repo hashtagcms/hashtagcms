@@ -60,12 +60,8 @@ class RegisterController extends FrontendBaseController
 
             $validator = Validator::make($request->all(), $rules);
 
-            if ($validator->fails()) {
-
-                return redirect()->back()
-                    ->withErrors($validator)
-                    ->withInput();
-            }
+            // Redirects back with the errors and input, or answers 422 JSON to a JSON request.
+        $validator->validate();
 
             return $this->register($request);
         }

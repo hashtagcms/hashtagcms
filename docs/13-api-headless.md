@@ -544,19 +544,19 @@ All cache management endpoints are now protected and require **Sanctum Authentic
 ```
 
 #### 10.2 Clear Site Config
-**Endpoint**: `GET /api/hashtagcms/private/cache/v1/clear-site-config`
+**Endpoint**: `POST /api/hashtagcms/private/cache/v1/clear-site-config`
 **Response**: `{"message": "Site config cache cleared"}`
 
 #### 10.3 Clear Load Data
-**Endpoint**: `GET /api/hashtagcms/private/cache/v1/clear-load-data`
+**Endpoint**: `POST /api/hashtagcms/private/cache/v1/clear-load-data`
 **Response**: `{"message": "Load data cache cleared"}`
 
 #### 10.4 Clear All
-**Endpoint**: `GET /api/hashtagcms/private/cache/v1/clear-all`
+**Endpoint**: `POST /api/hashtagcms/private/cache/v1/clear-all`
 **Response**: `{"message": "Cache cleared successfully", "status": 200}`
 
 #### 10.5 Clear Specific Key
-**Endpoint**: `GET /api/hashtagcms/private/cache/v1/clear-key?key=KEY_NAME`
+**Endpoint**: `POST /api/hashtagcms/private/cache/v1/clear-key?key=KEY_NAME`
 **Response**: `{"message": "Cache key '...' cleared successfully", "status": 200}`
 
 ---

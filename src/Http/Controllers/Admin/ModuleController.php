@@ -102,7 +102,7 @@ class ModuleController extends BaseAdminController
         $saveData['live_edit'] = $data['live_edit'];
         $saveData['site_id'] = $data['site_id'];
 
-        if ($data['actionPerformed'] !== 'edit') {
+        if (($data['actionPerformed'] ?? '') !== 'edit') {
             $saveData['created_at'] = htcms_get_current_date();
         }
         $saveData['updated_at'] = htcms_get_current_date();
@@ -117,7 +117,7 @@ class ModuleController extends BaseAdminController
             $canSyncAll = true;
 
             // Check if it's an edit and if the alias has changed
-            if ($data['actionPerformed'] === 'edit') {
+            if (($data['actionPerformed'] ?? '') === 'edit') {
                 $module = Module::find($id);
                 if ($module && $module->alias !== $saveData['alias']) {
                     $canSyncAll = false;
@@ -143,13 +143,13 @@ class ModuleController extends BaseAdminController
             }
         } else {
             // Normal single site save/create
-            $where = ($data['actionPerformed'] === 'edit') ? $id : null;
+            $where = (($data['actionPerformed'] ?? '') === 'edit') ? $id : null;
             $savedData = $this->saveData($arrSaveData, $where);
         }
 
         $viewData['id'] = $savedData['id'];
         $viewData['saveData'] = $data;
-        $viewData['backURL'] = $data['backURL'];
+        $viewData['backURL'] = $data['backURL'] ?? null;
         $viewData['isSaved'] = $savedData['isSaved'];
 
         return $viewData;

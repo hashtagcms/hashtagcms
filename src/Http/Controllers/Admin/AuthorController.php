@@ -113,12 +113,8 @@ class AuthorController extends BaseAdminController
 
         $validator = Validator::make($request->all(), $rules);
 
-        if ($validator->fails()) {
-
-            return redirect()->back()
-                ->withErrors($validator)
-                ->withInput();
-        }
+        // Redirects back with the errors and input, or answers 422 JSON to a JSON request.
+        $validator->validate();
         $data = request()->all();
 
         $saveData['name'] = $data['name'];
@@ -137,13 +133,13 @@ class AuthorController extends BaseAdminController
 
         //date
         $saveData['updated_at'] = htcms_get_current_date();
-        if ($data['actionPerformed'] !== 'edit') {
+        if (($data['actionPerformed'] ?? '') !== 'edit') {
             $saveData['created_at'] = htcms_get_current_date();
         }
 
         $arrSaveData = ['model' => $this->dataSource, 'data' => $saveData];
 
-        if ($data['actionPerformed'] == 'edit') {
+        if (($data['actionPerformed'] ?? '') == 'edit') {
 
             $where = $data['id'];
             //This is in base controller
@@ -191,7 +187,7 @@ class AuthorController extends BaseAdminController
 
         $viewData['id'] = $savedData['id'];
         $viewData['saveData'] = $data;
-        $viewData['backURL'] = $data['backURL'];
+        $viewData['backURL'] = $data['backURL'] ?? null;
         $viewData['isSaved'] = $savedData['isSaved'];
 
         return htcms_admin_view('common.saveinfo', $viewData);

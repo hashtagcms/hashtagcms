@@ -40,6 +40,22 @@ class ServiceController extends ApiBaseController
     }
 
     /**
+     * The JSON answer for an error thrown while loading. A 4xx keeps its message; anything else is logged and the
+     * caller gets a plain 500, because the message of an unexpected error can name tables, classes or SQL.
+     */
+    private function errorResponse(\Throwable $exception): JsonResponse
+    {
+        $status = $this->normalizeHttpStatus($exception->getCode());
+        if ($status >= 500) {
+            logger()->error('API error: ' . $exception->getMessage(), ['exception' => $exception]);
+
+            return response()->json(['message' => 'Internal server error.', 'status' => $status], $status);
+        }
+
+        return response()->json(['message' => $exception->getMessage(), 'status' => $status], $status);
+    }
+
+    /**
      * Normalize an exception code into a valid HTTP status code.
      */
     private function normalizeHttpStatus(int|string $code): int
@@ -80,8 +96,8 @@ class ServiceController extends ApiBaseController
                 $status = $this->normalizeHttpStatus($result['status']);
                 return response()->json($result, $status);
             }
-        } catch (\Exception $exception) {
-            return response()->json(['message' => $exception->getMessage()], $this->normalizeHttpStatus($exception->getCode()));
+        } catch (\Throwable $exception) {
+            return $this->errorResponse($exception);
         }
 
         return $result;
@@ -121,8 +137,8 @@ class ServiceController extends ApiBaseController
                 $status = $this->normalizeHttpStatus($result['status']);
                 return response()->json($result, $status);
             }
-        } catch (\Exception $exception) {
-            return response()->json(['message' => $exception->getMessage()], $this->normalizeHttpStatus($exception->getCode()));
+        } catch (\Throwable $exception) {
+            return $this->errorResponse($exception);
         }
 
         return $result;
@@ -162,8 +178,8 @@ class ServiceController extends ApiBaseController
                 $status = $this->normalizeHttpStatus($result['status']);
                 return response()->json($result, $status);
             }
-        } catch (\Exception $exception) {
-            return response()->json(['message' => $exception->getMessage()], $this->normalizeHttpStatus($exception->getCode()));
+        } catch (\Throwable $exception) {
+            return $this->errorResponse($exception);
         }
         unset($result['html']);
 
@@ -198,8 +214,8 @@ class ServiceController extends ApiBaseController
                 return response()->json($result, $this->normalizeHttpStatus($result['status']));
             }
 
-        } catch (\Exception $exception) {
-            return response()->json(['message' => $exception->getMessage()], $this->normalizeHttpStatus($exception->getCode()));
+        } catch (\Throwable $exception) {
+            return $this->errorResponse($exception);
         }
         return $result;
     }
@@ -220,8 +236,8 @@ class ServiceController extends ApiBaseController
         $loader = new ServiceLoader();
         try {
             $result = $loader->blogStory((string) $context, $lang, $request->input('category'), $request->input('link_rewrite'));
-        } catch (\Exception $exception) {
-            return response()->json(['message' => $exception->getMessage()], $this->normalizeHttpStatus($exception->getCode()));
+        } catch (\Throwable $exception) {
+            return $this->errorResponse($exception);
         }
         if (is_array($result) && isset($result['status']) && !isset($result['id']) && $result['status'] != 200) {
             return response()->json($result, $this->normalizeHttpStatus($result['status']));

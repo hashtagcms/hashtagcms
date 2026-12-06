@@ -152,9 +152,9 @@ class CommonController extends ApiBaseController
 
         $saveData = [
             'site_id' => $siteId,
-            'name' => $data['name'],
-            'email' => $data['email'],
-            'comment' => function_exists('sanitize') ? sanitize($data['comment']) : htmlspecialchars($data['comment']),
+            'name' => $this->plainText($data['name']),
+            'email' => $this->plainText($data['email']),
+            'comment' => $this->plainText($data['comment']),
             'category_id' => $data['category_id'] ?? null,
             'page_id' => $data['page_id'] ?? null,
             'parent_id' => $data['parent_id'] ?? null,

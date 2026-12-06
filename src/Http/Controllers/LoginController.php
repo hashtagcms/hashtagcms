@@ -112,11 +112,16 @@ class LoginController extends FrontendBaseController
 
     /**
      * @override
+     * Where to go after signing in when no page asked for it: staff go to the admin, visitors to the home page.
      *
      * @return string
      */
     protected function redirectTo()
     {
+        $user = $this->guard()->user();
+        if ($this->redirectPath === '/' && $user !== null && ($user->user_type ?? null) === 'Staff') {
+            return htcms_admin_path();
+        }
 
         return $this->redirectPath;
     }

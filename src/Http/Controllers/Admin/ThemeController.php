@@ -56,12 +56,8 @@ class ThemeController extends BaseAdminController
 
         $validator = Validator::make($request->all(), $rules);
 
-        if ($validator->fails()) {
-
-            return redirect()->back()
-                ->withErrors($validator)
-                ->withInput();
-        }
+        // Redirects back with the errors and input, or answers 422 JSON to a JSON request.
+        $validator->validate();
 
         $data = $request->all();
 
@@ -133,7 +129,7 @@ class ThemeController extends BaseAdminController
 
         $arrSaveData = ['model' => $this->dataSource,  'data' => $saveData];
 
-        if ($data['actionPerformed'] == 'edit') {
+        if (($data['actionPerformed'] ?? '') == 'edit') {
             $where = $data['id'];
             //This is in base controller
             $savedData = $this->saveData($arrSaveData, $where);
@@ -144,7 +140,7 @@ class ThemeController extends BaseAdminController
 
         $viewData['id'] = $savedData['id'];
         $viewData['saveData'] = $data;
-        $viewData['backURL'] = $data['backURL'];
+        $viewData['backURL'] = $data['backURL'] ?? null;
         $viewData['isSaved'] = $savedData['isSaved'];
 
         return htcms_admin_view('common.saveinfo', $viewData);

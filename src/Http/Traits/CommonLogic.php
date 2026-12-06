@@ -67,17 +67,32 @@ trait CommonLogic
      */
     public function saveContact(array $data)
     {
-        $pattern = '/(script.*?(?:\/|&#47;|&#x0002F;)script)/ius';
-        if (function_exists('sanitize')) {
-            $data['comment'] = sanitize($data['comment']);
-        } else {
-            $data['comment'] = htmlspecialchars($data['comment']);
+        // A public form is plain text. The admin lists show these values as HTML, so no markup is kept.
+        foreach (['name', 'email', 'phone', 'comment'] as $field) {
+            if (isset($data[$field])) {
+                $data[$field] = $this->plainText($data[$field]);
+            }
         }
 
         // whitelist fields
         $saveData = \Illuminate\Support\Arr::only($data, ['name', 'email', 'phone', 'comment', 'site_id']);
 
         return Contact::create($saveData);
+    }
+
+    /**
+     * Text from a public form with every tag and script block removed.
+     * @param mixed $value
+     * @return string
+     */
+    protected function plainText($value): string
+    {
+        $value = is_scalar($value) ? (string) $value : '';
+        if (function_exists('sanitize')) {
+            $value = sanitize($value);
+        }
+
+        return trim(strip_tags($value));
     }
 
     /**
@@ -91,6 +106,7 @@ trait CommonLogic
 
             // whitelist fields
             $saveData = \Illuminate\Support\Arr::only($data, ['email', 'site_id']);
+            $saveData['email'] = $this->plainText($saveData['email'] ?? '');
 
             Subscriber::create($saveData);
             return ['success' => true, 'message' => 'Thank you.'];
