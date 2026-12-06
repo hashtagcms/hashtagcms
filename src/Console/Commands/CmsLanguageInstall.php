@@ -4,6 +4,7 @@ namespace HashtagCms\Console\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 
 class CmsLanguageInstall extends Command
 {
@@ -12,7 +13,7 @@ class CmsLanguageInstall extends Command
      *
      * @var string
      */
-    protected $signature = 'cms:language-install {langs? : Languages to install (comma-separated ISO codes)} {--langs= : Languages to install (comma-separated ISO codes)}';
+    protected $signature = 'cms:language-install {langs? : Languages to install (comma-separated ISO codes)} {--langs= : Languages to install (comma-separated ISO codes)} {--site-id=1 : Site to add the languages to}';
 
     /**
      * The console command aliases.
@@ -96,6 +97,24 @@ class CmsLanguageInstall extends Command
             Artisan::call('db:seed', [
                 '--class' => "HashtagCms\\Database\\Seeds\\$seeder",
             ]);
+        }
+
+        // Add the languages to the site (lang_site), as the Java edition does, so they can be used straight away.
+        $siteId = (int) $this->option('site-id');
+        if (DB::table('sites')->where('id', $siteId)->exists()) {
+            foreach ($validatedLangs as $iso) {
+                $langId = DB::table('langs')->where('iso_code', $iso)->value('id');
+                if ($langId === null || DB::table('lang_site')->where('site_id', $siteId)->where('lang_id', $langId)->exists()) {
+                    continue;
+                }
+                $position = (int) DB::table('lang_site')->where('site_id', $siteId)->max('position') + 1;
+                $now = now();
+                DB::table('lang_site')->insert(['site_id' => $siteId, 'lang_id' => $langId, 'position' => $position, 'created_at' => $now, 'updated_at' => $now]);
+                $this->info(">> Added $iso to site $siteId");
+            }
+            DB::table('sites')->where('id', $siteId)->update(['lang_count' => DB::table('lang_site')->where('site_id', $siteId)->count()]);
+        } else {
+            $this->warn("Site $siteId not found: the languages were not added to a site.");
         }
 
         $this->info('Languages installed successfully.');

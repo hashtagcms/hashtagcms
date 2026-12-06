@@ -23,8 +23,9 @@ class CurrencyResource extends JsonResource
             'blank' => $this->blank,
             'format' => $this->format,
             'decimals' => $this->decimals,
-            'conversionRate' => $this->conversion_rate,
-            'conversionRateForSite' => $this->pivot->conversion_rate,
+            // Decimal columns come back from the database as text; send them as numbers, as the Java API does.
+            'conversionRate' => $this->conversion_rate === null ? null : (float) $this->conversion_rate,
+            'conversionRateForSite' => $this->pivot->conversion_rate === null ? null : (float) $this->pivot->conversion_rate,
             'markup' => $this->pivot->markup,
             'markupType' => $this->pivot->markup_type,
         ];
