@@ -75,10 +75,24 @@ class ModuleLoader
     public function getQueryModule(mixed $module): array
     {
         $query = $module->data_handler;
-        $database = $module->description;
-        $ml = new QueryModuleLoader($query, $database);
+        $ml = new QueryModuleLoader($query, $this->queryConnection($module));
 
         return $ml->getResult();
+    }
+
+    /**
+     * The database connection a Query or QueryService module runs on: the name typed in the module's
+     * Description, when config/database.php declares a connection by that name. Anything else, a real
+     * description included, runs on the default connection.
+     */
+    public function queryConnection(mixed $module): ?string
+    {
+        $name = trim((string) ($module->description ?? ''));
+        if ($name === '' || !preg_match('/^[A-Za-z0-9_\-]+$/', $name)) {
+            return null;
+        }
+
+        return is_array(config('database.connections.' . $name)) ? $name : null;
     }
 
     /**
@@ -134,13 +148,9 @@ class ModuleLoader
         $query = $module->query_statement;
         $serviceUrl = ($module->data_handler == '' || $module->data_handler == null) ? '' : $module->data_handler;
         $methodType = $module->method_type;
-        $dataKeyMap = $module->data_key_map;
-        $database = $module->description;
-
-        $dataHandler = $module->data_handler;
         $queryAs = $module->query_as;
 
-        $ml = new QueryServiceModuleLoader($query, $serviceUrl, $queryAs, $methodType);
+        $ml = new QueryServiceModuleLoader($query, $serviceUrl, $queryAs, $methodType, $this->queryConnection($module));
 
         return $ml->getResult();
     }

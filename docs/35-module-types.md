@@ -15,6 +15,10 @@ Fetches data directly from the local database using raw SQL or Eloquent logic.
 -   **Data Handler**: Your SQL Query.
     -   Example: `select * from products where is_active=1 limit 5`
 -   **Method Type**: `GET` (default).
+-   **Description**: Leave it empty to query the site's own database. To query another database, add a
+    connection to `config/database.php` (for example `'reports' => ['driver' => 'mysql', ...]`) and type its
+    name, `reports`, here. Text that isn't a connection name, such as a real description, is ignored and the
+    query runs on the default database.
 -   **Use Case**: Showing latest users, simple reports, data not available via API.
 
 ## 3. Service Module
@@ -54,6 +58,7 @@ Combines a Database Query AND a Service Call.
 -   **Query As**: Determines how query results are passed to the service.
     -   `param`: Query columns replace `{placeholders}` in the Service URL.
     -   `data`: Query results are sent as POST body to the Service.
+-   **Description**: As for a Query module, a connection name here runs the query on that database.
 -   **Use Case**: Fetching a list of User IDs from DB, then calling an API to get their statuses.
 
 ## 6. UrlService Module

@@ -68,7 +68,7 @@ Language: English
 - Executes raw SQL query
 - Returns results as array
 - Can access any database table
-- Supports different database connections
+- Supports different database connections: type a connection name from `config/database.php` in the module's Description ([Module Types](35-module-types.md#2-query-module))
 
 **Example**:
 ```php
