@@ -314,11 +314,6 @@ abstract class AdminBaseModel extends BaseModel
             return $enum;
         }
 
-        // SHOW COLUMNS is MySQL-specific.
-        if (config('database.default') !== 'mysql') {
-            return $enum;
-        }
-
         // Whitelist: confirm the table exists in the current schema.
         if (!Schema::hasTable($table)) {
             throw new InvalidArgumentException("getEnumValues: table '{$table}' does not exist.");
@@ -327,6 +322,33 @@ abstract class AdminBaseModel extends BaseModel
         // Whitelist: confirm the column exists in that table.
         if (!Schema::hasColumn($table, $field)) {
             throw new InvalidArgumentException("getEnumValues: column '{$field}' does not exist in table '{$table}'.");
+        }
+
+        $driver = DB::connection()->getDriverName();
+
+        // SQLite and PostgreSQL have no enum: Laravel's enum() becomes a CHECK constraint holding the values.
+        if ($driver === 'sqlite') {
+            $sql = (string) DB::table('sqlite_master')->where('type', 'table')->where('name', $table)->value('sql');
+            $pattern = '/CHECK\s*\(\s*["`]?' . preg_quote($field, '/') . '["`]?\s+in\s*\(([^)]*)\)/i';
+
+            return preg_match($pattern, $sql, $m) ? static::quotedValues($m[1]) : $enum;
+        }
+        if ($driver === 'pgsql') {
+            $definitions = DB::select(
+                "SELECT pg_get_constraintdef(c.oid) AS def FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid "
+                . "WHERE t.relname = ? AND c.contype = 'c'",
+                [$table]
+            );
+            foreach ($definitions as $row) {
+                if (preg_match('/[("]' . preg_quote($field, '/') . '"?\)?::/', $row->def) || str_contains($row->def, '"' . $field . '"')) {
+                    return static::quotedValues($row->def);
+                }
+            }
+
+            return $enum;
+        }
+        if ($driver !== 'mysql' && $driver !== 'mariadb') {
+            return $enum;
         }
 
         // Backtick-quote the validated identifier; use a binding for the field value.
@@ -340,5 +362,13 @@ abstract class AdminBaseModel extends BaseModel
         }
 
         return $enum;
+    }
+
+    /** The single-quoted values in a definition such as `'Visitor','Staff'`, in order and without repeats. */
+    protected static function quotedValues(string $definition): array
+    {
+        preg_match_all("/'((?:[^']|'')*)'/", $definition, $m);
+
+        return array_values(array_unique(array_filter(array_map(fn ($v) => str_replace("''", "'", $v), $m[1]), 'strlen')));
     }
 }
