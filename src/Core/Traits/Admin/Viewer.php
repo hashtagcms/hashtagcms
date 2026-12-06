@@ -76,15 +76,11 @@ trait Viewer
         ]);
 
         if (!$moduleInfo['isSuperAdmin']) {
-            //handle special case. User has rights but readonly for a module
-            switch ($rights) {
-                case 'edit':
-                    //User can edit but we want to give readonly on a module.
-                    if ($this->isReadOnly($moduleInfo['permission']) == true) {
-                        Log::warning("[Viewer:checkPolicy] Denied: Module is readonly.", ['rights' => $rights]);
-                        return false;
-                    }
-                    break;
+            // A read-only grant lets the user look, nothing more: every action but read is refused,
+            // whatever the role allows (edit, delete, publish, approve, or any custom action).
+            if ($rights !== 'read' && $this->isReadOnly($moduleInfo['permission']) == true) {
+                Log::warning("[Viewer:checkPolicy] Denied: Module is readonly.", ['rights' => $rights]);
+                return false;
             }
 
             if (Gate::denies($rights, [$moduleInfo['permission'], $resource]) || $moduleInfo['permission'] == false) {

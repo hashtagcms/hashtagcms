@@ -389,4 +389,61 @@ class AdminRbacTest extends TestCase
         
         $this->assertTrue($canExport, "The dynamic 'export' permission should be handled by BaseCmsPolicy::__call");
     }
+
+    /**
+     * A read-only grant allows read only: an Editor (whose role can edit, delete and publish)
+     * holding a read-only grant on Pages can list them but can't delete or publish one.
+     */
+    public function test_readonly_grant_blocks_delete_and_publish()
+    {
+        [$editor, $page, $site] = $this->editorWithPageGrant('editor-ro@test.com', 1);
+        $adminPath = $this->getAdminPath();
+
+        $this->actingAs($editor, 'web')->withSession(['site_id' => $site->id])
+            ->get("/{$adminPath}/page")->assertDontSee('Access Denied');
+
+        $this->actingAs($editor, 'web')->withSession(['site_id' => $site->id])
+            ->post("/{$adminPath}/page/publish/{$page->id}/0")->assertStatus(400);
+        $this->assertSame(0, (int) $page->fresh()->publish_status);
+
+        $this->actingAs($editor, 'web')->withSession(['site_id' => $site->id])
+            ->post("/{$adminPath}/page/destroy/{$page->id}");
+        $this->assertNotNull(Page::withoutGlobalScopes()->find($page->id), 'A read-only grant must not delete');
+    }
+
+    /** The same Editor with a normal grant can publish. */
+    public function test_writable_grant_allows_publish()
+    {
+        [$editor, $page, $site] = $this->editorWithPageGrant('editor-rw@test.com', 0);
+        $adminPath = $this->getAdminPath();
+
+        $this->actingAs($editor, 'web')->withSession(['site_id' => $site->id])
+            ->post("/{$adminPath}/page/publish/{$page->id}/0")->assertOk();
+        $this->assertSame(1, (int) $page->fresh()->publish_status);
+    }
+
+    private function editorWithPageGrant(string $email, int $readonly): array
+    {
+        $site = Site::first();
+        $editor = AuthUser::create([
+            'name' => 'Editor', 'email' => $email, 'password' => bcrypt('password'), 'user_type' => 'Staff',
+        ]);
+        $editor->roles()->attach(Role::where('name', 'editor')->first());
+        $editor->sites()->attach($site);
+        $editor->refresh();
+
+        DB::table('cms_permissions')->insert([
+            'module_id' => CmsModule::where('controller_name', 'page')->first()->id,
+            'user_id' => $editor->id,
+            'readonly' => $readonly,
+        ]);
+
+        $page = Page::create([
+            'alias' => 'ro-page-' . $readonly, 'link_rewrite' => 'ro-page-' . $readonly,
+            'site_id' => $site->id, 'category_id' => Category::first()->id, 'platform_id' => Platform::first()->id,
+            'insert_by' => 1, 'publish_status' => 0,
+        ]);
+
+        return [$editor, $page, $site];
+    }
 }

@@ -16,7 +16,7 @@ use HashtagCms\User;
  *
  * Note: SuperAdmins bypass all checks via the before() method (inherited from BaseCmsPolicy).
  * Note: The 'readonly' flag is checked in Viewer::checkPolicy(), not here.
- *       readonly=1 only blocks 'edit' operations, not delete/publish/approve.
+ *       readonly=1 allows read only: edit, delete, publish, approve and custom actions are refused.
  *
  * @package HashtagCms\Core\Policies
  */
