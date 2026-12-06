@@ -3,6 +3,14 @@
 return [
     'namespace' => 'HashtagCms\\',
     'context' => env('CONTEXT', 'hashtagcms'),
+    /*
+     * Browser installer: the browser that opens /install first owns the install. A claim it leaves unused for this
+     * many minutes lapses, and the next browser to open /install gets it ("php artisan cms:install-unlock" frees it
+     * at once).
+     */
+    'installer' => [
+        'claim_minutes' => (int) env('HTCMS_INSTALLER_CLAIM_MINUTES', 30),
+    ],
     'info' => [
         'view_folder' => 'hashtagcms::fe',
         'site_name' => 'Hashtag CMS',

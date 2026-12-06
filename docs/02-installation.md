@@ -165,6 +165,9 @@ http://localhost/install
 > - `GET /install` redirects to `/`
 > - All other installer endpoints (`/install/status`, `/install/migrate`, `/install/seed`, `/install/publish`, `/install/save`) return `403 Forbidden`
 >
+>
+> **First browser owns the install (`EnsureInstallClaim`)**: the browser that opens `/install` first gets a claim cookie, and every installer step needs it. Anyone who opens `/install` later sees "Installation in progress" (423), even if they would fill in the form first. The claim lapses after 30 idle minutes (`HTCMS_INSTALLER_CLAIM_MINUTES`); `php artisan cms:install-unlock` frees it at once, for example when the first browser was closed.
+>
 > You can also completely disable installer route registration in your `AppServiceProvider` via `HashtagCms::disableInstallation()`.
 
 Follow the on-screen instructions to:

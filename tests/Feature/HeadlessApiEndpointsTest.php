@@ -4,6 +4,7 @@ namespace HashtagCms\Tests\Feature;
 
 use HashtagCms\Core\Scopes\SiteScope;
 use HashtagCms\Core\Utils\InternalKey;
+use HashtagCms\Http\Controllers\Api\PasswordController;
 use HashtagCms\Models\Comment;
 use HashtagCms\Models\Site;
 use HashtagCms\Testing\TestCase;
@@ -139,14 +140,36 @@ class HeadlessApiEndpointsTest extends TestCase
         $this->assertTrue(Hash::check('new-password', $user->fresh()->password));
     }
 
-    public function test_forgot_and_reset_refuse_unknown_users_and_bad_input(): void
+    public function test_forgot_and_reset_do_not_reveal_unknown_users(): void
     {
-        $this->postJson($this->url('user/v1/password/forgot'), ['email' => 'nobody-here@example.com'])
-            ->assertStatus(422)->assertJsonPath('errors.email.0', "We can't find a user with that e-mail address.");
-        $this->postJson($this->url('user/v1/password/forgot'), ['email' => 'not-an-email'])->assertStatus(422);
+        Notification::fake();
+        $user = $this->makeUser();
+        // A stranger gets the same answer for a registered and an unknown e-mail.
+        $known = $this->postJson($this->url('user/v1/password/forgot'), ['email' => $user->email])->assertOk()->json();
+        $unknown = $this->postJson($this->url('user/v1/password/forgot'), ['email' => 'nobody-here@example.com'])->assertOk()->json();
+        $this->assertSame($known, $unknown);
+        $this->assertSame(PasswordController::MAYBE_SENT, $unknown['message']);
+        // Asking again for the registered e-mail is throttled by Laravel, and still answers the same.
+        $this->assertSame($known, $this->postJson($this->url('user/v1/password/forgot'), ['email' => $user->email])->assertOk()->json());
+
         $this->postJson($this->url('user/v1/password/reset'), ['email' => 'nobody-here@example.com', 'token' => 't',
             'password' => 'new-password', 'password_confirmation' => 'new-password'])
+            ->assertStatus(422)->assertJsonPath('status', 'INVALID_TOKEN');
+    }
+
+    public function test_only_a_trusted_caller_is_told_an_email_is_unknown(): void
+    {
+        config(['hashtagcmsapi.internal_key' => self::KEY]);
+        $this->postJson($this->url('user/v1/password/forgot'), ['email' => 'nobody-here@example.com'], [InternalKey::HEADER => self::KEY])
+            ->assertStatus(422)->assertJsonPath('errors.email.0', "We can't find a user with that e-mail address.");
+        $this->postJson($this->url('user/v1/password/reset'), ['email' => 'nobody-here@example.com', 'token' => 't',
+            'password' => 'new-password', 'password_confirmation' => 'new-password'], [InternalKey::HEADER => self::KEY])
             ->assertStatus(422)->assertJsonPath('status', 'INVALID_USER');
+    }
+
+    public function test_forgot_and_reset_refuse_bad_input(): void
+    {
+        $this->postJson($this->url('user/v1/password/forgot'), ['email' => 'not-an-email'])->assertStatus(422);
         $this->postJson($this->url('user/v1/password/reset'), ['email' => 'a@example.com', 'token' => 't',
             'password' => 'short', 'password_confirmation' => 'short'])->assertStatus(422);
     }

@@ -155,4 +155,27 @@ class SecurityAndHardeningTest extends TestCase
                 ->assertStatus(404);
         }
     }
+
+    public function test_password_reset_form_does_not_reveal_registered_emails(): void
+    {
+        if (Site::find(1) === null) {
+            $this->markTestSkipped('Site 1 is not seeded in the test DB.');
+        }
+        \Illuminate\Support\Facades\Notification::fake();
+        $user = User::create(['name' => 'Reset Form', 'email' => 'reset-form@example.com',
+            'password' => \Illuminate\Support\Facades\Hash::make('old-password')]);
+        $message = \HashtagCms\Http\Controllers\PasswordController::RESET_LINK_MAYBE_SENT;
+
+        foreach ([$user->email, 'nobody-here@example.com', $user->email /* throttled now */] as $email) {
+            $this->from('/password/reset')->post('/password/email', ['email' => $email])
+                ->assertRedirect('/password/reset')
+                ->assertSessionHas('status', $message)
+                ->assertSessionHasNoErrors();
+        }
+
+        // The reset form answers an unknown e-mail like a bad token.
+        $this->from('/password/reset/t')->post('/password/update', ['email' => 'nobody-here@example.com', 'token' => 't',
+            'password' => 'new-password', 'password_confirmation' => 'new-password'])
+            ->assertSessionHasErrors(['email' => trans(\Illuminate\Support\Facades\Password::INVALID_TOKEN)]);
+    }
 }

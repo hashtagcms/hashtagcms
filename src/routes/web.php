@@ -5,16 +5,18 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
+use HashtagCms\Core\Middleware\EnsureInstallClaim;
 use HashtagCms\Core\Middleware\EnsureNotInstalled;
 use HashtagCms\Core\Attributes\ChangesData;
 use HashtagCms\Facades\HashtagCms;
 
 if (HashtagCms::isInstallationRoutesEnabled()) {
-    Route::middleware([EnsureNotInstalled::class, 'web'])->group(function () {
-        $installer = config('hashtagcms.namespace') . "Http\Controllers\Installer\InstallController";
+    $installer = config('hashtagcms.namespace') . "Http\Controllers\Installer\InstallController";
+    // The installer's script, straight from the package, so /install works before any asset is published
+    Route::get('/install/installer.js', $installer . '@script')->middleware([EnsureNotInstalled::class]);
+    // The browser that opens /install first owns the install until it finishes (EnsureInstallClaim).
+    Route::middleware([EnsureNotInstalled::class, 'web', EnsureInstallClaim::class])->group(function () use ($installer) {
         Route::get('/install', $installer . '@index');
-        // The installer's script, straight from the package, so /install works before any asset is published
-        Route::get('/install/installer.js', $installer . '@script');
         Route::post('/install/save', $installer . '@save');
         // Status check – safe before migrations have run
         Route::get('/install/status', $installer . '@status');

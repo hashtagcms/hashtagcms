@@ -27,6 +27,12 @@ Protects all `/install*` routes using the database flag `site_props.site_install
 - Automatically switches `SESSION_DRIVER=database` to `file` during installation so CSRF works before `sessions` is migrated.
 - Once `site_installed = 1`, redirects `GET /install` to `/` and returns `403 Forbidden` for all other installer endpoints (`/install/status`, `/install/migrate`, `/install/seed`, `/install/publish`, `/install/save`).
 
+### `EnsureInstallClaim`
+Runs after `EnsureNotInstalled` on the installer routes (not on `/install/installer.js`), so only the browser that opened the installer first can finish it:
+- The first `GET /install` takes the claim (`HashtagCms\Core\Installer\InstallClaim`) and sets the `htcms_install_claim` cookie (HttpOnly, SameSite strict). Only a hash of it is stored, in `storage/app/hashtagcms-install.claim`.
+- Other browsers get an "Installation in progress" page (423) on `GET /install`, and `403` with `error: IN_PROGRESS` on the other installer endpoints.
+- A claim unused for `hashtagcms.installer.claim_minutes` (30) lapses; `php artisan cms:install-unlock` removes it; a successful save releases it.
+
 ### `EnsureAdminApiAccess`
 Protects private API routes (such as `/api/hashtagcms/private/cache/v1/*`) in addition to `auth:sanctum`:
 - Rejects `Visitor` tokens and non-admin users with `403 Forbidden`.

@@ -4,6 +4,7 @@ namespace HashtagCms\Tests\Feature;
 
 use HashtagCms\Testing\TestCase;
 use HashtagCms\Models\SiteProp;
+use HashtagCms\Core\Installer\InstallClaim;
 use HashtagCms\Database\Seeds\HashtagCmsDatabaseSeeder;
 
 use Illuminate\Foundation\Testing\DatabaseMigrations;
@@ -19,6 +20,23 @@ class InstallationTest extends TestCase
         parent::setUp();
         // Installation tests need the database seeded
         $this->seed(HashtagCmsDatabaseSeeder::class);
+        InstallClaim::make()->release();
+    }
+
+    protected function tearDown(): void
+    {
+        InstallClaim::make()->release();
+        parent::tearDown();
+    }
+
+    /** Opens /install as a browser would and returns the claim token it was given. */
+    private function claimInstaller(): string
+    {
+        $response = $this->get('/install')->assertStatus(200);
+        $token = $response->getCookie(InstallClaim::COOKIE)?->getValue();
+        $this->assertNotEmpty($token, 'The first visit to /install gets the install claim.');
+
+        return $token;
     }
 
     /**
@@ -58,8 +76,9 @@ class InstallationTest extends TestCase
             'user_password' => 'secret123',
         ];
 
-        // Submit the installation form
-        $response = $this->postJson('/install/save', $data);
+        // Submit the installation form, from the browser that opened /install
+        $token = $this->claimInstaller();
+        $response = $this->withCredentials()->withCookie(InstallClaim::COOKIE, $token)->postJson('/install/save', $data);
 
         // Assert response confirms installation (controller returns JSON with isInstalled=1)
         $response->assertStatus(200);
@@ -115,4 +134,3 @@ class InstallationTest extends TestCase
         $this->assertTrue($this->isSiteInstalled(), 'Site should be marked as installed');
     }
 }
-

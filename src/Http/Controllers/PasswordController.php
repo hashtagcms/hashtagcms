@@ -13,6 +13,12 @@ use HashtagCms\Core\Utils\CacheKeys;
 
 class PasswordController extends FrontendBaseController
 {
+    /**
+     * The answer to a reset request, whether or not an account uses the e-mail, so the form does not tell a
+     * stranger which e-mails are registered.
+     */
+    public const RESET_LINK_MAYBE_SENT = 'If that e-mail address is registered, we have e-mailed a password reset link.';
+
     /*
     |--------------------------------------------------------------------------
     | Password Reset Controller
@@ -62,9 +68,13 @@ class PasswordController extends FrontendBaseController
             $this->credentials($request)
         );
 
-        return $response == Password::RESET_LINK_SENT
-            ? $this->sendResetLinkResponse($request, $response)
-            : $this->sendResetLinkFailedResponse($request, $response);
+        // A missing account and a throttled one (Laravel throttles only real accounts) get the same answer as a
+        // sent link, so the form does not reveal which e-mails are registered.
+        if (in_array($response, [Password::RESET_LINK_SENT, Password::INVALID_USER, Password::RESET_THROTTLED], true)) {
+            return $this->sendResetLinkResponse($request, $response);
+        }
+
+        return $this->sendResetLinkFailedResponse($request, $response);
     }
 
     /**
@@ -87,7 +97,7 @@ class PasswordController extends FrontendBaseController
      */
     protected function sendResetLinkResponse(Request $request, $response)
     {
-        return back()->with('status', trans($response));
+        return back()->with('status', self::RESET_LINK_MAYBE_SENT);
     }
 
     /**
@@ -198,9 +208,13 @@ class PasswordController extends FrontendBaseController
         // the application's home authenticated view. If there is an error we can
         // redirect them back to where they came from with their error message.
 
-        return $response == Password::PASSWORD_RESET
-            ? $this->sendResetResponse($request, $response)
-            : $this->sendResetFailedResponse($request, $response);
+        if ($response == Password::PASSWORD_RESET) {
+            return $this->sendResetResponse($request, $response);
+        }
+
+        // An unknown e-mail gets the bad-token answer, so this form does not reveal registered e-mails either.
+        return $this->sendResetFailedResponse($request,
+            $response === Password::INVALID_USER ? Password::INVALID_TOKEN : $response);
     }
 
     /*** From ResetPassword Trait   ***/

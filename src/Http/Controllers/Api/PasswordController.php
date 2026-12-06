@@ -17,13 +17,17 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * - POST public/user/v1/password/forgot with email: e-mails the reset link (the frontend's password.reset route).
  *   A caller with the internal key (a frontend in api mode) gets the token back as "token" instead and sends the
- *   e-mail itself, so the link points at that frontend. 422 when no account uses the e-mail.
+ *   e-mail itself, so the link points at that frontend; it alone is told (422) when no account uses the e-mail.
+ *   Any other caller gets the same 200 answer whether or not the e-mail is registered, so the API does not reveal
+ *   which e-mails have accounts.
  * - POST public/user/v1/password/reset with email, token, password, password_confirmation. 422 with "status"
- *   (INVALID_USER, INVALID_TOKEN, EXPIRED) when the reset is refused.
+ *   (INVALID_TOKEN, EXPIRED; INVALID_USER only for a caller with the internal key) when the reset is refused.
  */
 class PasswordController extends ApiBaseController
 {
     public const NO_USER = "We can't find a user with that e-mail address.";
+
+    public const MAYBE_SENT = \HashtagCms\Http\Controllers\PasswordController::RESET_LINK_MAYBE_SENT;
 
     public function forgot(Request $request)
     {
@@ -38,12 +42,17 @@ class PasswordController extends ApiBaseController
         $broker = Password::broker();
         $credentials = ['email' => $request->input('email')];
         $user = $broker->getUser($credentials);
+        $internal = InternalKey::matches($request);
         if ($user === null) {
+            if (!$internal) {
+                return response()->json(['success' => true, 'message' => self::MAYBE_SENT], Response::HTTP_OK);
+            }
+
             return response()->json(['message' => self::NO_USER, 'errors' => ['email' => [self::NO_USER]]],
                 Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
-        if (InternalKey::matches($request)) {
+        if ($internal) {
             return response()->json(['success' => true, 'message' => 'Reset token created.',
                 'token' => $broker->createToken($user)], Response::HTTP_OK);
         }
@@ -56,11 +65,12 @@ class PasswordController extends ApiBaseController
             return response()->json(['success' => false, 'message' => 'Password reset e-mail could not be sent.'],
                 Response::HTTP_INTERNAL_SERVER_ERROR);
         }
-        if ($status !== Password::RESET_LINK_SENT) {
+        if ($status !== Password::RESET_LINK_SENT && $status !== Password::RESET_THROTTLED) {
             return response()->json(['success' => false, 'message' => trans($status)], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
-        return response()->json(['success' => true, 'message' => trans($status)], Response::HTTP_OK);
+        // Throttled requests get the same answer: Laravel throttles only real accounts.
+        return response()->json(['success' => true, 'message' => self::MAYBE_SENT], Response::HTTP_OK);
     }
 
     public function reset(Request $request)
@@ -90,8 +100,9 @@ class PasswordController extends ApiBaseController
                 Response::HTTP_OK);
         }
 
-        // Laravel's broker reports an expired token as an invalid one.
-        [$code, $message] = $status === Password::INVALID_USER
+        // Laravel's broker reports an expired token as an invalid one. Only a caller with the internal key is told
+        // that no account uses the e-mail; anyone else gets the bad-token answer.
+        [$code, $message] = $status === Password::INVALID_USER && InternalKey::matches($request)
             ? ['INVALID_USER', self::NO_USER]
             : ['INVALID_TOKEN', 'This password reset token is invalid.'];
 

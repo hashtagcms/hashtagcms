@@ -14,6 +14,7 @@ use HashtagCms\Models\Site;
 use HashtagCms\Models\SiteProp;
 use HashtagCms\User;
 use HashtagCms\Core\Utils\CacheKeys;
+use HashtagCms\Core\Installer\InstallClaim;
 
 class InstallController extends Controller
 {
@@ -251,6 +252,11 @@ class InstallController extends Controller
 
             return $info;
         });
+
+        if ($result !== null) {
+            // Installed: the claim is no longer needed (the installer is closed from now on).
+            InstallClaim::make()->release();
+        }
 
         if ($result === null) {
             return response()->json([

@@ -37,6 +37,7 @@ use HashtagCms\Listeners\ProcessLangCopy;
 use Illuminate\Support\Facades\Auth;
 use HashtagCms\Core\Auth\ExternalApiUserProvider;
 use HashtagCms\Console\Commands\RegisterModules;
+use HashtagCms\Console\Commands\CmsInstallUnlock;
 use HashtagCms\Listeners\ExportLogEntry;
 use Illuminate\Log\Events\MessageLogged;
 
@@ -277,6 +278,7 @@ class HashtagCmsServiceProvider extends ServiceProvider
         $this->commands([
                 // Core installation commands
             CmsInstall::class,
+            CmsInstallUnlock::class,
             CmsLanguageInstall::class,
             CmsValidatorCommand::class,
             RegisterModules::class, //added in 3.0.1

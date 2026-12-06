@@ -217,8 +217,11 @@ if (! function_exists('htcms_set_language_id_for_admin')) {
      */
     function htcms_set_language_id_for_admin($id)
     {
+        // No session()->save() here: Laravel saves the session at the end of the request, and saving now also
+        // ages the flash data, so a message flashed for this page (such as the password reset "status") was gone
+        // before the page was drawn.
         session([CacheKeys::CMS_LANG_ID => $id]);
-        session()->save();        
+
         return true;
     }
 }
