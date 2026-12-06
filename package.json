@@ -38,7 +38,7 @@
   },
   "dependencies": {
     "@hashtagcms/admin-sdk": "2.0.0",
-    "@hashtagcms/admin-ui-kit": "2.0.6",
+    "@hashtagcms/admin-ui-kit": "2.0.7",
     "@hashtagcms/web-sdk": "2.0.0",
     "@hashtagcms/web-ui-kit": "2.0.0",
     "axios": "1.22.0",
