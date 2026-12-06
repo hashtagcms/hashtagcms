@@ -161,8 +161,10 @@ class SecurityAndHardeningTest extends TestCase
         if (Site::find(1) === null) {
             $this->markTestSkipped('Site 1 is not seeded in the test DB.');
         }
+        // The frontend answers only an installed site on its own domain.
+        $this->installSite(['site_domain' => 'localhost', 'site_context' => 'web']);
         \Illuminate\Support\Facades\Notification::fake();
-        $user = User::create(['name' => 'Reset Form', 'email' => 'reset-form@example.com',
+        $user = User::firstOrCreate(['email' => 'reset-form@example.com'], ['name' => 'Reset Form',
             'password' => \Illuminate\Support\Facades\Hash::make('old-password')]);
         $message = \HashtagCms\Http\Controllers\PasswordController::RESET_LINK_MAYBE_SENT;
 
