@@ -1,6 +1,14 @@
 # Install order and package migrations
 
-Status: proposal / TODO. Found 2026-11-10 while installing HashtagCMS v3.0.9 together with `hashtagcms/invoice` v1.
+Status: **done in 3.1.3** (2026-12-06). Found 2026-11-10 while installing HashtagCMS v3.0.9 together with `hashtagcms/invoice` v1.
+
+What shipped: `cms:install` and the browser installer run the app's and core's migrations, then the seed, then the
+package migrations, then fire `HashtagCms\Events\HashtagCmsInstalled` (`HashtagCms\Core\Installer\InstallSteps`).
+`cms:install` shows the real error of a failing step and gives the ".env" hint only when the database cannot be
+reached. `php artisan cms:packages-register` runs the hook for a package added later. The package rule is in
+[docs/44](44-creating-a-package.md). `tests/Feature/InstallOrderTest.php` covers a fresh install with a sample
+package whose migration writes data. `hashtagcms/invoice` 1.0.1 and `hashtagcms/workflows` 1.0.2 guard their
+permission rows. The original analysis follows.
 
 ## The problem
 

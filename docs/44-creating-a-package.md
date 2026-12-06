@@ -241,6 +241,40 @@ class ModuleRegistry
 }
 ```
 
+### When to add modules and permissions: the `HashtagCmsInstalled` hook
+
+**Rule: migrations create your schema; your data goes in on `HashtagCmsInstalled`.**
+
+On a fresh install core runs, in order: the app's and core's migrations, the core seed (site 1, user 1, the core
+admin modules), your package's migrations, and then fires `HashtagCms\Events\HashtagCmsInstalled`. A migration
+that writes rows needing seeded data (a permission for user 1, a module under a core parent) is fragile: it also runs
+on any plain `php artisan migrate`, for example in a test suite, before anything is seeded. Register modules and
+permissions from a listener instead:
+
+```php
+use HashtagCms\Events\HashtagCmsInstalled;
+use Illuminate\Support\Facades\Event;
+
+// In YourPackageServiceProvider::boot()
+Event::listen(HashtagCmsInstalled::class, fn () => \Vendor\YourPackage\Support\ModuleInstaller::install());
+```
+
+`ModuleInstaller::install()` does what the migration below does (upsert by `controller_name`). The event fires on
+`cms:install`, after the browser installer's seed step, and on `php artisan cms:packages-register`, which you tell
+users to run after adding your package to a site that is already installed. It can fire more than once, so keep it
+idempotent. The event's `$source` says which of the three fired it.
+
+If you keep module registration in a migration (as the first-party packages did up to their 2026-12 releases),
+guard every row that needs seeded data, so the migration never fails before the seed:
+
+```php
+if (! Schema::hasTable('users') || DB::table('users')->where('id', 1)->exists()) {
+    DB::table('cms_permissions')->updateOrInsert(['module_id' => $id, 'user_id' => 1], ['readonly' => 0]);
+}
+```
+
+Admins see every module without a `cms_permissions` row, so skipping the grant is safe.
+
 ### The seeding migration (id-agnostic, idempotent)
 
 ```php
@@ -278,7 +312,10 @@ public function up(): void
         }
         $slugToId[$slug] = $id;
 
-        DB::table('cms_permissions')->updateOrInsert(['module_id' => $id, 'user_id' => 1], ['readonly' => 0]);
+        // Only once user 1 exists (see the hook above).
+        if (! Schema::hasTable('users') || DB::table('users')->where('id', 1)->exists()) {
+            DB::table('cms_permissions')->updateOrInsert(['module_id' => $id, 'user_id' => 1], ['readonly' => 0]);
+        }
     }
 }
 
@@ -401,6 +438,7 @@ exercises your API live — the fastest way for an installer to see value.
 - [ ] Admin routes are **explicit, named, self-owned** (no copied dispatcher)
 - [ ] Controllers extend `BaseAdminController`; `store()` validates
 - [ ] `cms_modules` seeded with **dynamic ids** (no hardcoded ids), upsert by `controller_name`
+- [ ] Modules and permissions added on `HashtagCmsInstalled` (or the migration guards rows that need seeded data); migrations create schema
 - [ ] Views resolve via core (`getViewNames` / `htcms_admin_view`), namespaced by the `package` column
 - [ ] Public API validates input and hides error detail in production
 - [ ] Idempotent seeders + (optional) a Playground demo page

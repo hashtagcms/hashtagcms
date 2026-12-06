@@ -16,8 +16,10 @@ php artisan cms:install
 ```
 
 **What it does**:
-- Runs database migrations
-- Seeds initial data
+- Runs the app's and core's migrations
+- Seeds initial data (site 1, user 1, the core admin modules)
+- Runs the packages' own migrations, which may need that data
+- Fires `HashtagCms\Events\HashtagCmsInstalled`, so packages add their admin modules and permissions
 - Publishes assets
 - Publishes frontend views
 - Publishes admin views
@@ -26,6 +28,27 @@ php artisan cms:install
 **Options**: None
 
 **Interactive**: Yes (asks for confirmation if tables exist)
+
+---
+
+#### cms:install-unlock
+
+Frees the browser installer. The browser that opens `/install` first owns it until the install finishes; if that browser is gone, run this so the next one to open `/install` gets it. An unused claim also lapses after 30 minutes (`HTCMS_INSTALLER_CLAIM_MINUTES`).
+
+```bash
+php artisan cms:install-unlock
+```
+
+---
+
+#### cms:packages-register
+
+For a package added to a site that is already installed: runs the pending package migrations and fires `HashtagCmsInstalled`, so the package adds its admin modules and permissions as it would during `cms:install`.
+
+```bash
+composer require vendor/your-package
+php artisan cms:packages-register
+```
 
 ---
 

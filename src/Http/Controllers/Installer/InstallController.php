@@ -92,11 +92,12 @@ class InstallController extends Controller
     // -----------------------------------------------------------------------
 
     /**
-     * Step 1: Run migrations
+     * Step 1: Create the core tables. The packages' migrations wait for step 2, after the seed, because they may
+     * need seeded rows (see InstallSteps).
      */
     public function runMigrate(Request $request) {
         return $this->runStep(function() {
-            Artisan::call('migrate', ['--force' => true]);
+            app(\HashtagCms\Core\Installer\InstallSteps::class)->migrateCore();
         }, 'migrate');
     }
 
@@ -104,20 +105,17 @@ class InstallController extends Controller
      * Step 2: Seed the DB
      */
     public function runSeed(Request $request) {
-        if ($this->tablesExist() && Site::count() > 0) {
-            return response()->json([
-                'success' => true,
-                'step'    => 'seed',
-                'message' => 'Database is already seeded.',
-            ]);
-        }
+        $seeded = $this->tablesExist() && Site::count() > 0;
 
-        return $this->runStep(function() {
-            Artisan::call('db:seed', [
-                '--class' => 'HashtagCms\\Database\\Seeds\\HashtagCmsDatabaseSeeder',
-                '--force' => true,
-            ]);
-        }, 'seed');
+        return $this->runStep(function() use ($seeded) {
+            $steps = app(\HashtagCms\Core\Installer\InstallSteps::class);
+            if (! $seeded) {
+                $steps->seed();
+            }
+            // Then the packages' migrations and their data, which need the seeded site and user.
+            $steps->migratePackages();
+            $steps->announce('browser');
+        }, 'seed', $seeded ? 'Database is already seeded.' : null);
     }
 
     /**
@@ -140,7 +138,7 @@ class InstallController extends Controller
     /**
      * Helper to run an Artisan command safely with output buffering.
      */
-    protected function runStep(callable $callback, string $stepName) {
+    protected function runStep(callable $callback, string $stepName, ?string $message = null) {
         // Clear all buffers and start fresh
         while (ob_get_level() > 0) ob_end_clean();
         ob_start();
@@ -159,11 +157,16 @@ class InstallController extends Controller
                 $siteInfo->domain = request()->schemeAndHttpHost();
             }
             
-            return response()->json([
+            $body = [
                 'success'  => true,
                 'step'     => $stepName,
                 'siteInfo' => $siteInfo
-            ]);
+            ];
+            if ($message !== null) {
+                $body['message'] = $message;
+            }
+
+            return response()->json($body);
 
         } catch (\Exception $e) {
             $strayOutput = ob_get_clean();

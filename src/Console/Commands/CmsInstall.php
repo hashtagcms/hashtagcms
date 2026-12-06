@@ -2,6 +2,8 @@
 
 namespace HashtagCms\Console\Commands;
 
+use HashtagCms\Core\Installer\InstallStepFailed;
+use HashtagCms\Core\Installer\InstallSteps;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -43,6 +45,16 @@ class CmsInstall extends Command
      */
     public function handle()
     {
+        // Only a failure to reach the database gets the ".env" hint; anything later shows its own error.
+        try {
+            DB::connection()->getPdo();
+        } catch (\Throwable $exception) {
+            $this->error("\nUnable to connect to the database. Check the DB_* settings in your .env file.\n");
+            $this->error($exception->getMessage());
+
+            return self::FAILURE;
+        }
+
         try {
             if (DB::connection()->getDatabaseName()) {
 
@@ -78,19 +90,14 @@ class CmsInstall extends Command
 
                 if (! $hasTable || ! $hasPropsTable) {
 
-                    $this->installNow('migrate');
+                    $this->installNow(false);
 
                     //export some js too
-                    Artisan::call('vendor:publish', [
-                        '--tag' => 'hashtagcms.assets',
-                    ]);
-
-                    Artisan::call('vendor:publish', [
-                        '--tag' => 'hashtagcms.views.frontend',
-                    ]);
-                    Artisan::call('vendor:publish', [
-                        '--tag' => 'hashtagcms.views.admincommon',
-                    ]);
+                    foreach (['hashtagcms.assets', 'hashtagcms.views.frontend', 'hashtagcms.views.admincommon'] as $tag) {
+                        if (Artisan::call('vendor:publish', ['--tag' => $tag]) !== 0) {
+                            $this->warn("Publishing $tag failed: " . trim(Artisan::output()));
+                        }
+                    }
 
                     $userModel = \HashtagCms\Core\Utils\AppUserModel::useHashtagCmsUser();
                     if ($userModel === 'updated') {
@@ -119,13 +126,25 @@ class CmsInstall extends Command
                     }
                 }
             } else {
-                $this->error('Got some error.');
-            }
-        } catch (\Exception $exception) {
-            $this->error("\nUnable to connect database. Did you change the .env file?\n");
+                $this->error('No database is selected. Set DB_DATABASE in your .env file.');
 
-            $this->error($exception->getMessage());
+                return self::FAILURE;
+            }
+        } catch (InstallStepFailed $exception) {
+            $this->error("\nInstallation failed while running " . $exception->command . ':');
+            $this->error($exception->reason);
+            if ($exception->output !== '' && ! str_contains($exception->reason, $exception->output)) {
+                $this->line($exception->output);
+            }
+
+            return self::FAILURE;
+        } catch (\Throwable $exception) {
+            $this->error("\nInstallation failed: " . $exception->getMessage());
+
+            return self::FAILURE;
         }
+
+        return self::SUCCESS;
     }
 
     private function askQuestionAndInstall($question)
@@ -134,27 +153,32 @@ class CmsInstall extends Command
         $fresh = (strtolower($fresh) == 'y' || strtolower($fresh) == 'yes') ? 'yes' : 'no';
 
         if ($fresh == 'yes') {
-            $this->installNow('migrate:fresh');
+            $this->installNow(true);
             $this->showInstallationInfo();
         } else {
             $this->error('Installation cancelled.');
         }
     }
 
-    private function installNow($installation)
+    /**
+     * Core tables, then the core data, then the packages' migrations (which may need that data), then the
+     * HashtagCmsInstalled event for packages. Throws InstallStepFailed with the real error.
+     */
+    private function installNow(bool $fresh)
     {
         $this->alert('Installing HashtagCMS. Please wait...');
+        $steps = app(InstallSteps::class);
 
         $this->info('> Creating Tables...');
-
-        Artisan::call($installation);
+        $steps->migrateCore($fresh);
 
         $this->info('> Seeding Tables...');
+        $steps->seed();
 
-        Artisan::call('db:seed', [
-            '--class' => 'HashtagCms\\Database\\Seeds\\HashtagCmsDatabaseSeeder',
-        ]);
+        $this->info('> Running package migrations...');
+        $steps->migratePackages();
 
+        $steps->announce('console');
     }
 
     private function showInstallationInfo()
