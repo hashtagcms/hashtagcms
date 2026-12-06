@@ -305,43 +305,6 @@ View Name: "modules.user-profile"
 /user/456 → https://api.example.com/users/456/profile
 ```
 
-## Module Properties
-
-### Core Properties
-
-```php
-[
-    'id' => 1,
-    'name' => 'Module Name',
-    'alias' => 'module-alias',
-    'data_type' => 'Static|Query|Service|Custom|QueryService|UrlService',
-    'view_name' => 'modules.template-name',
-    'query' => 'SQL query for Query/QueryService types',
-    'service_url' => 'API URL for Service types',
-    'method_type' => 'GET|POST',
-    'description' => 'Module description',
-    'publish_status' => 1, // 0 = Draft, 1 = Published
-    'site_id' => 1,
-    'insert_by' => 1,
-    'update_by' => 1,
-]
-```
-
-### Module Assignment Properties
-
-```php
-[
-    'module_id' => 1,
-    'category_id' => 1,
-    'site_id' => 1,
-    'platform_id' => 1,
-    'microsite_id' => 0,
-    'position' => 1, // Display order
-    'cache_module' => 0, // Enable caching
-    'publish_status' => 1,
-]
-```
-
 ### 7. ServiceLater Module
 
 **Purpose**: Provide a placeholder for client-side data loading, often including a target URL

@@ -198,7 +198,6 @@ GET /api/hashtagcms/user/v1/me
 ```env
 APP_URL=http://localhost
 CONTEXT=hashtagcms
-API_SECRET=your_random_secret
 
 DB_CONNECTION=mysql
 DB_DATABASE=your_database
@@ -318,14 +317,11 @@ fetch('http://api.example.com/api/hashtagcms/public/user/v1/login', {
     .then(data => localStorage.setItem('token', data.token));
 ```
 
-## 🎓 Feature Tiers
+## 🎓 Free and Extended
 
-| Tier | Features | Max Users | Support |
-|------|----------|-----------|-------|
-| Free | Core CMS | 5 | Community |
-| Extended | + MongoDB | 25 | Community |
-| Advanced | + SSO | 100 | Community |
-| Scale | + Figma | Unlimited | Community |
+Everything in this repository is free under MIT, with no limit on users or sites. MongoDB, SSO and the Figma
+integration come with the separate `hashtagcms-extended` package, which needs an activation key. See
+[Feature Guide](18-feature-guide.md).
 
 ## 📚 Documentation Links
 - **Full Docs**: `00-index.md`
@@ -336,7 +332,7 @@ fetch('http://api.example.com/api/hashtagcms/public/user/v1/login', {
 - **Commands**: `22-console-commands.md`
 - **Helpers**: `31-helper-functions.md`
 - **FAQ**: `33-faq.md`
-- **Features**: `FEATURES.md`
+- **Features**: `features.md`
 
 ## 🆘 Getting Help
 

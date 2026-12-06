@@ -67,12 +67,18 @@ class InfoLoader
      */
     public function geSiteInfoByContextAndDomain(string $context = '', string $domain = '', string $fullDomain = ''): ?Site
     {
-        $siteInfo = Site::where('context', '=', $context)
-            ->orWhere('domain', '=', $domain)
-            ->orWhere('domain', '=', $fullDomain)
-            ->with(['platform', 'language'])->first();
+        // The site on this domain wins; the context (the CONTEXT fallback) only when no site has the domain. One
+        // query with OR returned whichever matching site had the lowest id, so a second site on its own domain
+        // could be served as site 1 when CONTEXT named site 1.
+        $domains = array_values(array_unique(array_filter([$domain, $fullDomain], fn ($d) => $d !== '')));
+        if ($domains !== []) {
+            $siteInfo = Site::whereIn('domain', $domains)->with(['platform', 'language'])->first();
+            if ($siteInfo !== null) {
+                return $siteInfo;
+            }
+        }
 
-        return $siteInfo != null ? $siteInfo : null;
+        return $context === '' ? null : Site::where('context', '=', $context)->with(['platform', 'language'])->first();
     }
 
     /**

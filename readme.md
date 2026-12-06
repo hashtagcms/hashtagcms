@@ -13,7 +13,7 @@ HashtagCMS is an enterprise-ready, API-first content management platform built o
 -   **Everything is a Module**: drag-and-drop module placement for any part of the page.
 -   **Smart Queries**: Fetch data from SQL using JSON configuration (no code needed).
 -   **Extensible Admin**: Flexible view resolution supporting custom packages and theme overrides.
--   **Advanced Features**: MongoDB support, (SSO, and Figma Integration (coming soon)).
+-   **Extended features** (separate `hashtagcms-extended` package, needs an activation key): MongoDB, SSO and Figma integration. Everything in this repository is free under MIT. See [docs/18](docs/18-feature-guide.md).
 
 ### Modular Admin Architecture
 HashtagCMS supports a fully modular admin panel. You can easily integrate external packages (like HashtagCMS Extended) or override standard CRUD views directly from the database configuration, enabling seamless upgrades and customization.
@@ -37,75 +37,80 @@ We have comprehensive documentation available in the `docs/` directory.
 
 ## Installation
 
-Via Composer
+Requirements: PHP 8.3+, Laravel 13, Composer, and a database: MySQL 5.7+, MariaDB 10.3+, PostgreSQL or SQLite.
+
+### 1. Get the code
 
 ```bash
-composer create-project hashtagcms/create-app my-awesome-site
-cd my-awesome-site
-php artisan cms:install
+composer create-project hashtagcms/create-app my-site
+cd my-site
 ```
 
-And done :)
+Or add it to a Laravel app you already have:
 
-
-Or 
-``` bash
-composer create-project laravel/laravel my-aswesome-site
-cd my-aswesome-site
-composer require hashtagcms/hashtagcms 
-php artisan cms:install
+```bash
+composer require hashtagcms/hashtagcms
 ```
 
-## HashtagCMS installation guidelines
+### 2. Point it at a database
 
-- Open `.env` file and update `APP_URL`, and make sure database information is correct.
+Open `.env`, set `APP_URL` to the address you will open the site at, and fill in the database:
 
-``` bash 
-DB_CONNECTION=mysql
+```bash
+DB_CONNECTION=mysql      # or mariadb, pgsql, sqlite
 DB_HOST=127.0.0.1
 DB_PORT=3306
-DB_DATABASE=
-DB_USERNAME=
+DB_DATABASE=hashtagcms
+DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-- The browser installer (`/install`) and `php artisan cms:install` make this change for you when `app/Models/User.php` is Laravel's stock model. If yours is customised, open `app/Models/User.php` and remove or comment below lines.
+### 3. Install, from the terminal or the browser
 
-``` bash
-// use Illuminate\Foundation\Auth\User as Authenticatable
-```
-- ##Add below## lines in the same file (`app/Models/User.php`)
-``` bash
-use HashtagCms\User as Authenticatable;
-```
-- You might want to comment/remove below route in `routes/web.php`
+Either way does the whole install. Pick one.
 
-```bash 
-/*Route::get('/', function () {
-    return view('welcome');
-});*/
+**Terminal:**
+
+```bash
+php artisan cms:install --admin-email=you@example.com --admin-password='Choose-a-strong-one1!'
 ```
 
-### Configure site on browser. Open it with the appUrl prefix
-(`php artisan cms:install` is optional: the browser installer runs the migrations, seeds the data and publishes the assets itself.)
-```bash 
-http://{APP_URL}/install
-ie:
-http://www.hashtagcms.org/install
-```
+This creates the tables, loads the default site and languages, publishes the assets and creates your admin.
+Leave out `--admin-password` and a random one is printed once. Other options: `--admin-name`, `--site-name`,
+`--site-title`, `--site-domain` (default: the `APP_URL` address), `--langs=en,fr`. See
+[docs/22](docs/22-console-commands.md#cmsinstall).
 
-- You are done :)
+**Browser:** start the app and open `http://<APP_URL>/install`. The wizard creates the tables, loads the data,
+publishes the assets, and then asks for the site name, title, domain and your admin account.
 
+You can also mix them: plain `php artisan cms:install` (no `--admin-email`) does everything except the admin and site
+details, and tells you to finish at `/install`.
 
-After installation, visit:
--   **Frontend**: `http://your-domain.com`
--   **Admin**: `http://your-domain.com/admin`
+Once the admin exists the browser installer closes itself: `/install` redirects to the site. There are no default
+credentials; you sign in with the admin you created.
+
+Both ways also switch `app/Models/User.php` to extend `HashtagCms\User` when it is Laravel's stock model. If yours is
+customised, do it by hand: replace `use Illuminate\Foundation\Auth\User as Authenticatable;` with
+`use HashtagCms\User as Authenticatable;`. You may also want to remove Laravel's welcome route from `routes/web.php`,
+since HashtagCMS serves `/`.
+
+### 4. Open it
+
+-   **Site**: `http://<APP_URL>/`
+-   **Admin**: `http://<APP_URL>/admin`
+
+The full guide is [docs/02-installation.md](docs/02-installation.md).
 
 ## Testing
 
+From an app that has HashtagCMS installed:
+
 ```bash
-php artisan test vendor/hashtagcms/hashtagcms
+php artisan cms:test-adminpanel          # unit and feature tests, on a separate SQLite file
+php artisan cms:test-adminpanel --dusk   # browser tests (MySQL and Chrome)
 ```
+
+The one-time setup and the details are in [docs/testing.md](docs/testing.md).
 
 ## Contributing
 
@@ -116,4 +121,6 @@ Contributions are welcome! Please see [contributing.md](contributing.md) for det
 
 ## License  
 
-The core of HashtagCMS is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+HashtagCMS is open-source software licensed under the [MIT license](https://opensource.org/licenses/MIT). The Java
+edition ([hashtagcms-java](https://github.com/hashtagcms/hashtagcms-java)) is licensed under Apache 2.0. Optional
+extras (MongoDB, SSO, Figma) are in the separate `hashtagcms-extended` package.

@@ -40,4 +40,4 @@ Since you are serving multiple domains, you must ensure your API allows requests
 
 ## Best Practices
 - **Media Separation**: By default, media is stored in `public/media`. For stricter separation, you might want to customize the `upload_path` per site context in the config, though the default setup shares the folder for simplicity.
-- **Unique API Secrets**: Each site should have its own `API_SECRET` in `.env` or config to prevent unauthorized cross-site data loading.
+- **API requests name their site**: every API call says which site it wants (`site` or `x-site`, the site's context), so one install serves each site its own data.

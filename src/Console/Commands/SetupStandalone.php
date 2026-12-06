@@ -56,15 +56,13 @@ class SetupStandalone extends Command
     {
         $this->info('Configuring Environment Variables...');
 
-        $apiUrl = $this->ask('Enter HashtagCms API URL (e.g. https://admin.example.com)', 'https://admin.hashtagcms.org');
-        $apiToken = $this->ask('Enter HashtagCms API Token', '');
-        $apiSecret = $this->ask('Enter HashtagCms API Secret', '');
+        // These are the keys config/hashtagcms.php reads (externals.*); the site configs, page data and login all
+        // come from that server's API.
+        $apiUrl = $this->ask('Enter the HashtagCMS server URL whose API this site reads (e.g. https://admin.example.com)', 'https://admin.hashtagcms.org');
 
         $this->updateEnv([
-            'HASHTAGCMS_API_HOST' => $apiUrl,
-            'HASHTAGCMS_API_TOKEN' => $apiToken,
-            'HASHTAGCMS_API_SECRET' => $apiSecret,
-            'HASHTAGCMS_LOAD_MODULE_FROM_DB' => 'false'
+            'HASHTAGCMS_ENABLE_EXTERNAL_API' => 'true',
+            'HASHTAGCMS_EXTERNAL_API_BASE_URL' => rtrim($apiUrl, '/'),
         ]);
 
         $this->info('Updated .env file.');

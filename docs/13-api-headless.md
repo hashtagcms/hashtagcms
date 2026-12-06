@@ -10,6 +10,11 @@ HashtagCMS is built with an API-first approach, making it perfect for use as a h
 http://your-domain.com/api/hashtagcms/
 ```
 
+`api/hashtagcms` is the prefix, set by `HASHTAGCMS_API_PREFIX`. The Java edition's API has the same paths after its
+prefix, which is `/api` (under its `/hashtag-cms` context path by default): PHP's
+`/api/hashtagcms/public/sites/v1/load-data` is Java's `/hashtag-cms/api/public/sites/v1/load-data`. A client that works
+with both just takes the base URL, prefix included, as a setting.
+
 ### API Versions
 
 - **v1**: Current stable version

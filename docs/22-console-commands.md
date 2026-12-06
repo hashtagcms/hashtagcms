@@ -8,11 +8,13 @@ HashtagCMS provides several artisan commands to help you manage your CMS install
 
 #### cms:install
 
-Install HashtagCMS with database migrations and seeders.
+Install HashtagCMS. With `--admin-email` it finishes the whole install from the terminal; without it, finish at
+`/install` in the browser.
 
 **Usage**:
 ```bash
-php artisan cms:install
+php artisan cms:install --admin-email=you@example.com --admin-password='Choose-a-strong-one1!'
+php artisan cms:install            # then open /install for the site details and the admin
 ```
 
 **What it does**:
@@ -20,14 +22,26 @@ php artisan cms:install
 - Seeds initial data (site 1, user 1, the core admin modules)
 - Runs the packages' own migrations, which may need that data
 - Fires `HashtagCms\Events\HashtagCmsInstalled`, so packages add their admin modules and permissions
-- Publishes assets
-- Publishes frontend views
-- Publishes admin views
-- Creates default site configuration
+- Publishes assets, frontend views and admin views
+- Switches `app/Models/User.php` to `HashtagCms\User` when it is Laravel's stock model
+- With `--admin-email`: sets the admin (user 1), the site's name, title, domain and context, and marks the site
+  installed, which closes the browser installer. On a site whose tables are in but which is not configured yet, it
+  does only this step.
 
-**Options**: None
+**Options**:
 
-**Interactive**: Yes (asks for confirmation if tables exist)
+| Option | Default | Description |
+|---|---|---|
+| `--langs` | `en` | Languages to install, comma-separated (`en,fr`) |
+| `--admin-email` | — | Finish the install here with this admin e-mail |
+| `--admin-password` | random, printed once | At least 8 characters |
+| `--admin-name` | `Admin` | The admin's name |
+| `--site-name` | `APP_NAME` | Site name |
+| `--site-title` | the site name | Site title |
+| `--site-domain` | the `APP_URL` scheme, host and port (`http://example.com`), as the browser installer stores it | Site domain |
+| `--site-context` | a new UUID | Site context |
+
+**Interactive**: Asks before a fresh install when the site is already installed.
 
 ---
 
@@ -354,9 +368,9 @@ php artisan cms:setup-standalone {--force}
 
 **What it does**:
 - Publishes configuration, assets, and views
-- Asks for HashtagCMS API URL, Token, and Secret
-- Updates `.env` file with provided credentials
-- Sets `HASHTAGCMS_LOAD_MODULE_FROM_DB=false`
+- Asks for the URL of the HashtagCMS server whose API this site reads
+- Sets `HASHTAGCMS_ENABLE_EXTERNAL_API=true` and `HASHTAGCMS_EXTERNAL_API_BASE_URL` in `.env`, so site configs, page
+  data and login come from that API (see [External API Loading](36-external-api-loading.md))
 
 ---
 

@@ -2,6 +2,10 @@
 
 return [
     'namespace' => 'HashtagCms\\',
+    /*
+     * The site (by its context) to serve when a request's domain matches no site's Domain and is not in 'domains'
+     * below. A request finds its site by the site's Domain first (the installer sets it), so this is a fallback.
+     */
     'context' => env('CONTEXT', 'hashtagcms'),
     /*
      * Browser installer: the browser that opens /install first owns the install. A claim it leaves unused for this
@@ -71,7 +75,7 @@ return [
      * then you need to add it here as 'dev.hashtagcms.com' => 'htcms'.
      */
     'domains' => [
-        'dev.hashtagcms.com' => env('CONTEXT', 'htcms')        
+        'dev.hashtagcms.com' => env('CONTEXT', 'hashtagcms'),
     ],
     /**
      * Additional middleware to be applied to all HashtagCms routes

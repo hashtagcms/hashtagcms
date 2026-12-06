@@ -36,7 +36,6 @@ Shared settings.
 ## Environment Variables (.env)
 Crucial variables:
 ```ini
-CONTEXT=hashtagcms
-API_SECRET=xxx
-HASHTAGCMS_LICENSE_KEY=xxx
+CONTEXT=hashtagcms                # the site served when the domain is not mapped to one
+HASHTAGCMS_API_INTERNAL_KEY=      # optional: shared secret for a trusted frontend (see docs/32)
 ```

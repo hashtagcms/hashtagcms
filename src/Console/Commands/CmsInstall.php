@@ -19,7 +19,15 @@ class CmsInstall extends Command
      *
      * @var string
      */
-    protected $signature = 'cms:install {--langs=en : Languages to install (comma-separated ISO codes)}';
+    protected $signature = 'cms:install
+        {--langs=en : Languages to install (comma-separated ISO codes)}
+        {--admin-email= : Finish the install here: the admin\'s e-mail (no need to open /install)}
+        {--admin-password= : The admin\'s password (a random one is printed once when left out)}
+        {--admin-name=Admin : The admin\'s name}
+        {--site-name= : Site name (default: the APP_NAME)}
+        {--site-title= : Site title (default: the site name)}
+        {--site-domain= : Site domain (default: the APP_URL scheme, host and port)}
+        {--site-context= : Site context (default: a new UUID)}';
 
     /**
      * The console command description.
@@ -106,23 +114,23 @@ class CmsInstall extends Command
                         $this->warn('Make app/Models/User.php extend HashtagCms\User: use HashtagCms\User as Authenticatable;');
                     }
 
-                    $this->showInstallationInfo();
+                    $this->finishOrShowInstallationInfo();
 
                 } elseif ($hasPropsTable) {
 
                     $installInfo = SiteProp::where('name', 'site_installed')->first();
                     if ($installInfo == null) {
                         $this->info('Tables are empty!');
-                        $this->askQuestionAndInstall('Would you like to to try again? [Y/N]');
+                        $this->askQuestionAndInstall('Would you like to try again? [Y/N]');
                     } elseif ($installInfo && $installInfo->value == 1) {
 
                         $this->askQuestionAndInstall('Looks like site is already configured. Would you like to fresh install? [Y/N]');
 
                     } else {
                         //If it's been in database
-                        $this->info('');
-                        $this->error("It's already installed.");
-                        $this->showInstallationInfo();
+                        // Tables and data are in, the site is not configured yet: finish it here, or point to /install.
+                        $this->info('The tables and data are already installed.');
+                        $this->finishOrShowInstallationInfo();
                     }
                 }
             } else {
@@ -154,7 +162,7 @@ class CmsInstall extends Command
 
         if ($fresh == 'yes') {
             $this->installNow(true);
-            $this->showInstallationInfo();
+            $this->finishOrShowInstallationInfo();
         } else {
             $this->error('Installation cancelled.');
         }
@@ -181,10 +189,67 @@ class CmsInstall extends Command
         $steps->announce('console');
     }
 
+    /**
+     * With --admin-email the install is finished here, as the browser installer's last page would; without it
+     * the command points to /install for that step. Either way works: the terminal, the browser, or both.
+     */
+    private function finishOrShowInstallationInfo(): void
+    {
+        $email = trim((string) $this->option('admin-email'));
+        if ($email === '') {
+            $this->showInstallationInfo();
+
+            return;
+        }
+        if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            throw new \InvalidArgumentException("--admin-email is not a valid e-mail address: $email");
+        }
+
+        $password = (string) $this->option('admin-password');
+        $generated = $password === '';
+        if ($generated) {
+            $password = \Illuminate\Support\Str::password(16);
+        } elseif (strlen($password) < 8) {
+            throw new \InvalidArgumentException('--admin-password needs at least 8 characters.');
+        }
+
+        $appUrl = rtrim((string) config('app.url'), '/');
+        // Stored as the browser installer stores it (scheme, host and port, like request()->schemeAndHttpHost()):
+        // the frontend looks a site up by the bare host or by that full form, so "host:port" matched neither.
+        $scheme = parse_url($appUrl, PHP_URL_SCHEME) ?: 'http';
+        $host = parse_url($appUrl, PHP_URL_HOST) ?: 'localhost';
+        $port = parse_url($appUrl, PHP_URL_PORT);
+        $defaultDomain = $scheme . '://' . $host . ($port ? ":$port" : '');
+        $siteName = trim((string) $this->option('site-name')) ?: (string) config('app.name', 'HashtagCMS');
+
+        $done = app(InstallSteps::class)->configureSite([
+            'site_name' => $siteName,
+            'site_title' => trim((string) $this->option('site-title')) ?: $siteName,
+            'site_context' => trim((string) $this->option('site-context')) ?: (string) \Illuminate\Support\Str::uuid(),
+            'site_domain' => trim((string) $this->option('site-domain')) ?: $defaultDomain,
+            'name' => trim((string) $this->option('admin-name')) ?: 'Admin',
+            'user_email' => $email,
+            'user_password' => $password,
+        ]);
+
+        if (! $done) {
+            $this->warn('The site was already configured, so the admin and site details were left as they are.');
+
+            return;
+        }
+
+        $this->info("Installed. Sign in at $appUrl/admin as $email.");
+        if ($generated) {
+            $this->warn("Admin password (shown only once): $password");
+        }
+        $this->line('The browser installer (/install) is now closed.');
+    }
+
     private function showInstallationInfo()
     {
 
         $siteInstall = config('app.url').'/install';
-        $this->alert("Please visit $siteInstall to configure your site.");
+        $this->alert("Please visit $siteInstall to configure your site and create the admin.");
+        $this->line('Or finish here instead: php artisan cms:install --admin-email=you@example.com');
     }
 }

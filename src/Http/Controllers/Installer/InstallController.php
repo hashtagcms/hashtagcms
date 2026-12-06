@@ -220,41 +220,11 @@ class InstallController extends Controller
 
         $data = $request->all();
 
-        $result = DB::transaction(function () use ($data) {
-            $siteInstalled = SiteProp::where('name', '=', 'site_installed')->lockForUpdate()->first();
-
-            if ($siteInstalled !== null && (string) $siteInstalled->value === '1') {
-                return null;
-            }
-
-            $user = User::find(1);
-            if ($user) {
-                $user->email    = $data['user_email'];
-                $user->name     = $data['name'];
-                $user->password = Hash::make($data['user_password']);
-                $user->save();
-            }
-
-            $site = Site::with('lang')->find(1);
-            if ($site) {
-                $site->name    = $data['site_name'];
-                $site->context = $data['site_context'];
-                $site->domain  = $data['site_domain'];
-                $site->save();
-
-                $site->lang()->update(['title' => $data['site_title']]);
-            }
-
-            if ($siteInstalled) {
-                $siteInstalled->value = 1;
-                $siteInstalled->save();
-            }
-
-            $info = $this->getInfo();
-            $info['isInstalled'] = 1;
-
-            return $info;
-        });
+        $result = null;
+        if (app(\HashtagCms\Core\Installer\InstallSteps::class)->configureSite($data)) {
+            $result = $this->getInfo();
+            $result['isInstalled'] = 1;
+        }
 
         if ($result !== null) {
             // Installed: the claim is no longer needed (the installer is closed from now on).

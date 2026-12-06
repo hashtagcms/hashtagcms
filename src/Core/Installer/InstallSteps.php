@@ -3,7 +3,12 @@
 namespace HashtagCms\Core\Installer;
 
 use HashtagCms\Events\HashtagCmsInstalled;
+use HashtagCms\Models\Site;
+use HashtagCms\Models\SiteProp;
+use HashtagCms\User;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 /**
  * The install steps, in the order that works with packages: core migrations, then the core seed, then the
@@ -49,6 +54,47 @@ class InstallSteps
     public function migratePackages(): void
     {
         $this->call('migrate', ['--force' => true]);
+    }
+
+    /**
+     * The last step, shared by the browser installer's save and `cms:install --admin-email`: sets the admin
+     * (user 1), the site's name, title, context and domain, and marks the site installed, which closes the
+     * browser installer. Returns false when the site was already installed (nothing is changed then).
+     *
+     * @param  array{site_name:string, site_title:string, site_context:string, site_domain:string, name:string, user_email:string, user_password:string}  $data
+     */
+    public function configureSite(array $data): bool
+    {
+        return DB::transaction(function () use ($data) {
+            $siteInstalled = SiteProp::where('name', '=', 'site_installed')->lockForUpdate()->first();
+            if ($siteInstalled !== null && (string) $siteInstalled->value === '1') {
+                return false;
+            }
+
+            $user = User::find(1);
+            if ($user) {
+                $user->email = $data['user_email'];
+                $user->name = $data['name'];
+                $user->password = Hash::make($data['user_password']);
+                $user->save();
+            }
+
+            $site = Site::with('lang')->find(1);
+            if ($site) {
+                $site->name = $data['site_name'];
+                $site->context = $data['site_context'];
+                $site->domain = $data['site_domain'];
+                $site->save();
+                $site->lang()->update(['title' => $data['site_title']]);
+            }
+
+            if ($siteInstalled) {
+                $siteInstalled->value = 1;
+                $siteInstalled->save();
+            }
+
+            return true;
+        });
     }
 
     /** Tells packages the CMS is in the database, so they can add their modules and permissions. */

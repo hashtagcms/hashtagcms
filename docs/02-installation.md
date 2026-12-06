@@ -9,12 +9,11 @@ Before installing HashtagCMS, ensure your system meets these requirements:
 ### System Requirements
 
 - **PHP**: 8.3 or higher
-- **Database**: MySQL 5.7+ or MariaDB 10.3+
+- **Database**: MySQL 5.7+, MariaDB 10.3+, PostgreSQL, or SQLite (one file, no server: fine for a demo or a small site)
 - **Web Server**: Apache or Nginx
 - **Composer**: Latest version
 - **Node.js**: 16+ (for asset compilation - optional)
 - **NPM**: 8+ (for asset compilation - optional)
-- **MongoDB Driver**: (Optional) `mongodb/laravel-mongodb` if using MongoDB features.
 
 ### PHP Extensions Required
 
@@ -27,7 +26,7 @@ Before installing HashtagCMS, ensure your system meets these requirements:
 - JSON
 - BCMath
 - Fileinfo
-- MongoDB (Optional)
+- The PDO driver for your database: `pdo_mysql`, `pdo_pgsql` or `pdo_sqlite`
 
 ## Installation Steps
 
@@ -55,7 +54,7 @@ APP_KEY=
 APP_DEBUG=true
 APP_URL=http://localhost:8081
 
-# Database Configuration
+# Database: mysql, mariadb, pgsql or sqlite
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
@@ -63,16 +62,17 @@ DB_DATABASE=your_database_name
 DB_USERNAME=your_database_username
 DB_PASSWORD=your_database_password
 
-# Optional: Set context for multi-site
+# Optional: the site this install serves when the domain is not mapped to one (the site's "context")
 CONTEXT=hashtagcms
-
-# Optional: API Secret for external API access
-API_SECRET=your_random_secret_key
 ```
 
-### Step 4: Update User Model
+For SQLite, set `DB_CONNECTION=sqlite` and `DB_DATABASE` to the full path of the file (create an empty file first),
+and leave the host, port, user and password out.
 
-Open `app/Models/User.php` and make the following changes:
+### Step 4: Update User Model (usually automatic)
+
+Both install ways in step 6 make this change for you when `app/Models/User.php` is Laravel's stock model. Do it by
+hand only if yours is customised: open `app/Models/User.php` and make the following changes:
 
 **Remove or comment out:**
 ```php
@@ -133,60 +133,57 @@ Route::get('/', function () {
 */
 ```
 
-### Step 6: Run Installation Command
+### Step 6: Install, from the terminal or the browser
+
+Either way does the whole install. Pick one.
+
+**From the terminal:**
 
 ```bash
-php artisan cms:install
+php artisan cms:install --admin-email=you@example.com --admin-password='Choose-a-strong-one1!'
 ```
 
-This command will:
-- Run database migrations
-- Seed initial data
-- Publish assets
-- Publish views
+This creates the tables, loads the default site, languages and admin modules, runs package migrations, publishes the
+assets and views, creates your admin and marks the site installed. Leave out `--admin-password` and a random password
+is printed once. More options: `--admin-name`, `--site-name` (default `APP_NAME`), `--site-title`, `--site-domain`
+(default: the `APP_URL` address), `--site-context` (default: a new UUID), `--langs=en,fr`. If the tables already have
+data, the command asks before a fresh install.
 
-**Note**: If tables already exist, the installer will ask if you want to perform a fresh installation.
-
-### Step 7: Configure Site via Browser
-
-After the installation command completes, visit:
+**From the browser:** start the app and open:
 
 ```
 http://your-app-url/install
 ```
 
-For example:
-```
-http://localhost/install
-```
+The wizard creates the tables, loads the data, publishes the assets, then asks for:
+1. Site name, title, domain and context
+2. Your admin's name, e-mail and password
 
-> **Database-Driven Installer Lock (`site_props.site_installed`)**:
-> All `/install*` routes are protected by the `EnsureNotInstalled` middleware and CSRF (`web`) middleware. Before migrations run, HashtagCMS automatically falls back from `SESSION_DRIVER=database` to `file` for installer requests so CSRF sessions work on an empty database. Once installation completes (`site_props.site_installed = 1`), the installer is permanently locked at the middleware level:
-> - `GET /install` redirects to `/`
-> - All other installer endpoints (`/install/status`, `/install/migrate`, `/install/seed`, `/install/publish`, `/install/save`) return `403 Forbidden`
->
->
-> **First browser owns the install (`EnsureInstallClaim`)**: the browser that opens `/install` first gets a claim cookie, and every installer step needs it. Anyone who opens `/install` later sees "Installation in progress" (423), even if they would fill in the form first. The claim lapses after 30 idle minutes (`HTCMS_INSTALLER_CLAIM_MINUTES`); `php artisan cms:install-unlock` frees it at once, for example when the first browser was closed.
->
-> You can also completely disable installer route registration in your `AppServiceProvider` via `HashtagCms::disableInstallation()`.
+**Both:** plain `php artisan cms:install` (no `--admin-email`) does everything except the site details and the admin,
+and tells you to finish at `/install`. Running `cms:install --admin-email=...` later finishes it from the terminal
+instead.
 
-Follow the on-screen instructions to:
-1. Set up your admin account
-2. Configure site settings
-3. Set up default language
-4. Configure platform settings
+> **The installer closes itself**: once the install is finished (`site_props.site_installed = 1`), `GET /install`
+> redirects to `/` and every other installer endpoint (`/install/status`, `/install/migrate`, `/install/seed`,
+> `/install/publish`, `/install/save`) answers `403`. Before migrations run, installer requests use the `file` session
+> driver when `SESSION_DRIVER=database`, so CSRF works on an empty database.
+>
+> **First browser owns the install (`EnsureInstallClaim`)**: the browser that opens `/install` first gets a claim
+> cookie, and every installer step needs it. Anyone who opens `/install` later sees "Installation in progress" (423).
+> The claim lapses after 30 idle minutes (`HTCMS_INSTALLER_CLAIM_MINUTES`); `php artisan cms:install-unlock` frees it
+> at once, for example when the first browser was closed.
+>
+> To remove the browser installer altogether (for example on servers installed from the terminal), call
+> `HashtagCms::disableInstallation()` in your `AppServiceProvider`.
 
 ### Step 8: Access Admin Panel
-
-Once configuration is complete, access the admin panel at:
 
 ```
 http://your-app-url/admin
 ```
 
-There is no default credentials. You have fill the below information upon login. 
-- **Email**: admin@example.com
-- **Password**: password
+There are no default credentials. Sign in with the admin e-mail and password you chose in step 6. To change a
+password later, use **Admin > Authors**.
 
 ## Post-Installation Steps
 
@@ -292,38 +289,12 @@ For production:
 npm run build
 ```
 
-## Extended Features Setup
+## Extended Features (optional, separate package)
 
-### MongoDB Support (Starter Tier+)
-
-If you have a Extended license or higher and want to use MongoDB:
-
-1. Install MongoDB driver:
-```bash
-composer require mongodb/laravel-mongodb
-```
-
-2. Add license key to `.env`:
-```env
-HASHTAGCMS_LICENSE_KEY="your-license-key"
-
-```
-
-3. Configure MongoDB connection in `config/database.php`
-
-See [MongoDB Support](19-mongodb.md) for detailed instructions.
-
-### License Configuration
-
-Add your license information to `.env`:
-
-```env
-# License Configuration
-HASHTAGCMS_LICENSE_KEY="your-license-key-here"
-
-# Optional: Cache duration in seconds (default: 7 days)
-HASHTAGCMS_LICENSE_CACHE_DURATION=604800
-```
+Everything in this repository is free and open source (MIT). MongoDB support, SSO and the Figma integration come
+with the separate `hashtagcms-extended` package, which needs an activation key from
+[hashtagcms.org](https://www.hashtagcms.org). Its own installation guide has the steps and settings; see also the
+[Feature Guide](18-feature-guide.md).
 
 ## Verification
 
@@ -398,11 +369,9 @@ sudo chmod -R 775 storage bootstrap/cache
 **Error**: "Site is already configured"
 
 **Solution**:
-```bash
-# Fresh installation (WARNING: This will delete all data)
-php artisan migrate:fresh
-php artisan db:seed --class=HashtagCms\\Database\\Seeds\\HashtagCmsDatabaseSeeder
-```
+Run `php artisan cms:install` and answer `y` when it asks for a fresh install. **This deletes all data.** It runs
+the core migrations, the seed and then the package migrations in the right order, which a plain `migrate:fresh` and
+`db:seed` do not.
 
 ## Next Steps
 

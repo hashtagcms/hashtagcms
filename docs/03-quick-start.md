@@ -23,11 +23,14 @@ The admin dashboard provides:
 
 ## Creating Your First Content
 
+New to the words used here (category, hook, module, Pages Manager)? See **Key terms** in the
+[documentation index](00-index.md#key-terms).
+
 ### Step 1: Create a Category
 
 Categories organize your content and define URL structure.
 
-1. Navigate to **Admin → Category**
+1. Navigate to **Admin → Categories**
 2. Click **Add New Category**
 3. Fill in the details:
    - **Name**: Your category name (e.g., "Blog")
@@ -43,37 +46,40 @@ Categories organize your content and define URL structure.
 3. Set the position if needed(order)
 4. Click **Save**
 
-### Or Category listing page, choose settings from the action bar
+You can also do this from the category list: choose **Settings** in the action bar.
 
 ### Step 3: Create a Module
 
-Modules display content within categories.
+Modules are the blocks of a page (a menu, a list of posts, a banner). They are *frontend* modules, not the admin's
+CMS Modules.
 
-1. Navigate to **Admin → Module**
-2. Click **Add New Module**
+1. Navigate to **Admin → Layout → Frontend Modules**
+2. Click **Add New**
 3. Configure the module:
    - **Name**: Module name (e.g., "Blog List")
-   - **Alias**: Unique identifier (e.g., "blog-list")
-   - **Data Type**: Choose module type:
-     - **Static**: Content from CMS
-     - **Query**: Database query
-     - **Service**: External API
-     - **Custom**: Custom logic
-   - **View Name**: Blade template name (you need to create view manually)
+   - **Alias**: Unique identifier, in capitals by convention (e.g., `MODULE_BLOG_LIST`)
+   - **Data Type**: where the data comes from:
+     - **Static**: content you type in the admin (Layout → Static Modules)
+     - **Query**: an SQL query
+     - **Service**: an external URL
+     - **Custom**: your own PHP class
+     - **QueryService**: an SQL query whose result is sent to a URL
+     - **UrlService**: a URL built from the page's URL
+     - **ServiceLater**: a URL the browser loads after the page
+     See [Module Types](35-module-types.md) for each one.
+   - **View Name**: the Blade template that renders it (create the view yourself)
 4. Click **Save**
 
-### Step 4: Assign Module to Category
+### Step 4: Place the Module on the Category
 
-1. Navigate to **Admin → Page Manager** (or Module Assignment)
-2. Select your **Site**, **Platform**, and **Category**
-3. Click **Add Module**
-4. Select the module you created
-5. Set the position
-6. Click **Save**
+1. Navigate to **Admin → Pages Manager**
+2. Select the **Category** and **Platform**
+3. Drag your module into one of the theme's hooks (Header, Body, Footer...)
+4. Click **Save**
 
 ### Step 5: Create Content (Page/Blog)
 
-1. Navigate to **Admin → Page** or **Admin → Blog**
+1. Navigate to **Admin → Contents** (pages) or **Admin → Blogs**
 2. Click **Add New**
 3. Fill in the content:
    - **Title**: Content title
@@ -95,7 +101,7 @@ http://your-app-url/blog
 
 ### Adding a New Language
 
-1. Navigate to **Admin → Language**
+1. Navigate to **Admin → Localization → Language**
 2. Click **Add New Language**
 3. Fill in details:
    - **Name**: Language name (e.g., "Spanish")
@@ -103,12 +109,12 @@ http://your-app-url/blog
    - **Locale**: Locale code (e.g., "es_ES")
    - **Active**: Yes
 4. Click **Save**
-5. Navigate to **Admin → Site**
+5. Navigate to **Admin → Sites**
 6. Edit your site and assign the new language
 
 ### Creating a New User
 
-1. Navigate to **Admin → Author** (Users)
+1. Navigate to **Admin → Authors** (users)
 2. Click **Add New User**
 3. Fill in user details:
    - **Name**: User's full name
@@ -119,15 +125,15 @@ http://your-app-url/blog
 
 ### Managing Roles & Permissions
 
-1. Navigate to **Admin → Role**
+1. Navigate to **Admin → Settings → Roles**
 2. Click **Add New Role** or edit existing
 3. Set role name and description
-4. Navigate to **Admin → Rolesright**
+4. Navigate to **Admin → Settings → Roles Rights**
 5. Assign permissions to the role
 
 ### Uploading Media
 
-1. Navigate to **Admin → Gallery**
+1. Navigate to **Admin → Galleries**
 2. Click **Upload**
 3. Select files to upload
 4. Add tags and descriptions
@@ -135,7 +141,7 @@ http://your-app-url/blog
 
 ### Creating a Gallery
 
-1. Navigate to **Admin → Gallery**
+1. Navigate to **Admin → Galleries**
 2. Click **Create Gallery**
 3. Name your gallery
 4. Add images to the gallery
@@ -222,7 +228,7 @@ curl -X POST "http://your-app-url/api/hashtagcms/public/user/v1/login" \
 
 ### Creating a Second Site
 
-1. Navigate to **Admin → Site**
+1. Navigate to **Admin → Sites**
 2. Click **Add New Site**
 3. Configure site:
    - **Name**: Site name

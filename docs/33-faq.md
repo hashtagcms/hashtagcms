@@ -63,7 +63,7 @@ php artisan tinker
 
 Then run:
 ```php
-$user = \App\Models\User::where('email', 'admin@example.com')->first();
+$user = \App\Models\User::where('email', 'you@example.com') // the admin e-mail you chose at install->first();
 $user->password = bcrypt('new_password');
 $user->save();
 ```
@@ -288,39 +288,15 @@ Yes, with the **Extended** version. See [MongoDB Support](19-mongodb.md).
 
 ## Advanced Features
 
-### How do I activate advanced features?
+### Is HashtagCMS free?
 
-Check the official HashtagCMS website or reach out via email.
+Yes. Everything in this repository is open source (MIT), with no limit on users or sites.
 
-### What's included in each tier?
+### How do I get MongoDB, SSO or the Figma integration?
 
-| Tier | Features | Max Users |
-|------|----------|-----------|
-| Free | Core CMS | 5 |
-| Extended | + MongoDB Support, Analytics, Logging | 100 |
-| Advanced | + Figma Integration, Community Support | Unlimited |
-
-### How do I activate my license?
-
-Add your license key to `.env`:
-```env
-HASHTAGCMS_LICENSE_KEY="your-license-key"
-
-```
-
-### Can I use one license for multiple sites?
-
-Check your license agreement. Some licenses are per-domain.
-
-### How do I check which features are available?
-
-```php
-use HashtagCMS\Core\Utils\License;
-
-$tier = License::getTier();
-$features = License::getFeatures();
-$hasMongoDb = License::hasFeature('mongo_support');
-```
+They come with the separate `hashtagcms-extended` package, which needs an activation key from
+[hashtagcms.org](https://www.hashtagcms.org). Install it and set its key as its own guide describes
+(`HASHTAGCMS_PRO_LICENSE_KEY`). See the [Feature Guide](18-feature-guide.md).
 
 ---
 
@@ -500,7 +476,7 @@ Yes, reach out via email for advanced support options.
 
 ### Can I contribute to HashtagCMS?
 
-Yes! Contributions are welcome. See [contributing.md](../../contributing.md) for guidelines.
+Yes! Contributions are welcome. See [contributing.md](../contributing.md) for guidelines.
 
 ### How do I report bugs?
 

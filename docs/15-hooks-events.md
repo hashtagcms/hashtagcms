@@ -1,15 +1,18 @@
 # Hooks & Events
 
-HashtagCMS allows you to tap into its lifecycle without modifying the core using its Hook system (Zones) and standard Laravel Events.
+HashtagCMS has two things called "hooks" in other systems; here they are kept apart: **theme hooks** (slots in a
+page where modules go) and **Laravel events** (code that runs when something happens).
 
-## CMS Hooks (Zones)
+## Theme Hooks
 
-In HashtagCMS terminology, a "Hook" is primarily a **Zone** or **Position** within a theme where modules can be placed.
-Examples: `Header`, `Footer`, `LeftSidebar`, `HomePageTop`.
+A hook is a named slot in a theme where modules can be placed, such as `HOOK_HEADER`, `HOOK_ONE_COLUMN` or
+`HOOK_FOOTER`.
 
--   **Management**: Go to **Admin > Hooks** to create or manage hooks.
--   **Usage**: In your Theme Skeleton or Blade files, you define placeholders like `%{cms.hook.Header}%`.
--   **Modules**: You assign modules to these hooks via **Admin > Platform > Site > Zone** (or Drag & Drop).
+-   **Management**: **Admin > Layout > Hooks** creates or edits hooks.
+-   **Usage**: a theme's skeleton marks where each hook goes with a placeholder such as `%{cms.hook.HOOK_HEADER}%`.
+-   **Placing modules**: **Admin > Pages Manager**: pick the category and platform, then drag modules into its hooks.
+
+Hooks are not **Zones**: in HashtagCMS a zone is a group of countries (**Admin > Localization > Zones**).
 
 ---
 
@@ -24,6 +27,9 @@ HashtagCMS fires standard Laravel events during its execution lifecycle. You can
 | `HashtagCms\Events\ModuleLoaded` | Fired immediately after a module's data is loaded/processed. | `$module` (Module Object), `$data` (Processed Data) |
 | `HashtagCms\Events\PageLoaded` | Fired after the entire page content (all modules) is resolved and ready. | `$data` (Full API Response Array) |
 | `HashtagCms\Events\UserVisit` | Fired when a user visits a page (useful for tracking). | `$type` (string: e.g. `'page'`, `'category'`), `$id` (int: the visited record ID) |
+| `HashtagCms\Events\HashtagCmsInstalled` | Fired after the seed and the package migrations, by `cms:install`, the browser installer and `cms:packages-register`. Packages add their admin modules and permissions here. | `$source` (`'console'`, `'browser'` or `'packages-register'`) |
+| `HashtagCms\Events\CopyLangData` | Fired when language content is copied from one language to another (**Admin > Localization > Language**, translate). | `$sourceLang`, `$targetLang`, `$tables` |
+| `HashtagCms\Events\SiteCloner\SiteCloningStarted`, `...Progress`, `...Completed`, `...Failed` | Fired while a site is cloned (see [Site Cloner](42-site-cloner.md)). | The source and target sites and the progress |
 
 ### Example: Listening to ModuleLoaded
 
