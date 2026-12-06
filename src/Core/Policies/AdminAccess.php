@@ -134,6 +134,21 @@ final class AdminAccess
         return isset(self::$permissionNames[$ability]);
     }
 
+    /**
+     * Whether the signed-in user manages the site `$siteId`: a super admin manages every site, anyone else only the
+     * sites assigned to them (the same list as the admin's site switcher). Admin endpoints that take a site id from
+     * the request check this, so an admin of one site cannot read or change another.
+     */
+    public static function canManageSite(mixed $siteId): bool
+    {
+        $user = Auth::user();
+        if ($user === null || $siteId === null || $siteId === '' || !is_numeric($siteId)) {
+            return false;
+        }
+
+        return \HashtagCms\Models\Site::getSupportedSitesForUser($user->id)->find((int) $siteId) !== null;
+    }
+
     /** Forget the cached permission names (after a permission is added in the same process, and in tests). */
     public static function flush(): void
     {

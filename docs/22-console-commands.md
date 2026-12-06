@@ -328,38 +328,16 @@ php artisan cms:language-install fr,de
 
 ---
 
-### cms:module-controller _(legacy alias)_
+### cms:auth
 
-Lower-level command — prefer `cms:module` for full scaffolding.
-
-**Usage**:
-```bash
-php artisan cms:module-controller {ControllerName}
-```
-
----
-
-### cms:module-model _(legacy alias)_
-
-Lower-level command — prefer `cms:module` for full scaffolding.
+Copy the frontend login and register controllers into your app, to change how sign-in works. The routes use your copy once it exists.
 
 **Usage**:
 ```bash
-php artisan cms:module-model {ModelName}
+php artisan cms:auth
 ```
 
----
-
-### cms:frontend-controller
-
-Generate a frontend controller.
-
-**Usage**:
-```bash
-php artisan cms:frontend-controller {ControllerName}
-```
-
-**Generated File**: `app/Http/Controllers/ShopController.php`
+**Generated Files**: `app/Http/Controllers/LoginController.php`, `app/Http/Controllers/RegisterController.php`
 
 ---
 
@@ -582,10 +560,10 @@ php artisan vendor:publish --tag=hashtagcms.views.admincommon
 php artisan vendor:publish --tag=hashtagcms.config
 
 # 3. Generate custom controller
-php artisan cms:module-controller MyController
+php artisan cms:controller MyController
 
 # 4. Generate custom model
-php artisan cms:module-model MyModel
+php artisan cms:model MyModel
 ```
 
 ---

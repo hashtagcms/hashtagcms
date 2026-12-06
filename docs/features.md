@@ -393,9 +393,9 @@ This document provides a comprehensive list of all features available in Hashtag
 ### Console Commands
 - ✅ `cms:install` - Install HashtagCMS
 - ✅ `cms:version` - Show version
-- ✅ `cms:module-controller` - Generate controller
-- ✅ `cms:module-model` - Generate model
-- ✅ `cms:frontend-controller` - Generate frontend controller
+- ✅ `cms:controller` - Generate controller
+- ✅ `cms:model` - Generate model
+- ✅ `cms:auth` - Copy the frontend login and register controllers
 - ✅ `cms:validator` - Generate validator
 - ✅ `cms:exportdata` - Export database data
 - ✅ `cms:importdata` - Import database data

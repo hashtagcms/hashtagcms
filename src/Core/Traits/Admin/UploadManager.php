@@ -6,6 +6,7 @@ use Illuminate\Http\File;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 trait UploadManager
 {
@@ -62,22 +63,70 @@ trait UploadManager
     private function saveNow(string $module = '', ?UploadedFile $file = null, $path = null, $asJson = false)
     {
         $storedName = '';
-        if ($module != '' && $file != null && $module != null) {
-            $upload_path = $this->getFolder($module);
-            if ($asJson) {
-                $storedName = Str::uuid().'.json';
-                Storage::putFileAs($upload_path, new File($file), $storedName);
-                $storedName = $upload_path.'/'.$storedName;
-            } else {
-                $storedName = Storage::putFile($upload_path, $file);
-            }
-
-        } elseif ($path != null && $file != null) {
-            $storedName = Storage::putFile($path, $file);
+        if ($file == null || ($module == '' && $path == null)) {
+            return $storedName;
         }
+        if ($asJson) {
+            self::assertJsonFile($file);
+        } else {
+            self::assertAllowedFile($file);
+        }
+        $folder = ($module != '') ? $this->getFolder($module) : $path;
+        // The stored name ends in the checked extension, never one guessed from the content.
+        $name = $asJson ? Str::uuid().'.json' : Str::random(40).'.'.strtolower($file->getClientOriginalExtension());
+        $storedName = Storage::putFileAs($folder, new File($file->getRealPath()), $name);
 
         //remove basepath and save only folder and filename
         return str_replace(config('hashtagcmsadmin.media.upload_path').'/', '', $storedName);
+    }
+
+    /**
+     * Extensions an admin upload may have (config hashtagcmsadmin.media.allowed_extensions). Anything else, a .php
+     * file above all, is refused: uploads land in public storage, where a server could run or serve them.
+     *
+     * @return string[]
+     */
+    public static function allowedUploadExtensions(): array
+    {
+        $configured = config('hashtagcmsadmin.media.allowed_extensions');
+        $list = is_string($configured) ? explode(',', $configured) : (array) $configured;
+        $list = array_values(array_filter(array_map(fn ($e) => strtolower(trim((string) $e, " .\t")), $list)));
+
+        return $list ?: self::DEFAULT_UPLOAD_EXTENSIONS;
+    }
+
+    /** The same list as the Java edition's MediaStorageService. */
+    public const DEFAULT_UPLOAD_EXTENSIONS = [
+        'jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'bmp', 'ico', 'tif', 'tiff',
+        'mp4', 'webm', 'mov', 'm4v', 'ogv', 'mp3', 'wav', 'ogg', 'm4a', 'aac', 'flac',
+        'pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'odt', 'ods', 'odp', 'rtf',
+        'txt', 'csv', 'zip', 'woff', 'woff2', 'ttf', 'otf',
+    ];
+
+    /**
+     * @throws ValidationException when the file's extension is missing or not allowed
+     */
+    public static function assertAllowedFile(UploadedFile $file): void
+    {
+        $ext = strtolower((string) $file->getClientOriginalExtension());
+        if ($ext === '' || !in_array($ext, self::allowedUploadExtensions(), true)) {
+            throw ValidationException::withMessages([
+                'file' => 'File type not allowed: ' . ($ext === '' ? '(none)' : '.' . $ext),
+            ]);
+        }
+    }
+
+    /**
+     * A Lottie upload must be a JSON object or array, so a file named .json cannot carry a page.
+     *
+     * @throws ValidationException
+     */
+    public static function assertJsonFile(UploadedFile $file): void
+    {
+        $head = ltrim((string) @file_get_contents($file->getRealPath(), false, null, 0, 1024), "\xEF\xBB\xBF \t\r\n");
+        if ($head === '' || ($head[0] !== '{' && $head[0] !== '[')) {
+            throw ValidationException::withMessages(['file' => 'File type not allowed: the file is not JSON']);
+        }
     }
 
     /**

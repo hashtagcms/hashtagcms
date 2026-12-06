@@ -213,6 +213,30 @@ trait Common
     }
 
     /**
+     * A column's type written as MySQL's SHOW COLUMNS writes it ("varchar(255)", "bigint(20)", "timestamp()"), from
+     * Schema::getColumns() on another database, so getMax() and getDataType() read it the same way.
+     */
+    protected static function portableColumnType(array $column): string
+    {
+        $name = strtolower((string) ($column['type_name'] ?? ''));
+        $full = strtolower((string) ($column['type'] ?? $name));
+        preg_match('/\((\d+)/', $full, $length);
+        $base = match (true) {
+            in_array($name, ['varchar', 'character varying', 'nvarchar', 'char', 'character', 'bpchar'], true) => 'varchar',
+            in_array($name, ['int', 'integer', 'int4', 'mediumint'], true) => 'int',
+            in_array($name, ['bigint', 'int8'], true) => 'bigint',
+            in_array($name, ['smallint', 'int2', 'tinyint', 'boolean', 'bool'], true) => 'tinyint',
+            in_array($name, ['decimal', 'numeric'], true) => 'decimal',
+            in_array($name, ['float', 'real', 'float4'], true) => 'float',
+            in_array($name, ['double', 'double precision', 'float8'], true) => 'double',
+            str_starts_with($name, 'timestamp') || $name === 'datetime' => 'timestamp',
+            default => $name,
+        };
+
+        return $base . '(' . ($length[1] ?? '') . ')';
+    }
+
+    /**
      * Get Formatted Fields Value
      *
      * @return array
@@ -228,15 +252,18 @@ trait Common
 
         $lang = Str::endsWith($table_name, '_langs') ? 'lang_' : '';
 
-        if (DB::connection()->getDriverName() !== 'mysql') {
-            // SHOW COLUMNS is MySQL specific.
-            // For now, we cannot auto-generate validation rules for other drivers without doctrine/dbal.
-            return [];
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
+            // Schema::hasTable() already confirmed the table exists above.
+            // Backtick-quote the validated identifier — PDO cannot parameterize table names.
+            $data = DB::select('SHOW COLUMNS FROM `' . Str::plural($table_name) . '`');
+        } else {
+            // SQLite and PostgreSQL: the same shape as SHOW COLUMNS, read through the schema builder.
+            $data = array_map(fn (array $c) => (object) [
+                'Field' => $c['name'],
+                'Type' => self::portableColumnType($c),
+                'Null' => $c['nullable'] ? 'YES' : 'NO',
+            ], Schema::getColumns(Str::plural($table_name)));
         }
-
-        // Schema::hasTable() already confirmed the table exists above (line ~225).
-        // Backtick-quote the validated identifier — PDO cannot parameterize table names.
-        $data = DB::select('SHOW COLUMNS FROM `' . Str::plural($table_name) . '`');
 
         $allFields = [];
 

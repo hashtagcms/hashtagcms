@@ -56,6 +56,9 @@ return [
     ],
     'media' => [
         'upload_path' => 'media', // /storage/app/public/media  >_ php artisan storage:link
+        // File types an admin upload may have (comma-separated or an array). Anything else is refused, so a .php
+        // or .html file can never land in public storage. Empty means the default list in UploadManager.
+        'allowed_extensions' => env('HASHTAGCMS_UPLOAD_ALLOWED_EXTENSIONS', ''),
     ],
     'imageSupportedByBrowsers' => ['apng', 'avif', 'gif', 'jpg', 'jpeg', 'jfif', 'pjpeg', 'pjp', 'png', 'svg', 'webp', 'bmp', 'ico', 'cur', 'tif', 'tiff'],
     'chartPages' => 10,

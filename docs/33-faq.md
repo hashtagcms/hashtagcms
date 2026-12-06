@@ -368,13 +368,13 @@ $hasMongoDb = License::hasFeature('mongo_support');
 ### How do I create a custom controller?
 
 ```bash
-php artisan cms:module-controller MyController
+php artisan cms:controller MyController
 ```
 
 ### How do I create a custom model?
 
 ```bash
-php artisan cms:module-model MyModel
+php artisan cms:model MyModel
 ```
 
 ### Can I extend the admin panel?

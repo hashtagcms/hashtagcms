@@ -115,6 +115,12 @@ Backend configuration.
 | `imageSupportedByBrowsers` | array | List of valid image extensions (e.g. `jpg`, `webp`). |
 | `json_query_in_query_module` | bool | If `true`, allows JSON syntax in Query Module definitions. |
 
+### `media` Array (admin)
+| Key | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `upload_path` | string | `media` | Folder admin uploads go to, on the default disk. |
+| `allowed_extensions` | string or array | empty (the built-in list) | File types an admin upload may have, comma-separated (`HASHTAGCMS_UPLOAD_ALLOWED_EXTENSIONS`). Any other type is refused. See [Media](12-media.md#allowed-file-types). |
+
 ### `permissions` Array
 | Key | Type | Default | Description |
 | :--- | :--- | :--- | :--- |

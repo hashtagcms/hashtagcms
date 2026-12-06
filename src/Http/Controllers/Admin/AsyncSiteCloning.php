@@ -47,6 +47,11 @@ trait AsyncSiteCloning
             ], 400);
         }
 
+        // Cloning reads one site and overwrites another, so the user must manage both.
+        if ($denied = $this->siteAccessDenied($source_site_id, $target_site_id)) {
+            return $denied;
+        }
+
         // Validate sites are different
         if ($source_site_id == $target_site_id) {
             return response()->json([

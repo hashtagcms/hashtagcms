@@ -153,6 +153,9 @@ class GalleryController extends BaseAdminController
     #[ChangesData]
     public function uploadFiles(Request $request)
     {
+        if (!$this->checkPolicy('edit')) {
+            return response()->json(Message::getWriteError(), 403);
+        }
         $data = $request->all();
         $module_name = request()->module_info->controller_name;
 
@@ -163,7 +166,7 @@ class GalleryController extends BaseAdminController
         if ($saveData['group_name']) {
             $saveData['group_name'] = strtolower($saveData['group_name']);
         }
-        $saveData['site_id'] = htcms_get_site_id();
+        $saveData['site_id'] = htcms_get_siteId_for_admin();
         $saveData['media_type'] = $data['mediaType'];
 
         if ($saveData['media_type']) {

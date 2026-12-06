@@ -4,6 +4,7 @@ namespace HashtagCms\Http\Controllers\Admin;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use HashtagCms\Core\Attributes\ChangesData;
 use HashtagCms\Core\Helpers\Message;
 
 use HashtagCms\Models\Lang;
@@ -145,8 +146,12 @@ class LanguageController extends BaseAdminController
      * @param  array  $tables
      * @return array
      */
+    #[ChangesData]
     public function translateNow(Request $request)
     {
+        if (!$this->checkPolicy('edit')) {
+            return response()->json(Message::getWriteError(), 403);
+        }
 
         $rules = [
             'sourceLang' => 'required|numeric',
@@ -179,6 +184,11 @@ class LanguageController extends BaseAdminController
 
         if (is_string($tables)) {
             $tables = explode(',', $tables);
+        }
+        // Only content tables (*_langs) are copied, never any other table named in the request.
+        $tables = array_values(array_intersect(array_map('trim', (array) $tables), Lang::getOnlyLangTables()));
+        if ($tables === []) {
+            return response()->json(['errors' => ['tables' => ['Choose one or more language tables (*_langs).']]], 400);
         }
 
 

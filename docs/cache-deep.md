@@ -118,7 +118,7 @@ HashtagCMS provides a dedicated `CacheController` to manage keys via API. This i
 
 **Issue: Changes in Admin Panel not reflecting on Frontend.**
 *   **Cause**: The API cache (TTL 4 hours) is serving old data.
-*   **Fix**: Call the `clear-load-data` endpoint or simply pass `?clearCache=true` (if implemented in your frontend data fetcher) or manually clear Redis.
+*   **Fix**: Call the `clear-load-data` endpoint or pass `?clearCache=true` to a page (honoured in debug mode or for a signed-in staff user) or manually clear Redis.
 
 **Issue: "Redis connection refused" logs.**
 *   **Cause**: Redis service is down, but `api_cache_enabled` is true.

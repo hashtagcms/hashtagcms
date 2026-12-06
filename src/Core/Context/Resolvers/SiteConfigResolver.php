@@ -127,6 +127,21 @@ class SiteConfigResolver implements ContextResolver
         return $next($context);
     }
 
+    /** ?clear_cache is honoured in debug mode and for a signed-in user who is not a Visitor. */
+    public static function mayClearCache(): bool
+    {
+        if (config('app.debug')) {
+            return true;
+        }
+        try {
+            $user = auth()->user();
+        } catch (\Throwable $e) {
+            return false;
+        }
+
+        return $user !== null && ($user->user_type ?? 'Visitor') !== 'Visitor';
+    }
+
     /**
      * Load config from external API or local database
      * @param string $context
@@ -145,8 +160,9 @@ class SiteConfigResolver implements ContextResolver
             
         $cacheKey = $prefix . CacheKeys::SITE_CONFIG . "_{$context}";
 
-        // Clear cache if requested
-        if (request()->has('clear_cache') || request()->has('clearCache')) {
+        // Clear cache if requested: in debug mode, or by a signed-in staff user. Anyone else's ?clear_cache is
+        // ignored, or every visitor could make each page load the config from the database again.
+        if ((request()->has('clear_cache') || request()->has('clearCache')) && self::mayClearCache()) {
             Cache::forget($cacheKey);
         }
 

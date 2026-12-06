@@ -186,6 +186,9 @@ class SiteController extends BaseAdminController
         if (!$this->checkPolicy('read')) {
             return htcms_admin_view('common.error', Message::getReadError());
         }
+        if ($denied = $this->siteAccessDenied($id)) {
+            return $denied;
+        }
 
         $siteInfo = Site::allInfo($id);
 
@@ -358,6 +361,9 @@ class SiteController extends BaseAdminController
 
         $data = ($byPrams == null) ? request()->all() : $byPrams;
         $site_id = $data['site_id'];
+        if ($denied = $this->siteAccessDenied($site_id)) {
+            return $denied;
+        }
         $key = $data['key'];
         $ids = $data['ids'];
         $action = $data['action'];
@@ -428,6 +434,9 @@ class SiteController extends BaseAdminController
         $data = request()->all();
 
         $site_id = $data['site_id'];
+        if ($denied = $this->siteAccessDenied($site_id)) {
+            return $denied;
+        }
         $ids = $data['ids'];
         $removeWhat = $data['type'];
         //To make it more readable - let use switch.
@@ -573,6 +582,9 @@ class SiteController extends BaseAdminController
         $toSite = $data['toSite'];
         $copyWhat = $data['type'];
         $toSite_id = $toSite['site_id'];
+        if ($denied = $this->siteAccessDenied(...array_filter([$fromSite['site_id'] ?? null, $toSite_id], fn ($id) => $id !== null))) {
+            return $denied;
+        }
 
         $resetId = true;
         $compareKey = 'alias';
@@ -752,7 +764,7 @@ class SiteController extends BaseAdminController
      */
     public function getAllSite()
     {
-        return Site::all();
+        return Site::getSupportedSitesForUser(Auth::user()->id);
     }
 
     /**
@@ -762,7 +774,7 @@ class SiteController extends BaseAdminController
      */
     public function allsites()
     {
-        return Site::all();
+        return Site::getSupportedSitesForUser(Auth::user()->id);
     }
 
     /**
@@ -789,6 +801,13 @@ class SiteController extends BaseAdminController
     {
 
         if ($site_id != null) {
+            if (!$this->checkPolicy('read')) {
+                return response()->json(Message::getReadError(), 403);
+            }
+            if ($denied = $this->siteAccessDenied($site_id)) {
+                return $denied;
+            }
+            $data = [];
             switch (strtolower($key)) {
                 case 'modules':
                     $data = Module::withoutGlobalScopes()->where('site_id', '=', $site_id)->get();
@@ -862,6 +881,10 @@ class SiteController extends BaseAdminController
             $data = request()->all();
             $source_site_id = $data['sourceSiteId'];
             $target_site_id = $data['tagetSiteId'];
+        }
+        // Cloning reads one site and overwrites another, so the user must manage both.
+        if ($denied = $this->siteAccessDenied($source_site_id, $target_site_id)) {
+            return $denied;
         }
 
         try {

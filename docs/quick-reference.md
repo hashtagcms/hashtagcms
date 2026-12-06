@@ -44,9 +44,9 @@ php artisan cms:install
 php artisan cms:version
 
 # Generate code
-php artisan cms:module-controller MyController
-php artisan cms:module-model MyModel
-php artisan cms:frontend-controller MyController
+php artisan cms:controller MyController
+php artisan cms:model MyModel
+php artisan cms:auth
 php artisan cms:validator MyValidator
 
 # Data management

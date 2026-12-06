@@ -23,6 +23,21 @@ class BaseAdminController extends BaseController
     }
 
     /**
+     * A 403 answer when the signed-in user does not manage every one of these sites, else null. For endpoints that
+     * take a site id from the request instead of using the admin's current site.
+     */
+    protected function siteAccessDenied(mixed ...$siteIds): ?\Illuminate\Http\JsonResponse
+    {
+        foreach ($siteIds as $siteId) {
+            if (!\HashtagCms\Core\Policies\AdminAccess::canManageSite($siteId)) {
+                return response()->json(['error' => true, 'message' => 'You do not have access to this site.'], 403);
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Get By Id
      *
      * @param  int  $id

@@ -267,13 +267,13 @@ php artisan cms:version
 ### Generate Module Controller
 
 ```bash
-php artisan cms:module-controller ModuleName
+php artisan cms:controller ModuleName
 ```
 
 ### Generate Module Model
 
 ```bash
-php artisan cms:module-model ModelName
+php artisan cms:model ModelName
 ```
 
 ## Blade Helpers in Templates

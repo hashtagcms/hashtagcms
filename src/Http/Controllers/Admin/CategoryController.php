@@ -332,6 +332,7 @@ class CategoryController extends BaseAdminController
      *
      * @return mixed
      */
+    #[ChangesData]
     public function insertCategory()
     {
 
@@ -339,9 +340,16 @@ class CategoryController extends BaseAdminController
             return htcms_admin_view('common.error', Message::getWriteError(), \request()->ajax());
         }
 
-        $request = request()->all();
-        $data = $request['data'];
-        $applicableForAllPlatforms = $request['applicableForAllPlatforms'];
+        // Only category_site's own columns are taken from the request, and only for a site the user manages.
+        $data = self::onlyColumns(request()->input('data', []),
+            array_merge(['category_id', 'site_id', 'platform_id'], self::CATEGORY_SITE_COLUMNS));
+        $applicableForAllPlatforms = request()->input('applicableForAllPlatforms');
+        if (!isset($data['category_id'], $data['site_id'])) {
+            return response()->json(['isSaved' => 0, 'message' => 'category_id and site_id are required'], 422);
+        }
+        if ($denied = $this->siteAccessDenied($data['site_id'])) {
+            return $denied;
+        }
         $inserted = [];
         if ($applicableForAllPlatforms) {
             $site = Site::with('platform')->find($data['site_id']);
@@ -375,11 +383,18 @@ class CategoryController extends BaseAdminController
         if (!$this->checkPolicy('delete')) {
             return htcms_admin_view('common.error', Message::getDeleteError(), \request()->ajax());
         }
-        $request = request()->all();
-        $where = $request['where'];
-
-        // @todo: unset microsite for now - will add in db
-        unset($where['microsite_id']);
+        // Never a delete from whatever the request sends: an empty where would remove every site's rows.
+        $where = self::onlyColumns(request()->input('where', []), ['category_id', 'site_id', 'platform_id']);
+        if (isset($where['category_id']) && !isset($where['site_id'])) {
+            // The category settings screen sends no site: a category belongs to one site, so use that one.
+            $where['site_id'] = Category::withoutGlobalScopes()->where('id', $where['category_id'])->value('site_id');
+        }
+        if (!isset($where['category_id'], $where['site_id'])) {
+            return response()->json(['isSaved' => 0, 'message' => 'category_id and site_id are required'], 422);
+        }
+        if ($denied = $this->siteAccessDenied($where['site_id'])) {
+            return $denied;
+        }
 
         $rData['isSaved'] = $this->rawDelete('category_site', $where);
 

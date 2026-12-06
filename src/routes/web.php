@@ -71,6 +71,11 @@ Route::prefix($adminBasePath)->group(function () use ($namespace, $appNamespace,
                 'middleware', 'getMiddleware', 'callAction',
                 'authorize', 'authorizeForUser', 'authorizeResource',
                 'dispatch', 'dispatchSync', 'validate', 'validateWith', 'validateWithBag',
+                // Helpers from the admin traits: public so controllers and views can call them, but not actions.
+                // getSupportedSiteLang/{site} would show another site's languages; the *Log ones open a connection.
+                'infoLog', 'warnLog', 'errorLog', 'searchData', 'sortNow', 'populate', 'viewNow', 'getModuleInfo',
+                'getSupportedSiteLang', 'getSupportedSitePlatform', 'getAvailableLang', 'pivotToArray', 'getViewNames',
+                'siteAccessDenied',
             ];
             if (
                 !$ref->isPublic() ||
@@ -78,7 +83,8 @@ Route::prefix($adminBasePath)->group(function () use ($namespace, $appNamespace,
                 $ref->isConstructor() ||
                 $ref->isDestructor() ||
                 str_starts_with($method, '__') ||
-                in_array($method, $disallowedMethods, true) ||
+                // PHP method names ignore case, so the list is compared without it (INFOLOG is infoLog).
+                in_array(strtolower($method), array_map('strtolower', $disallowedMethods), true) ||
                 $ref->getDeclaringClass()->getName() === \Illuminate\Routing\Controller::class
             ) {
                 abort(403, 'Method is not accessible.');

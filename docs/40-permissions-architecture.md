@@ -28,6 +28,8 @@ Every admin permission check goes through `HashtagCms\Core\Policies\AdminAccess:
 - **Read-only grants**: allow only the actions in `hashtagcmsadmin.permissions.readonly_actions` (default `read`, `download`).
 - **Gate hook**: a `Gate::before` callback answers permission names (rows of `permissions`) asked through Laravel's Gate during an admin request with `AdminAccess::allows()`, so `@can('export')` follows the module policy. Other abilities are left to Laravel.
 - **Router**: a controller method marked `#[AdminAction('export')]` is checked before it runs (403 when refused).
+- **What the router runs**: any public method of an admin controller is an action, except the helpers the admin traits share (`viewNow`, `populate`, `getSupportedSiteLang`, `infoLog` and the like), which the router refuses with 403 in any spelling. A method you add for your own code and not as an action should be `protected`.
+- **Sites**: records are scoped to the admin's current site, which is always one the user manages. An endpoint that takes a site id from the request instead (site settings, copy and clone, category placement) checks `AdminAccess::canManageSite($siteId)` and answers 403 for a site the user does not manage. A super admin manages every site; everyone else, admins included, manages the sites assigned to them. In your own controller, `if ($denied = $this->siteAccessDenied($siteId)) { return $denied; }` does the same.
 
 ### Layer 3: The Data Layer (Policy Enforcement)
 Once inside a module, the system uses Laravel Policies to enforce fine-grained rules.
