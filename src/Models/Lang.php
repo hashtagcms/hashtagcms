@@ -115,7 +115,11 @@ class Lang extends AdminBaseModel
                     $insertData[] = $item;
                 }
 
-                $status = $this->rawInsert($table, $insertData);
+                // Insert in chunks: one statement per table can pass SQLite's or PostgreSQL's bound-parameter limit.
+                $status = 1;
+                foreach (array_chunk($insertData, 100) as $chunk) {
+                    $status = DB::table($table)->insert($chunk) ? $status : 0;
+                }
                 $msg = ($status == 0) ? 'There is some error while copying content.' : "$table has been copied.";
             } else {
                 $status = 0;
