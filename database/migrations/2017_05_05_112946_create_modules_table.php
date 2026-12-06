@@ -53,9 +53,8 @@ return new class extends Migration {
         });
 
         //auto increment
-        if (config('database.default') !== 'sqlite') {
-            DB::statement("ALTER TABLE modules AUTO_INCREMENT = 5000");
-        }
+        // New rows start at 5000, above the seeded ids (MySQL/MariaDB and PostgreSQL; SQLite keeps its own counter).
+        \HashtagCms\Core\Utils\IdSequence::startAt('modules', 5000);
 
         //Relation on site
         Schema::table('modules', function (Blueprint $table) {

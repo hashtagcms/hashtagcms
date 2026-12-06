@@ -38,9 +38,8 @@ return new class extends Migration {
         });
 
         //auto increment
-        if (config('database.default') !== 'sqlite') {
-            DB::statement("ALTER TABLE themes AUTO_INCREMENT = 5000");
-        }
+        // New rows start at 5000, above the seeded ids (MySQL/MariaDB and PostgreSQL; SQLite keeps its own counter).
+        \HashtagCms\Core\Utils\IdSequence::startAt('themes', 5000);
 
     }
 

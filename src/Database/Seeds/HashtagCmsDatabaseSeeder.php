@@ -99,5 +99,7 @@ class HashtagCmsDatabaseSeeder extends Seeder
         //Installation check
         $this->call(SitePropsTableSeeder::class);
 
+        // PostgreSQL: the rows above carry fixed ids, so move each id sequence past them.
+        \HashtagCms\Core\Utils\IdSequence::syncAll();
     }
 }

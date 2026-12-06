@@ -35,6 +35,8 @@ use HashtagCms\Listeners\RecordUserVisit;
 use HashtagCms\Events\CopyLangData;
 use HashtagCms\Listeners\ProcessLangCopy;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
+use HashtagCms\Core\Mail\PhpMailTransport;
 use HashtagCms\Core\Auth\ExternalApiUserProvider;
 use HashtagCms\Console\Commands\RegisterModules;
 use HashtagCms\Console\Commands\CmsInstallUnlock;
@@ -56,6 +58,8 @@ class HashtagCmsServiceProvider extends ServiceProvider
      */
     public function boot()
     {
+        $this->useMailFallback();
+
         //Register Custom User Provider for External API
         Auth::provider('hashtagcms_external_api', function ($app, array $config) {
             return new ExternalApiUserProvider();
@@ -194,6 +198,39 @@ class HashtagCmsServiceProvider extends ServiceProvider
      *
      * @return void
      */
+    /**
+     * When SMTP is not set up, e-mail (such as password reset links) goes out through PHP's mail() instead.
+     *
+     *  - MAIL_MAILER=smtp: SMTP first, then "mail" when SMTP is not set up or the server cannot be reached.
+     *  - MAIL_MAILER=log in production: "mail", because the log mailer writes every message, reset links included,
+     *    into the logs (which may be shipped to Graylog or Last9).
+     *  - Any other mailer (ses, postmark, array, log outside production, ...) is left as it is.
+     *
+     * HASHTAGCMS_MAIL_FALLBACK=none turns this off. The "mail" mailer can also be chosen directly: MAIL_MAILER=mail.
+     */
+    protected function useMailFallback(): void
+    {
+        Mail::extend('mail', fn () => new PhpMailTransport());
+        if (config('mail.mailers.mail') === null) {
+            config(['mail.mailers.mail' => ['transport' => 'mail']]);
+        }
+
+        if (config('hashtagcms.mail_fallback', 'mail') !== 'mail') {
+            return;
+        }
+        $default = config('mail.default');
+        if ($default === 'smtp') {
+            // SMTP first; when it is not set up (nothing listens on Laravel's default 127.0.0.1:2525) or cannot be
+            // reached, the connection fails at once and the message goes through mail().
+            config([
+                'mail.mailers.htcms_smtp_then_mail' => ['transport' => 'failover', 'mailers' => ['smtp', 'mail']],
+                'mail.default' => 'htcms_smtp_then_mail',
+            ]);
+        } elseif ($default === 'log' && $this->app->environment('production')) {
+            config(['mail.default' => 'mail']);
+        }
+    }
+
     public function registerPublishing()
     {
         if ($this->publishingRegistered) {

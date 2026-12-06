@@ -31,6 +31,10 @@ return new class extends Migration
             'updated_at' => $now,
         ]);
 
+        // PostgreSQL: the explicit id above does not move the sequence, so the next permission an admin adds
+        // would reuse it.
+        \HashtagCms\Core\Utils\IdSequence::sync('permissions');
+
         $readId = DB::table('permissions')->where('name', 'read')->value('id');
         if ($readId === null) {
             return;

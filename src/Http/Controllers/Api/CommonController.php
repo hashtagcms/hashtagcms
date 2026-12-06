@@ -168,15 +168,22 @@ class CommonController extends ApiBaseController
         } catch (\Exception $exception) {
             logger()->error('Comment could not be saved: ' . $exception->getMessage());
             $success = false;
-            $message = $exception->getMessage();
+            $message = self::COMMENT_NOT_SAVED;
         }
 
         return response()->json([
             'success' => $success,
             'message' => $message,
             'site_id' => $siteId,
-            'count' => Comment::withoutGlobalScope(SiteScope::class)->count(),
+            // Comments on the same page (or category) of this site, not every site's.
+            'count' => $this->threadCommentCount($siteId, $this->optionalId($saveData['category_id']), $this->optionalId($saveData['page_id'])),
         ], Response::HTTP_OK);
+    }
+
+    /** A numeric id from the request as an int, or null. */
+    private function optionalId(mixed $value): ?int
+    {
+        return is_numeric($value) && (int) $value > 0 ? (int) $value : null;
     }
 
     /**

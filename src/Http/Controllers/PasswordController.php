@@ -64,17 +64,20 @@ class PasswordController extends FrontendBaseController
         // We will send the password reset link to this user. Once we have attempted
         // to send the link, we will examine the response then see the message we
         // need to show to the user. Finally, we'll send out a proper response.
-        $response = $this->broker()->sendResetLink(
-            $this->credentials($request)
-        );
-
-        // A missing account and a throttled one (Laravel throttles only real accounts) get the same answer as a
-        // sent link, so the form does not reveal which e-mails are registered.
-        if (in_array($response, [Password::RESET_LINK_SENT, Password::INVALID_USER, Password::RESET_THROTTLED], true)) {
-            return $this->sendResetLinkResponse($request, $response);
+        // Every outcome gets the same answer: a sent link, a missing account, a throttled one (Laravel throttles
+        // only real accounts) and a mail failure (which only a real account can hit). Anything else would tell a
+        // stranger which e-mails are registered. A failure is logged for the site owner, without the link.
+        try {
+            $response = $this->broker()->sendResetLink($this->credentials($request));
+            if (!in_array($response, [Password::RESET_LINK_SENT, Password::INVALID_USER, Password::RESET_THROTTLED], true)) {
+                logger()->error('Password reset link not sent: ' . $response);
+            }
+        } catch (\Throwable $exception) {
+            logger()->error('Password reset e-mail not sent: ' . $exception->getMessage());
+            $response = Password::RESET_LINK_SENT;
         }
 
-        return $this->sendResetLinkFailedResponse($request, $response);
+        return $this->sendResetLinkResponse($request, $response);
     }
 
     /**
@@ -268,6 +271,11 @@ class PasswordController extends FrontendBaseController
         $user->setRememberToken(Str::random(60));
 
         $user->save();
+
+        // A new password ends the user's other sign-ins: their API tokens too.
+        if (method_exists($user, 'tokens')) {
+            $user->tokens()->delete();
+        }
 
         event(new PasswordReset($user));
 

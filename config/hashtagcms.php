@@ -12,6 +12,12 @@ return [
      * many minutes lapses, and the next browser to open /install gets it ("php artisan cms:install-unlock" frees it
      * at once).
      */
+    /*
+     * E-mail when SMTP is not set up: "mail" sends through PHP's mail() (php.ini sendmail_path) when MAIL_MAILER is
+     * smtp and the SMTP server is not set up or cannot be reached, and replaces the log mailer in production (it
+     * would write reset links into the logs). "none" leaves Laravel's mail settings alone.
+     */
+    'mail_fallback' => env('HASHTAGCMS_MAIL_FALLBACK', 'mail'),
     'installer' => [
         'claim_minutes' => (int) env('HTCMS_INSTALLER_CLAIM_MINUTES', 30),
     ],

@@ -69,11 +69,12 @@ class CommentController extends FrontendBaseController
         try {
             Comment::create($data);
         } catch (\Exception $exception) {
-            $message = $exception->getMessage();
+            logger()->error('Comment could not be saved: ' . $exception->getMessage());
+            $message = self::COMMENT_NOT_SAVED;
             $success = false;
         }
 
-        $count = Comment::count();
+        $count = $this->threadCommentCount((int) $data['site_id'], $data['category_id'], $data['page_id']);
 
         $rData = ['success' => $success, 'message' => $message, 'data' => $data, 'count' => $count];
 

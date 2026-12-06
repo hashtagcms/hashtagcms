@@ -16,6 +16,7 @@ use Symfony\Component\HttpFoundation\Response;
  * Java edition has the same two endpoints and answers.
  *
  * - POST public/user/v1/password/forgot with email: e-mails the reset link (the frontend's password.reset route).
+ *   The answer is the same 200 whether the e-mail is registered, unknown, throttled or the mail could not be sent.
  *   A caller with the internal key (a frontend in api mode) gets the token back as "token" instead and sends the
  *   e-mail itself, so the link points at that frontend; it alone is told (422) when no account uses the e-mail.
  *   Any other caller gets the same 200 answer whether or not the e-mail is registered, so the API does not reveal
@@ -57,19 +58,17 @@ class PasswordController extends ApiBaseController
                 'token' => $broker->createToken($user)], Response::HTTP_OK);
         }
 
+        // Every outcome gets the same answer, a mail failure included (only a real account can hit one), so the
+        // API does not reveal which e-mails have accounts. A failure is logged for the site owner, without the link.
         try {
             $status = $broker->sendResetLink($credentials);
-        } catch (\Exception $exception) {
+            if ($status !== Password::RESET_LINK_SENT && $status !== Password::RESET_THROTTLED) {
+                logger()->error('Password reset link not sent: ' . $status);
+            }
+        } catch (\Throwable $exception) {
             logger()->error('Password reset e-mail not sent: ' . $exception->getMessage());
-
-            return response()->json(['success' => false, 'message' => 'Password reset e-mail could not be sent.'],
-                Response::HTTP_INTERNAL_SERVER_ERROR);
-        }
-        if ($status !== Password::RESET_LINK_SENT && $status !== Password::RESET_THROTTLED) {
-            return response()->json(['success' => false, 'message' => trans($status)], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
-        // Throttled requests get the same answer: Laravel throttles only real accounts.
         return response()->json(['success' => true, 'message' => self::MAYBE_SENT], Response::HTTP_OK);
     }
 
@@ -91,6 +90,10 @@ class PasswordController extends ApiBaseController
                 $user->password = Hash::make($password);
                 $user->setRememberToken(Str::random(60));
                 $user->save();
+                // A new password ends the user's other sign-ins: their API tokens too.
+                if (method_exists($user, 'tokens')) {
+                    $user->tokens()->delete();
+                }
                 event(new PasswordReset($user));
             }
         );

@@ -81,6 +81,29 @@ trait CommonLogic
     }
 
     /**
+     * The number of comments on the page (or, without a page, the category) a comment was posted to, in one site.
+     * Public answers count only that thread, never every site's comments.
+     */
+    protected function threadCommentCount(int $siteId, ?int $categoryId, ?int $pageId): int
+    {
+        if (empty($categoryId) && empty($pageId)) {
+            return 0;
+        }
+        $query = \HashtagCms\Models\Comment::withoutGlobalScope(\HashtagCms\Core\Scopes\SiteScope::class)
+            ->where('site_id', $siteId);
+        if (!empty($pageId)) {
+            $query->where('page_id', $pageId);
+        } else {
+            $query->where('category_id', $categoryId);
+        }
+
+        return $query->count();
+    }
+
+    /** The answer to a visitor when a comment could not be saved; the real error goes to the log. */
+    public const COMMENT_NOT_SAVED = 'Your comment could not be posted. Please try again later.';
+
+    /**
      * Text from a public form with every tag and script block removed.
      * @param mixed $value
      * @return string
