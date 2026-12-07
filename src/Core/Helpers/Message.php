@@ -11,7 +11,7 @@ class Message
      */
     public static function getReadError($data = [])
     {
-        $errorData['status'] = 401;
+        $errorData['status'] = 403;
         $errorData['title'] = 'Access Denied';
         $errorData['message'] = "Sorry! You don't have permission to view this page.";
 
@@ -27,7 +27,7 @@ class Message
      */
     public static function getWriteError($data = [])
     {
-        $errorData['status'] = 401;
+        $errorData['status'] = 403;
         $errorData['title'] = 'Access Denied';
         $errorData['message'] = "Sorry! You don't have permission to write.";
         //merge data with errorData
@@ -43,7 +43,7 @@ class Message
      */
     public static function getDeleteError($data = [])
     {
-        $errorData['status'] = 401;
+        $errorData['status'] = 403;
         $errorData['title'] = 'Access Denied';
         $errorData['message'] = "Sorry! You don't have permission to delete.";
 

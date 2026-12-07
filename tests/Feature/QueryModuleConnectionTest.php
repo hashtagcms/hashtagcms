@@ -57,6 +57,7 @@ class QueryModuleConnectionTest extends TestCase
 
     public function test_a_real_description_runs_on_the_default_connection(): void
     {
+        $this->seedCmsDataIfEmpty();
         $loader = new ModuleLoader();
         foreach (['Weekly visits on the home page', 'nosuchconnection', 'database.default', ''] as $text) {
             $this->assertNull($loader->queryConnection($this->module($text)), $text);

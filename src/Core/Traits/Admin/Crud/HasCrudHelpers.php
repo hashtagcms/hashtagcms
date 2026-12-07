@@ -258,7 +258,16 @@ trait HasCrudHelpers
      */
     protected function getAddButtonStatus()
     {
-        return $this->showAddButton ?? true;
+        if (($this->showAddButton ?? true) === false) {
+            return false;
+        }
+
+        // "Add New" opens the edit form, so it follows the edit right: a read-only user is not offered it.
+        try {
+            return (bool) $this->checkPolicy('edit');
+        } catch (\Throwable $e) {
+            return true;
+        }
     }
 
     protected function getSearchButtonStatus()

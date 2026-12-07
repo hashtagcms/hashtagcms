@@ -37,6 +37,8 @@ class AdminSiteAccessAndUploadsTest extends TestCase
         config(['hashtagcmsadmin.enable_cache' => false]);
         $this->ensureSiteInstalled();
         Storage::fake();
+        // Media goes to the public disk (served from /storage); Laravel 11's default "local" disk is private.
+        Storage::fake('public');
 
         $first = Site::first();
         $this->otherSiteId = DB::table('sites')->insertGetId([
@@ -140,6 +142,12 @@ class AdminSiteAccessAndUploadsTest extends TestCase
         $this->assertGreaterThan(0, DB::table('category_site')->count());
     }
 
+    /** Everything written to either disk, so a file that landed on the wrong one still fails the test. */
+    private function storedFiles(): array
+    {
+        return array_merge(Storage::allFiles(), Storage::disk('public')->allFiles());
+    }
+
     public function test_uploads_refuse_file_types_outside_the_allow_list(): void
     {
         $superAdmin = AuthUser::find(1);
@@ -148,13 +156,13 @@ class AdminSiteAccessAndUploadsTest extends TestCase
             'images' => [UploadedFile::fake()->createWithContent('shell.php', '<?php echo 1;')],
             'mediaType' => 'image', 'groupName' => '', 'tags' => '',
         ], ['Accept' => 'application/json'])->assertStatus(422);
-        $this->assertSame([], array_filter(Storage::allFiles(), fn ($f) => str_ends_with($f, '.php')));
+        $this->assertSame([], array_filter($this->storedFiles(), fn ($f) => str_ends_with($f, '.php')));
 
         $this->as($superAdmin)->post($this->url('gallery/uploadFiles'), [
             'images' => [UploadedFile::fake()->image('photo.png')],
             'mediaType' => 'image', 'groupName' => '', 'tags' => '',
         ], ['Accept' => 'application/json'])->assertOk()->assertJsonPath('status', true);
-        $stored = Storage::allFiles();
+        $stored = $this->storedFiles();
         $this->assertCount(1, $stored);
         $this->assertStringEndsWith('.png', $stored[0]);
     }
@@ -173,7 +181,7 @@ class AdminSiteAccessAndUploadsTest extends TestCase
         $this->as($this->readOnly('gallery'))->post($this->url('gallery/uploadFiles'), [
             'images' => [UploadedFile::fake()->image('photo.png')], 'mediaType' => 'image', 'tags' => '',
         ], ['Accept' => 'application/json'])->assertForbidden();
-        $this->assertSame([], Storage::allFiles());
+        $this->assertSame([], $this->storedFiles());
     }
 
     public function test_language_copier_needs_a_post_the_edit_right_and_lang_tables(): void

@@ -26,7 +26,7 @@ trait AsyncSiteCloning
         // Check authorization
         if (!$this->checkPolicy('edit')) {
             if (\request()->ajax()) {
-                return response()->json(Message::getWriteError(), 401);
+                return response()->json(Message::getWriteError(), 403);
             }
             return htcms_admin_view('common.error', Message::getWriteError());
         }

@@ -1,6 +1,11 @@
 # Changelog
 
 #v3.1.4 Changes
+**Upgrading to 3.1.4**
+1. Run `php artisan migrate` (adds the nullable `permissions.description` column).
+2. On Laravel 11 or later, move images uploaded before this release from `storage/app/private/media` to `storage/app/public/media`, and run `php artisan storage:link` if `public/storage` does not exist yet. New installs need neither step.
+3. Rebuild or republish the admin assets if your app keeps its own copy (`@hashtagcms/admin-ui-kit` 2.0.9).
+
 - **Install / Changes to your Laravel app**: Both installers switch `app/Models/User.php` to `HashtagCms\User` and now also comment out Laravel's stock welcome route in `routes/web.php` (it hid the CMS home page). A customised file is left alone. Neither change ever stops an install: when a file is customised, missing or cannot be written (the web server user often cannot write to `app/`), `cms:install` prints the manual step as its last lines and the browser installer shows it on its last page (`/install/save` answers `setupWarnings`). Before, the browser installer only wrote the User model warning to `laravel.log`, and `cms:install` skipped the switch on a re-install and when the tables were already in. New `HostAppSetup`, `AppWelcomeRoute` and `HostAppSetupTest`; in tests the installers get paths that do not exist (`hashtagcms.host_app.user_model`, `hashtagcms.host_app.web_routes`), so they never edit the test app.
 
 - **Security / Installer**: Deleting the `site_installed` site prop reopened `/install`, and finishing it again reset user 1's e-mail and password. The installer now treats the CMS as installed while a site or an admin exists (`InstallState`), and `site_installed` and the other system props cannot be deleted.
@@ -10,7 +15,18 @@
 - **Dashboard** tiles follow the user's read rights, and today's count is for the current site.
 - **API**: a wrong method or unknown path under the API prefix answers JSON 405 (with `Allow`) or 404. `load-module` and `load-hook` work and answer 400 without a name. Register returns the user resource. A comment needs `category_id`. Newsletter answers "Thank you." for an e-mail already subscribed.
 - **Languages**: a new language now gets a copy of the content (`Lang::copyLangData` called an undefined method since 2.0).
-- **Admin assets** rebuilt on `@hashtagcms/admin-ui-kit` 2.0.8; default `BE_RESOURCE_VERSION` is now `071220261230`.
+- **Install / Uploaded images**: Neither installer made the `public/storage` link, so every uploaded image answered 403 until someone ran `php artisan storage:link`. Both installers now make the link. A link or a real folder that is already there is left as it is, and where the link cannot be made the install still finishes and says so in its end-of-install warnings.
+- **Admin / Media disk**: Admin uploads go to the `public` disk, which is what `/storage` serves (Laravel 11 and later make the default `local` disk private). Set `HASHTAGCMS_MEDIA_DISK` to use another disk such as `s3`. Upgrade note: images uploaded on Laravel 11+ before this release sit under `storage/app/private/media`; move that folder to `storage/app/public/media`.
+- **Frontend / Register**: Invalid input printed a raw JSON error with the controller class name and status 500. The errors now show on the form and the input is kept.
+- **Frontend / 404**: An unknown URL showed the bare text "404 Not Found". There is now a 404 page with a link home (`fe/errors/404`); an app with its own `errors.404` view keeps it, and the API still answers JSON.
+- **Admin / Refusals**: A refused write answered HTTP 400 with `"status":401` in the body; both are now 403. A read-only user who opens `/create` gets the 403 page instead of an empty form.
+- **Admin / Add New**: The button follows the edit right, so a read-only user no longer sees it. CMS Logs has no Add New (logs are written by the system).
+- **Admin / No modules granted**: A staff user with a role but no module grant was told only "You don't have permission to access this module" on every page. The message now says an administrator has to grant modules from Users, then Permission.
+- **Admin / Menu modules**: `/create` and `/edit` on Settings, Layout, Localization and Pages Manager showed "Whoops! There is some error"; they now go to the module.
+- **Admin / CSV**: The download is named `<module>-<date>.csv` (was a bare time stamp).
+- **Admin / Roles Rights**: The form has a description field (new nullable `permissions.description` column; run `php artisan migrate`).
+- **Tests**: New `QaRound2Test`. Tests that read the seeded data (`AdminPanelBrowserTest`, two others) no longer depend on which test ran before them: they put the seed data and a staff user back when the shared SQLite file was rolled back.
+- **Admin assets** rebuilt on `@hashtagcms/admin-ui-kit` 2.0.9 (Add New follows the edit right; Pages Manager says "Nothing to save" when nothing changed; saving a frontend module shows a confirmation); default `BE_RESOURCE_VERSION` is now `071220261430`.
 
 #v3.1.3 Changes
 - **Security / Public forms**: The contact form kept only the comment free of script blocks; the name, e-mail and phone were saved as sent, and the admin contacts list shows its cells as HTML, so a visitor could put a link over the whole admin page ("Session expired, sign in again"). Contact, comment and newsletter values are now stored as plain text (tags and script blocks removed; `CommonLogic::plainText()`), in the API and on the frontend. The frontend comment form also saved whatever columns the request sent (`user_id`, `site_id`, ...); it now takes only name, e-mail, comment and the category, page and parent ids, with the site and user taken from the request. A migration removes markup already saved in the name, e-mail and phone of contacts and comments. The Java edition does the same, and `@hashtagcms/admin-ui-kit` 2.0.7 (both themes) no longer lets a list cell carry a fixed-position style, a `data:`/`vbscript:` link or a form (the bundled admin assets in `public/assets/be` are rebuilt on 2.0.7, and the default `BE_RESOURCE_VERSION` moves to `061220261330` so browsers fetch the new admin script; if you set `BE_RESOURCE_VERSION` in `.env`, run `php artisan cms:version-bump --be` after upgrading).

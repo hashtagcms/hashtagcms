@@ -199,8 +199,14 @@ if (HashtagCms::isRoutesEnabled()) {
                 return "RouteError: I don't know what to process...";
             }
 
-        } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $exception) {
-            // abort(404), abort(503) etc. keep their status and Laravel's error page (it was a 500 in production).
+        } catch (
+            \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface |
+            \Illuminate\Validation\ValidationException |
+            \Illuminate\Auth\AuthenticationException |
+            \Illuminate\Auth\Access\AuthorizationException $exception
+        ) {
+            // abort(404), abort(503) etc. keep their status and error page (it was a 500 in production). A failed
+            // validation goes back to the form with its errors and input (it was a JSON dump naming the controller).
             throw $exception;
         } catch (\Exception $exception) {
             // Don't expose error details in production

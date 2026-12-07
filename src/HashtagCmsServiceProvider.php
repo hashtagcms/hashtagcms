@@ -114,6 +114,31 @@ class HashtagCmsServiceProvider extends ServiceProvider
         // Register all package commands in one place
         $this->registerPackageCommands();
 
+        // A themed "Page not found" for the frontend (it was Laravel's bare "404 | Not Found"). Left to Laravel when the
+        // request wants JSON, is for the admin or the API, or the app has its own resources/views/errors/404.blade.php.
+        // Publish/override: resources/views/vendor/hashtagcms/fe/errors/404.blade.php.
+        $this->app->make(ExceptionHandler::class)->renderable(
+            function (\Symfony\Component\HttpKernel\Exception\NotFoundHttpException $e, $request) {
+                try {
+                    if ($request->expectsJson() || $request->ajax() || view()->exists('errors.404')) {
+                        return null;
+                    }
+                    $path = trim($request->path(), '/');
+                    $admin = trim((string) config('hashtagcmsadmin.cmsInfo.base_path', 'admin'), '/');
+                    $api = trim((string) config('hashtagcmsapi.route_prefix', 'api/hashtagcms'), '/');
+                    foreach ([$admin, $api, 'install'] as $prefix) {
+                        if ($prefix !== '' && ($path === $prefix || str_starts_with($path, $prefix.'/'))) {
+                            return null;
+                        }
+                    }
+
+                    return response()->view('hashtagcms::fe.errors.404', ['path' => $path], 404);
+                } catch (\Throwable $ignored) {
+                    return null;
+                }
+            }
+        );
+
         // Handle oversized POST/upload requests gracefully site-wide.
         // Laravel's built-in ValidatePostSize middleware throws PostTooLargeException
         // BEFORE StartSession runs, so withErrors()/session flash is unreliable.

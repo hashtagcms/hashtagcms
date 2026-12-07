@@ -114,6 +114,7 @@ class SecurityAndHardeningTest extends TestCase
 
     public function test_site_all_info_and_category_lang_site_relation_do_not_require_category_langs_site_id(): void
     {
+        $this->seedCmsDataIfEmpty();
         $site = Site::allInfo(1);
         $this->assertNotNull($site);
         $this->assertGreaterThan(0, $site->category->count());

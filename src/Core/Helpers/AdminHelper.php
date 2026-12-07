@@ -47,10 +47,19 @@ if (! function_exists('htcms_admin_view')) {
             $data['backUrl'] = $data['backURL'] ?? null;
         }
 
+        // A refusal (Message::get*Error) or any other error with a 4xx/5xx status answers with that status,
+        // as JSON to an ajax call and as the error page otherwise (it was 400 for ajax and 200 for the page).
+        $status = (int) ($data['status'] ?? 0);
+        $isErrorStatus = $status >= 400 && $status <= 599;
+
         if ($isAjax) {
-            return response()->json($data, 400);
+            return response()->json($data, $isErrorStatus ? $status : 400);
         }
-        
+
+        if ($isErrorStatus) {
+            return response(view()->first($name, $data), $status);
+        }
+
         return view()->first($name, $data);
     }
 

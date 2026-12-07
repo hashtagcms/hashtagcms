@@ -75,6 +75,12 @@ trait HasCrudOperations
         $dataSource = $this->getDataSource();
         $dataWith = $this->getDataWith();
 
+        // A module without a data source (Settings, Layout, Localization, Pages Manager) is a menu of other modules:
+        // it has nothing to add or edit. A typed /create or /edit URL goes to the module itself, not to an error page.
+        if (empty($dataSource)) {
+            return redirect($this->getBackURL());
+        }
+
         $data['results'] = [];
         $data['actionPerformed'] = ($id > 0) ? 'edit' : 'add';
         $data['backURL'] = $this->getBackURL(false, $id);
@@ -210,7 +216,7 @@ trait HasCrudOperations
         $source = $dataSource::find($id);
 
         if (!$this->checkPolicy('publish', $source)) {
-            return response()->json(Message::getWriteError(), 400);
+            return response()->json(Message::getWriteError(), 403);
         }
 
         QueryLogger::enableQueryLog();

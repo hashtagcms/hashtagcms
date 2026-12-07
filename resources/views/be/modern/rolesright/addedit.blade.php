@@ -10,6 +10,7 @@
         $id = 0;
           $name = old("name");
         $label = old("label");
+        $description = old("description");
 
 
         if(isset($results)) {
@@ -42,6 +43,11 @@
                     <div class="space-y-2">
                         {!! FormHelper::label('label', 'Label', array('class' => 'text-sm font-medium text-slate-700 block')) !!}
                         {!! FormHelper::input('text', 'label', $label , array('class'=>'form-control w-full bg-white border transition-all duration-300 outline-none font-bold text-xs tracking-tight py-3.5 rounded-xl px-4 pl-3 hover:border-gray-300 border-gray-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 text-gray-900', 'required'=>'required', 'placeholder' => 'Enter Label')) !!}
+                    </div>
+
+                    <div class="space-y-2">
+                        {!! FormHelper::label('description', 'Description', array('class' => 'text-sm font-medium text-slate-700 block')) !!}
+                        {!! FormHelper::input('text', 'description', $description ?? '' , array('class'=>'form-control w-full bg-white border transition-all duration-300 outline-none font-bold text-xs tracking-tight py-3.5 rounded-xl px-4 pl-3 hover:border-gray-300 border-gray-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 text-gray-900', 'placeholder' => 'What this right allows')) !!}
                     </div>
                 </div>
             </div>

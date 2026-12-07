@@ -28,6 +28,7 @@ class RolesrightController extends BaseAdminController
         $rules = [
             'name' => 'required|max:255|string',
             'label' => 'nullable|max:255|string',
+            'description' => 'nullable|max:1000|string',
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -39,6 +40,7 @@ class RolesrightController extends BaseAdminController
 
         $saveData['name'] = $data['name'];
         $saveData['label'] = $data['label'];
+        $saveData['description'] = $data['description'] ?? null;
 
         $arrSaveData = ['model' => $this->dataSource,  'data' => $saveData];
 

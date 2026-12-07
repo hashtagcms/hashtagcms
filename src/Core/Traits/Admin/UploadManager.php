@@ -74,10 +74,34 @@ trait UploadManager
         $folder = ($module != '') ? $this->getFolder($module) : $path;
         // The stored name ends in the checked extension, never one guessed from the content.
         $name = $asJson ? Str::uuid().'.json' : Str::random(40).'.'.strtolower($file->getClientOriginalExtension());
-        $storedName = Storage::putFileAs($folder, new File($file->getRealPath()), $name);
+        $storedName = Storage::disk(self::mediaDisk())->putFileAs($folder, new File($file->getRealPath()), $name);
 
         //remove basepath and save only folder and filename
         return str_replace(config('hashtagcmsadmin.media.upload_path').'/', '', $storedName);
+    }
+
+    /**
+     * The disk uploads are saved on. They are served from /storage/media, which is the `public` disk
+     * (storage/app/public, linked by storage:link). A new Laravel app's default disk is `local`, whose root is the
+     * private storage/app/private since Laravel 11, so an upload saved there answered 403 for ever.
+     *
+     * config hashtagcmsadmin.media.disk (env HASHTAGCMS_MEDIA_DISK) names the disk. When it is empty: the app's
+     * default disk, except that the default `local` disk becomes `public`. An upload_path that itself starts with
+     * "public/" (the older storage/app layout) keeps the default disk, so existing sites save where they always did.
+     */
+    public static function mediaDisk(): string
+    {
+        $configured = trim((string) config('hashtagcmsadmin.media.disk', ''));
+        if ($configured !== '') {
+            return $configured;
+        }
+        $default = (string) config('filesystems.default', 'local');
+        $uploadPath = ltrim((string) config('hashtagcmsadmin.media.upload_path', 'media'), '/');
+        if ($default === 'local' && ! str_starts_with($uploadPath, 'public/') && config('filesystems.disks.public') !== null) {
+            return 'public';
+        }
+
+        return $default;
     }
 
     /**

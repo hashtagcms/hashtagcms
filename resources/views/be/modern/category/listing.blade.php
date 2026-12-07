@@ -15,6 +15,8 @@
             data-cms-modules="{{json_encode(request()->module_info)}}"
             data-layout-type="{{ Session::get(\HashtagCms\Core\Utils\CacheKeys::CMS_LAYOUT) }}"
             data-show-search="true"
+            data-show-add="{{ isset($showAddButton) && $showAddButton === false ? 'false' : 'true' }}"
+            data-user-rights="{{json_encode($user_rights)}}"
     >
 
     </action-bar>

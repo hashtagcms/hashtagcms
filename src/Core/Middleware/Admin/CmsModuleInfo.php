@@ -75,7 +75,12 @@ class CmsModuleInfo
                 // SECURITY: Early rejection at the middleware level
                 if (!$isAdmin && $permission === false) {
                     Log::warning("[CmsModuleInfo] SECURITY: Access denied for user.", ['user_id' => $user->id, 'module_id' => $moduleInfo->id]);
-                    abort(403, "You don't have permission to access this module.");
+                    // A staff user with a role but not one module grant is refused everywhere, the dashboard
+                    // included: say what is missing instead of the bare module message.
+                    $hasAnyModule = CmsPermission::where('user_id', $user->id)->exists();
+                    abort(403, $hasAnyModule
+                        ? "You don't have permission to access this module."
+                        : 'Your account has not been given access to any admin module yet. Ask an administrator to grant it from Users, then Permission.');
                 }
 
                 $moduleInfo->permission = $permission;

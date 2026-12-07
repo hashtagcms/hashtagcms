@@ -14,7 +14,7 @@ return [
         'defaultPage' => 'dashboard',
         'site_label' => '#CMS - Admin',
         'base_path' => '/admin',
-        'version' => env('BE_RESOURCE_VERSION', '071220261230'),
+        'version' => env('BE_RESOURCE_VERSION', '071220261430'),
         'theme' => "hashtagcms::be.$activeTheme",
         'theme_assets' => "assets/hashtagcms/be/$activeTheme",
         'app_url' => env('ADMIN_APP_URL', env('APP_URL')),
@@ -55,7 +55,10 @@ return [
         /*'module_types' => ['Static', 'Query', 'Service', 'Custom', 'QueryService', 'UrlService', 'ServiceLater'], */
     ],
     'media' => [
-        'upload_path' => 'media', // /storage/app/public/media  >_ php artisan storage:link
+        'upload_path' => 'media', // /storage/app/public/media  >_ php artisan storage:link (both installers make the link)
+        // The disk uploads are saved on. Empty: the app's default disk, except that Laravel's private `local` disk
+        // becomes `public`, because uploads are served from /storage/media.
+        'disk' => env('HASHTAGCMS_MEDIA_DISK', ''),
         // File types an admin upload may have (comma-separated or an array). Anything else is refused, so a .php
         // or .html file can never land in public storage. Empty means the default list in UploadManager.
         'allowed_extensions' => env('HASHTAGCMS_UPLOAD_ALLOWED_EXTENSIONS', ''),

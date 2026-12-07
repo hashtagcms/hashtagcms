@@ -73,7 +73,9 @@ trait Downloader
             }
 
         }
-        $csvExporter->build($data, $fields)->download();
+        // <module>-<date>.csv, as in the Java edition (it was a bare time stamp, which said nothing about the content).
+        $module = request()->module_info->controller_name ?? 'export';
+        $csvExporter->build($data, $fields)->download($module.'-'.date('Y-m-d').'.csv');
 
     }
 }

@@ -403,7 +403,7 @@ class AdminRbacTest extends TestCase
             ->get("/{$adminPath}/page")->assertDontSee('Access Denied');
 
         $this->actingAs($editor, 'web')->withSession(['site_id' => $site->id])
-            ->post("/{$adminPath}/page/publish/{$page->id}/0")->assertStatus(400);
+            ->post("/{$adminPath}/page/publish/{$page->id}/0")->assertStatus(403);
         $this->assertSame(0, (int) $page->fresh()->publish_status);
 
         $this->actingAs($editor, 'web')->withSession(['site_id' => $site->id])

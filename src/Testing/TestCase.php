@@ -33,6 +33,7 @@ abstract class TestCase extends \Tests\TestCase
         config([
             'hashtagcms.host_app.user_model' => sys_get_temp_dir() . '/htcms-no-app/Models/User.php',
             'hashtagcms.host_app.web_routes' => sys_get_temp_dir() . '/htcms-no-app/routes/web.php',
+            'hashtagcms.host_app.storage_links' => [],
         ]);
 
         $host = parse_url(env('APP_URL'), PHP_URL_HOST);
@@ -147,11 +148,36 @@ abstract class TestCase extends \Tests\TestCase
     }
 
     /**
+     * Tests that read the seeded data without migrating it themselves depend on what ran before them: a test that
+     * uses DatabaseMigrations rolls the shared SQLite file back, and the tables come back empty. On SQLite only,
+     * put the CMS seed data back when there is no site.
+     */
+    protected function seedCmsDataIfEmpty(): void
+    {
+        if (DB::connection()->getDriverName() !== 'sqlite') {
+            return;
+        }
+        if (! Schema::hasTable('sites')) {
+            Artisan::call('migrate', ['--force' => true]);
+        }
+        if (Site::withoutGlobalScopes()->count() === 0) {
+            $this->seed(HashtagCmsDatabaseSeeder::class);
+        }
+    }
+
+    /**
      * Get a staff user for testing.
      */
     protected function getStaffUser()
     {
+        $this->seedCmsDataIfEmpty();
         $user = User::where('user_type', 'Staff')->first();
+        // An earlier test may have left user 1 as a visitor in the shared SQLite file: make it staff again.
+        if ($user === null && DB::connection()->getDriverName() === 'sqlite' && ($first = User::orderBy('id')->first())) {
+            $first->user_type = 'Staff';
+            $first->save();
+            $user = $first;
+        }
         $this->assertNotNull($user, "Staff user not found. Did migrations and seeds run?");
         return $user;
     }
