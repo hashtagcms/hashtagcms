@@ -28,6 +28,13 @@ abstract class TestCase extends \Tests\TestCase
             static::bootstrapSqliteIfNeeded();
         }
 
+        // cms:install and the browser installer change the app's User model and routes/web.php: in tests they get
+        // paths that do not exist, so they never edit the test app (tests that need the files set their own).
+        config([
+            'hashtagcms.host_app.user_model' => sys_get_temp_dir() . '/htcms-no-app/Models/User.php',
+            'hashtagcms.host_app.web_routes' => sys_get_temp_dir() . '/htcms-no-app/routes/web.php',
+        ]);
+
         $host = parse_url(env('APP_URL'), PHP_URL_HOST);
         $domains = config('hashtagcms.domains');
         $domains[$host] = 'web';

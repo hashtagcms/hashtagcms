@@ -128,9 +128,9 @@ class InstallController extends Controller
             Artisan::call('vendor:publish', ['--tag' => 'hashtagcms.assets', '--force' => true]);
             Artisan::call('vendor:publish', ['--tag' => 'hashtagcms.views.frontend', '--force' => true]);
             Artisan::call('vendor:publish', ['--tag' => 'hashtagcms.views.admincommon', '--force' => true]);
-            $userModel = \HashtagCms\Core\Utils\AppUserModel::useHashtagCmsUser();
-            if ($userModel === 'manual') {
-                \Illuminate\Support\Facades\Log::warning('HashtagCms installer: make app/Models/User.php extend HashtagCms\\User (use HashtagCms\\User as Authenticatable;), or the admin cannot load.');
+            // Never stops the install: what cannot be changed is shown on the last page (save).
+            foreach (\HashtagCms\Core\Utils\HostAppSetup::apply() as $warning) {
+                \Illuminate\Support\Facades\Log::warning('HashtagCms installer: ' . $warning);
             }
         }, 'publish');
     }
@@ -229,6 +229,8 @@ class InstallController extends Controller
         if ($result !== null) {
             // Installed: the claim is no longer needed (the installer is closed from now on).
             InstallClaim::make()->release();
+            // Checked again here, the last step, so the page that says "installed" also says what is left to do.
+            $result['setupWarnings'] = \HashtagCms\Core\Utils\HostAppSetup::apply();
         }
 
         if ($result === null) {

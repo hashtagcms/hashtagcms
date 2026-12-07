@@ -31,7 +31,7 @@ HashtagCMS reuses a few everyday words with a precise meaning. These are the one
 
 ### Getting started
 1. [Introduction](01-introduction.md) - What HashtagCMS is and its key features
-2. [Installation](02-installation.md) - Install from the terminal or the browser
+2. [Installation](02-installation.md) - The `hashtagcms/create-app` starter kit, or add it to a Laravel app; install from the terminal or the browser
 3. [Quick Start](03-quick-start.md) - First category, module and page
 - [Quick Reference](quick-reference.md) - One-page cheat sheet
 - [Feature List](features.md) - Everything HashtagCMS does

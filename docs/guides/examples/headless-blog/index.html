@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My headless blog</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; }
+    header { display: flex; justify-content: space-between; align-items: center; }
+    article { border-bottom: 1px solid #eee; padding: 1rem 0; }
+    a { color: #1d4ed8; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="site-title">Loading…</h1>
+    <select id="lang"></select>
+  </header>
+  <main id="app"></main>
+
+  <script>
+    // 1. Point these at your HashtagCMS install.
+    const API = 'http://localhost:8000/api/hashtagcms/public';
+    const SITE = 'YOUR-SITE-CONTEXT';   // Admin → Sites → the Context column
+    const BLOG = 'blog';                // the blog category's link rewrite
+
+    const app = document.getElementById('app');
+    const langSelect = document.getElementById('lang');
+    let lang = localStorage.getItem('lang') || '';
+
+    async function get(path, params = {}) {
+      const query = new URLSearchParams({ site: SITE, ...params });
+      if (lang) query.set('lang', lang);
+      const res = await fetch(`${API}/${path}?${query}`);
+      if (!res.ok) throw new Error(`${res.status} from ${path}`);
+      return res.json();
+    }
+
+    // 2. Site name and languages come from site-configs.
+    async function loadSite() {
+      const config = await get('configs/v1/site-configs');
+      document.getElementById('site-title').textContent = config.site.title || config.site.name;
+      langSelect.innerHTML = '';
+      for (const l of config.langs) {
+        langSelect.add(new Option(l.name, l.isoCode, false, l.isoCode === lang));
+      }
+      if (!lang) lang = langSelect.value;
+    }
+
+    // 3. The newest posts.
+    async function showList() {
+      const posts = await get('sites/v1/blog/latests', { category: BLOG, limit: 10 });
+      app.innerHTML = '';
+      for (const post of posts) {
+        const el = document.createElement('article');
+        el.innerHTML = '<h2><a></a></h2><small></small>';
+        el.querySelector('a').textContent = post.title;
+        el.querySelector('a').href = `#/${post.linkRewrite}`;
+        el.querySelector('small').textContent = `${post.author ?? ''} · ${post.createdAt}`;
+        app.append(el);
+      }
+      if (!posts.length) app.textContent = 'No posts yet.';
+    }
+
+    // 4. One post.
+    async function showPost(slug) {
+      const post = await get('sites/v1/blog/story', { category: BLOG, link_rewrite: slug });
+      app.innerHTML = '<p><a href="#/">← All posts</a></p><h2></h2><div class="body"></div>';
+      app.querySelector('h2').textContent = post.title;
+      app.querySelector('.body').innerHTML = post.pageContent; // HTML written by your editors in the admin
+    }
+
+    async function route() {
+      const slug = location.hash.replace(/^#\/?/, '');
+      try { slug ? await showPost(slug) : await showList(); }
+      catch (e) { app.textContent = 'Could not load: ' + e.message; }
+    }
+
+    langSelect.addEventListener('change', () => { lang = langSelect.value; localStorage.setItem('lang', lang); route(); });
+    window.addEventListener('hashchange', route);
+    loadSite().then(route);
+  </script>
+</body>
+</html>

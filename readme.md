@@ -89,10 +89,11 @@ details, and tells you to finish at `/install`.
 Once the admin exists the browser installer closes itself: `/install` redirects to the site. There are no default
 credentials; you sign in with the admin you created.
 
-Both ways also switch `app/Models/User.php` to extend `HashtagCms\User` when it is Laravel's stock model. If yours is
-customised, do it by hand: replace `use Illuminate\Foundation\Auth\User as Authenticatable;` with
-`use HashtagCms\User as Authenticatable;`. You may also want to remove Laravel's welcome route from `routes/web.php`,
-since HashtagCMS serves `/`.
+Both ways also switch `app/Models/User.php` to extend `HashtagCms\User` when it is Laravel's stock model, and comment
+out Laravel's welcome route in `routes/web.php`, since HashtagCMS serves `/`. When a file is customised or cannot be
+written, the install still finishes and its last step (the end of `cms:install`, or the browser installer's last page)
+says what to do by hand: replace `use Illuminate\Foundation\Auth\User as Authenticatable;` with
+`use HashtagCms\User as Authenticatable;`, and comment out the `view('welcome')` route.
 
 ### 4. Open it
 

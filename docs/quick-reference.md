@@ -4,6 +4,16 @@ Quick reference for the most commonly used features, commands, and functions.
 
 ## 🚀 Installation
 
+Starter kit (fastest; set the database in `.env` first):
+
+```bash
+composer create-project hashtagcms/create-app mysite
+cd mysite
+php artisan cms:install --admin-email=you@example.com
+```
+
+Or add it to a Laravel app:
+
 ```bash
 composer create-project laravel/laravel mysite
 cd mysite
@@ -11,7 +21,7 @@ composer require hashtagcms/hashtagcms
 php artisan cms:install
 ```
 
-Visit: `http://your-domain/install`
+Without `--admin-email`, finish at: `http://your-domain/install`
 
 ## 📁 Directory Structure
 

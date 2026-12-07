@@ -99,19 +99,19 @@ HashtagCMS provides a dedicated `CacheController` to manage keys via API. This i
 ### Endpoints
 
 1.  **List Keys**
-    *   `GET /api/hashtagcms/public/cache/v1/keys`
+    *   `GET /api/hashtagcms/private/cache/v1/keys`
     *   Query Param: `?pattern=*[api_]load_data*`
 
 2.  **Clear All**
-    *   `POST /api/hashtagcms/public/cache/v1/clear-all`
+    *   `POST /api/hashtagcms/private/cache/v1/clear-all`
 
 3.  **Clear Specific Key**
-    *   `POST /api/hashtagcms/public/cache/v1/clear-key`
+    *   `POST /api/hashtagcms/private/cache/v1/clear-key`
     *   Body: `{ "key": "[api_]load_data_..." }`
 
 4.  **Smart Clear (By Site)**
-    *   `POST /api/hashtagcms/public/cache/v1/clear-site-config`
-    *   `POST /api/hashtagcms/public/cache/v1/clear-load-data`
+    *   `POST /api/hashtagcms/private/cache/v1/clear-site-config`
+    *   `POST /api/hashtagcms/private/cache/v1/clear-load-data`
     *   *These endpoints automatically find and delete all keys matching the current site context.*
 
 ## Common Issues & Debugging

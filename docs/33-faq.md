@@ -27,12 +27,24 @@ Yes, HashtagCMS is released under the MIT license, which allows commercial use.
 
 ### How do I install HashtagCMS?
 
+The fastest way is the starter kit, a Laravel app with HashtagCMS already added. Set the database in `.env`, then:
+
+```bash
+composer create-project hashtagcms/create-app mysite
+cd mysite
+php artisan cms:install --admin-email=you@example.com
+```
+
+Or add it to a Laravel app (new or existing):
+
 ```bash
 composer create-project laravel/laravel mysite
 cd mysite
 composer require hashtagcms/hashtagcms
 php artisan cms:install
 ```
+
+Plain `cms:install` (no `--admin-email`) leaves the site details and your admin to the wizard at `/install`.
 
 See the [Installation Guide](02-installation.md) for detailed instructions.
 

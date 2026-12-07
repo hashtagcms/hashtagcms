@@ -40,8 +40,10 @@ Use `htcms_trans()` instead of Laravel's `trans()` to leverage CMS-managed trans
 ```
 
 ### Switching Languages
-The API automatically handles content selection based on the requested language.
+Every public API call takes the language as `lang` (or the `x-lang` header), by its ISO code:
 ```
-GET /api/v1/load-data?lang=es
+GET /api/hashtagcms/public/sites/v1/load-data?site=<context>&platform=web&category=blog&lang=es
 ```
-Returns all titles, content, and module data in Spanish. If a translation is missing, it falls back to the site's default language.
+It returns the titles, content and module data in Spanish. A language starts as a copy of the first language's
+content, so anything not translated yet shows that copied text. See the guide
+[A blog in two languages](guides/multi-language-blog.md).

@@ -107,13 +107,6 @@ class CmsInstall extends Command
                         }
                     }
 
-                    $userModel = \HashtagCms\Core\Utils\AppUserModel::useHashtagCmsUser();
-                    if ($userModel === 'updated') {
-                        $this->info('app/Models/User.php now extends HashtagCms\User.');
-                    } elseif ($userModel === 'manual') {
-                        $this->warn('Make app/Models/User.php extend HashtagCms\User: use HashtagCms\User as Authenticatable;');
-                    }
-
                     $this->finishOrShowInstallationInfo();
 
                 } elseif ($hasPropsTable) {
@@ -194,6 +187,19 @@ class CmsInstall extends Command
      * the command points to /install for that step. Either way works: the terminal, the browser, or both.
      */
     private function finishOrShowInstallationInfo(): void
+    {
+        $this->finishSite();
+
+        // Every install path ends here. The changes to the Laravel app never stop the install; what could not be
+        // done is printed last, so it is not lost in the output above.
+        $warnings = \HashtagCms\Core\Utils\HostAppSetup::apply();
+        foreach ($warnings as $warning) {
+            $this->newLine();
+            $this->warn($warning);
+        }
+    }
+
+    private function finishSite(): void
     {
         $email = trim((string) $this->option('admin-email'));
         if ($email === '') {

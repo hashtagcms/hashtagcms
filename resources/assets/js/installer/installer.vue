@@ -61,6 +61,10 @@
             </div>
             <div class="p-8">
                 <div class="text-gray-600 leading-relaxed" v-html="message"></div>
+                <div v-if="setupWarnings.length" class="mt-6 p-4 bg-yellow-50 border border-yellow-300 rounded-lg text-sm text-yellow-800" role="alert">
+                    <p class="font-bold mb-1">{{ setupWarnings.length === 1 ? 'One step left' : 'Steps left' }}</p>
+                    <p v-for="(warning, i) in setupWarnings" :key="i" class="mt-1">{{ warning }}</p>
+                </div>
             </div>
         </div>
 
@@ -225,6 +229,7 @@
     const saveURL      = "/install/save";
     const loading      = ref(false);
     const title        = ref('Congratulations!');
+    const setupWarnings = ref([]);
 
     // -----------------------------------------------------------------------
     // DB-setup progress state
@@ -381,6 +386,7 @@
                 } else {
                     isInstalled.value  = !!response.isInstalled;
                     siteInfo.value     = response.siteInfo;
+                    setupWarnings.value = response.setupWarnings || [];
                     showLoader(false);
                 }
             })

@@ -17,7 +17,7 @@ class AppUserModel
      */
     public static function useHashtagCmsUser(?string $path = null): string
     {
-        $path = $path ?? app_path('Models/User.php');
+        $path = $path ?? config('hashtagcms.host_app.user_model', app_path('Models/User.php'));
         $model = config('auth.providers.users.model');
         if ($model && ($model === \HashtagCms\User::class || (class_exists($model) && is_subclass_of($model, \HashtagCms\User::class)))) {
             return 'already';
@@ -33,6 +33,31 @@ class AppUserModel
             return 'manual';
         }
 
-        return file_put_contents($path, str_replace(self::STOCK_IMPORT, self::CMS_IMPORT, $source)) !== false ? 'updated' : 'manual';
+        return @file_put_contents($path, str_replace(self::STOCK_IMPORT, self::CMS_IMPORT, $source)) !== false ? 'updated' : 'manual';
+    }
+
+    /**
+     * Switch the model if it can be done, and never stop the install over it.
+     *
+     * @return string|null null when the model is fine, otherwise the warning to show at the end of the install
+     */
+    public static function switchOrWarning(?string $path = null): ?string
+    {
+        try {
+            $result = self::useHashtagCmsUser($path);
+        } catch (\Throwable $e) {
+            $result = 'manual';
+        }
+
+        return $result === 'manual' ? self::manualWarning() : null;
+    }
+
+    /** The manual step, spelled out, for when the installer could not change app/Models/User.php itself. */
+    public static function manualWarning(): string
+    {
+        return 'HashtagCMS could not change app/Models/User.php (it is customised, missing or not writable). '
+            . 'The admin will not load until you do this by hand: open app/Models/User.php and replace the line '
+            . '"' . self::STOCK_IMPORT . '" with "' . self::CMS_IMPORT . '". '
+            . 'If your User class extends another base class, make that class extend HashtagCms\\User instead.';
     }
 }

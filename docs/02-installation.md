@@ -30,6 +30,37 @@ Before installing HashtagCMS, ensure your system meets these requirements:
 
 ## Installation Steps
 
+### Fastest: the starter kit (hashtagcms/create-app)
+
+[hashtagcms/create-app](https://github.com/hashtagcms/create-app) is a Laravel app with HashtagCMS already added:
+
+```bash
+composer create-project hashtagcms/create-app my-site
+cd my-site
+```
+
+Set the database in `.env` (`mysql`, `mariadb`, `pgsql` or `sqlite`, as in step 3). Its `.env.example` is set up for
+the bundled Docker setup (`DB_HOST=db`), so change the host when your database runs elsewhere. Then install:
+
+```bash
+php artisan cms:install --admin-email=you@example.com
+```
+
+Or leave out `--admin-email` and finish at `/install` (see step 6).
+
+The kit already has `app/Models/User.php` extending `HashtagCms\User`, the Laravel welcome route turned off and the
+admin assets (admin-ui-kit 2.0.7) published, so you can skip steps 1, 2, 4 and 5.
+
+**With Docker:**
+
+```bash
+git clone https://github.com/hashtagcms/create-app.git my-site && cd my-site && cp .env.example .env && ./cms build
+```
+
+Then run `./cms artisan cms:install --admin-email=you@example.com`, or open `http://localhost:8081/install`.
+
+The steps below are for adding HashtagCMS to a Laravel app you already have, or to a fresh one.
+
 ### Step 1: Create a New Laravel Project
 
 ```bash
@@ -121,9 +152,11 @@ class User extends Authenticatable
 }
 ```
 
-### Step 5: Update Routes (Optional)
+### Step 5: Update Routes (usually automatic)
 
-Open `routes/web.php` and comment out the default welcome route:
+Both install ways in step 6 comment out Laravel's stock welcome route for you, and leave a `routes/web.php` you have
+changed alone. If the file is customised or cannot be written, the install still finishes and tells you at the end;
+then open `routes/web.php` and comment out the default welcome route:
 
 ```php
 /*
@@ -176,7 +209,7 @@ instead.
 > To remove the browser installer altogether (for example on servers installed from the terminal), call
 > `HashtagCms::disableInstallation()` in your `AppServiceProvider`.
 
-### Step 8: Access Admin Panel
+### Step 7: Access Admin Panel
 
 ```
 http://your-app-url/admin

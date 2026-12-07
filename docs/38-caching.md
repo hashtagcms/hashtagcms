@@ -51,7 +51,7 @@ The following public API endpoints are automatically cached:
 
 HashtagCMS provides specific endpoints to manage the cache programmatically via the `CacheController`.
 
-> **Note**: All cache management endpoints are **protected** by `auth:sanctum` and `EnsureAdminApiAccess`. Only authenticated **Admin/Staff** users can access them (`Visitor` tokens receive `403 Forbidden`). `POST` is preferred for all `clear-*` endpoints (`GET` is retained for backwards compatibility).
+> **Note**: All cache management endpoints are **protected** by `auth:sanctum` and `EnsureAdminApiAccess`. Only authenticated **Admin/Staff** users can access them (`Visitor` tokens receive `403 Forbidden`). The `clear-*` endpoints accept `POST` only (a `GET` could be fired by an image tag or a link preview).
 
 ### Authentication
 **Sanctum Token (Admin/Staff Required)**

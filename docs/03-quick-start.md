@@ -2,6 +2,10 @@
 
 This guide will help you get started with HashtagCMS quickly by walking through common tasks.
 
+Not installed yet? The fastest way is the starter kit: `composer create-project hashtagcms/create-app mysite`, set
+the database in `.env`, then `php artisan cms:install --admin-email=you@example.com`. See the
+[Installation Guide](02-installation.md) for the other ways.
+
 ## First Login
 
 After installation, access the admin panel:

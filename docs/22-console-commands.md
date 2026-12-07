@@ -23,7 +23,9 @@ php artisan cms:install            # then open /install for the site details and
 - Runs the packages' own migrations, which may need that data
 - Fires `HashtagCms\Events\HashtagCmsInstalled`, so packages add their admin modules and permissions
 - Publishes assets, frontend views and admin views
-- Switches `app/Models/User.php` to `HashtagCms\User` when it is Laravel's stock model
+- Switches `app/Models/User.php` to `HashtagCms\User` when it is Laravel's stock model, and comments out Laravel's
+  stock welcome route in `routes/web.php`. Either change is skipped for a customised or read-only file: the install
+  still finishes, and the manual step is printed last
 - With `--admin-email`: sets the admin (user 1), the site's name, title, domain and context, and marks the site
   installed, which closes the browser installer. On a site whose tables are in but which is not configured yet, it
   does only this step.
