@@ -34,6 +34,22 @@ trait CommonLogic
             'name' => 'required|max:255|string',
             'email' => 'required|max:255|email',
             'comment' => 'required|string',
+            // A comment always belongs to a category (and optionally to a page in it): say so up front
+            // instead of failing at insert time with "could not be posted".
+            'category_id' => 'required|integer',
+            'page_id' => 'nullable|integer',
+            'parent_id' => 'nullable|integer',
+        ];
+    }
+
+    /** Messages for {@see getCommentRules()}. */
+    public function getCommentMessages(): array
+    {
+        return [
+            'category_id.required' => 'category_id is required: a comment belongs to a category (and optionally a page in it).',
+            'category_id.integer' => 'category_id must be a number.',
+            'page_id.integer' => 'page_id must be a number.',
+            'parent_id.integer' => 'parent_id must be a number.',
         ];
     }
 
@@ -55,9 +71,9 @@ trait CommonLogic
      * @param array $rules
      * @return \Illuminate\Contracts\Validation\Validator
      */
-    public function validateData(array $data, array $rules): \Illuminate\Contracts\Validation\Validator
+    public function validateData(array $data, array $rules, array $messages = []): \Illuminate\Contracts\Validation\Validator
     {
-        return Validator::make($data, $rules);
+        return Validator::make($data, $rules, $messages);
     }
 
     /**
@@ -134,7 +150,8 @@ trait CommonLogic
             Subscriber::create($saveData);
             return ['success' => true, 'message' => 'Thank you.'];
         } else {
-            return ['success' => true, 'message' => 'You are already subscribed with us.'];
+            // The same answer as a new subscription, so the form doesn't tell anyone which emails are on the list.
+            return ['success' => true, 'message' => 'Thank you.'];
         }
     }
 

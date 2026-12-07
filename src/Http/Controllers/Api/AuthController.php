@@ -37,7 +37,8 @@ class AuthController extends ApiBaseController
 
         $token = $this->createAccessToken($user);
 
-        return response(['user' => $user, 'token' => $token])
+        // Same user shape as login and me (camelCase UserResource).
+        return response(['user' => new UserResource($user), 'token' => $token])
             ->setStatusCode(200);
 
     }

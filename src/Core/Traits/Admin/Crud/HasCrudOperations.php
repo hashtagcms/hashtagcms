@@ -156,6 +156,11 @@ trait HasCrudOperations
 
         $isDeleted = $source->delete();
         $array = ['id' => $id, 'success' => $isDeleted, 'source' => $source];
+        if (! $isDeleted) {
+            // A model can refuse its own delete (a deleting listener returned false), e.g. a system site property.
+            $array['message'] = ['status' => 400, 'title' => 'Not deleted',
+                'message' => 'This record is used by HashtagCMS itself and cannot be deleted.'];
+        }
 
         //Logging
         try {

@@ -40,7 +40,7 @@
 
     @include($lottieFile)
     {!! $layoutManager->getBodyContent() !!}
-    <form id="logout-form" action="/login/doLogout" method="POST" style="display: none;">
+    <form id="logout-form" action="{{htcms_get_path('logout')}}" method="POST" style="display: none;">
         @csrf
         <input type="submit" value="Logout">
     </form>

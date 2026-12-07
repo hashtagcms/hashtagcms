@@ -95,7 +95,7 @@ class ProfileController extends FrontendBaseController
             'father_name' => 'nullable|max:255|string',
             'mother_name' => 'nullable|max:255|string',
             'mobile' => 'required|max:50|string',
-            'date_of_birth' => 'nullable',
+            'date_of_birth' => 'nullable|date',
             'gender' => 'nullable|max:20|string',
         ];
 
@@ -113,11 +113,13 @@ class ProfileController extends FrontendBaseController
         $data = $request->all();
 
         //create profile
-        $profile['father_name'] = $data['father_name'];
-        $profile['mother_name'] = $data['mother_name'];
+        $profile['father_name'] = $data['father_name'] ?? null;
+        $profile['mother_name'] = $data['mother_name'] ?? null;
         $profile['mobile'] = $data['mobile'];
-        $profile['date_of_birth'] = date('Y-m-d', strtotime($data['date_of_birth']));
-        $profile['gender'] = $data['gender'];
+        // An empty date stays empty (strtotime('') used to store 1970-01-01).
+        $dob = trim((string) ($data['date_of_birth'] ?? ''));
+        $profile['date_of_birth'] = ($dob !== '' && strtotime($dob) !== false) ? date('Y-m-d', strtotime($dob)) : null;
+        $profile['gender'] = $data['gender'] ?? null;
 
         if ($user->profile == null || $user->profile()->count() == 0) {
             $user->profile()->create($profile);

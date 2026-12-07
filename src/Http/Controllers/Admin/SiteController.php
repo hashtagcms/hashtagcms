@@ -356,15 +356,25 @@ class SiteController extends BaseAdminController
         }
 
         $data = ($byPrams == null) ? request()->all() : $byPrams;
-        $site_id = $data['site_id'];
+        $site_id = $data['site_id'] ?? null;
+        // "platform" and "platforms" both work (the Settings page and API callers have sent either).
+        $key = \Illuminate\Support\Str::plural(strtolower(trim((string) ($data['key'] ?? ''))));
+        $ids = $data['ids'] ?? [];
+        $action = (string) ($data['action'] ?? '');
+        // The site's many-to-many settings the Settings page manages.
+        $keys = ['platforms', 'hooks', 'languages', 'zones', 'countries', 'currencies'];
+        if (empty($site_id) || ! in_array($key, $keys, true) || ! is_array($ids) || ! in_array($action, ['add', 'remove'], true)) {
+            return response()->json(['status' => 422,
+                'message' => 'site_id, ids, action (add or remove) and key (' . implode(', ', $keys) . ') are required.'], 422);
+        }
         if ($denied = $this->siteAccessDenied($site_id)) {
             return $denied;
         }
-        $key = $data['key'];
-        $ids = $data['ids'];
-        $action = $data['action'];
 
         $site = Site::find($site_id);
+        if ($site === null) {
+            return response()->json(['status' => 404, 'message' => 'Site not found.'], 404);
+        }
 
         if ($action === 'add') {
             $site->attachThings($key, $ids);
@@ -429,12 +439,15 @@ class SiteController extends BaseAdminController
         }
         $data = request()->all();
 
-        $site_id = $data['site_id'];
+        $site_id = $data['site_id'] ?? null;
+        $ids = $data['ids'] ?? [];
+        $removeWhat = (string) ($data['type'] ?? '');
+        if (empty($site_id) || $removeWhat === '' || ! is_array($ids)) {
+            return response()->json(['status' => 422, 'message' => 'site_id, ids and type are required.'], 422);
+        }
         if ($denied = $this->siteAccessDenied($site_id)) {
             return $denied;
         }
-        $ids = $data['ids'];
-        $removeWhat = $data['type'];
         //To make it more readable - let use switch.
 
         $withData = [];
@@ -465,7 +478,37 @@ class SiteController extends BaseAdminController
                 break;
         }
 
-        $rData['deleted'] = $source::withoutGlobalScopes()->find($ids)->each->forceDelete();
+        if (! isset($source)) {
+            return response()->json(['status' => 422, 'message' => 'Unknown type: ' . $removeWhat], 422);
+        }
+
+        // Only this site's records, and never the ones the site cannot run without: its default category and
+        // theme, and the system site properties (site_installed). The browser asks before it sends this.
+        $site = Site::withoutGlobalScopes()->find($site_id);
+        $protected = [];
+        if ($source === Category::class && $site) {
+            $protected = array_filter([(int) $site->category_id]);
+        } elseif ($source === Theme::class && $site) {
+            $protected = array_filter([(int) $site->theme_id]);
+        }
+
+        $deleted = [];
+        $skipped = [];
+        $rows = $source::withoutGlobalScopes()->whereIn('id', (array) $ids)->where('site_id', '=', $site_id)->get();
+        foreach ($rows as $row) {
+            $isSystem = $row instanceof SiteProp && $row->isSystem();
+            if ($isSystem || in_array((int) $row->id, $protected, true)) {
+                $skipped[] = ['id' => $row->id, 'reason' => $isSystem
+                    ? 'Used by HashtagCMS itself.'
+                    : 'It is the site\'s default ' . ($source === Theme::class ? 'theme' : 'category') . '.'];
+                continue;
+            }
+            if ($row->forceDelete()) {
+                $deleted[] = $row;
+            }
+        }
+        $rData['deleted'] = $deleted;
+        $rData['skipped'] = $skipped;
         $rData['siteData'] = $source::with($withData)->withoutGlobalScopes()->where('site_id', '=', $site_id)->get(); //get fresh one
 
         // Clear cache

@@ -307,10 +307,13 @@ class CmsmoduleController extends BaseAdminController
     public function getFields()
     {
 
-        $data = request()->all();
+        $table = (string) request()->input('table', '');
+        if ($table === '' || ! \Illuminate\Support\Facades\Schema::hasTable($table)) {
+            return response()->json(['status' => 422, 'message' => 'A valid table is required.'], 422);
+        }
         $source = new $this->dataSource;
 
-        return $source->getFieldsName($data['table']);
+        return $source->getFieldsName($table);
     }
 
     /**
@@ -319,9 +322,12 @@ class CmsmoduleController extends BaseAdminController
     public function isControllerExists($name = '')
     {
 
-        $request = request()->all();
+        $name = (string) request()->input('name', $name);
+        if ($name === '') {
+            return response()->json(['status' => 422, 'message' => 'name is required.'], 422);
+        }
 
-        echo $this->isExists($request['name'], true);
+        echo $this->isExists($name, true);
 
     }
 

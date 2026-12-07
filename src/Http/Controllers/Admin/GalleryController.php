@@ -138,8 +138,9 @@ class GalleryController extends BaseAdminController
      *
      * @return mixed
      */
-    public function searchImages($tag)
+    public function searchImages($tag = null)
     {
+        $tag = (string) ($tag ?? request()->input('q', request()->input('tag', '')));
         return $this->dataSource::with($this->dataWith)->whereHas('tag', function ($q) use ($tag) {
             $q->where('name', 'like', '%'.$tag.'%');
         })->get();

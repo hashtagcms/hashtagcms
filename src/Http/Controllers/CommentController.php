@@ -30,10 +30,7 @@ class CommentController extends FrontendBaseController
     public function saveComment(Request $request)
     {
 
-        $rules = ['name' => 'required|max:255|string',
-            'email' => 'required|max:255|email',
-            'comment' => 'required|string'];
-        $validator = Validator::make($request->all(), $rules);
+        $validator = Validator::make($request->all(), $this->getCommentRules(), $this->getCommentMessages());
         //If error
         if ($validator->fails()) {
 

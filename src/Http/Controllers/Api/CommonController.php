@@ -126,7 +126,7 @@ class CommonController extends ApiBaseController
     public function comment(Request $request)
     {
         $data = $request->all();
-        $validator = $this->validateData($data, $this->getCommentRules());
+        $validator = $this->validateData($data, $this->getCommentRules(), $this->getCommentMessages());
         if ($validator->fails()) {
             return response()->json(['success' => false, 'message' => $validator->getMessageBag()->toArray()], Response::HTTP_BAD_REQUEST);
         }

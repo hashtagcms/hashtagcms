@@ -52,14 +52,7 @@ class InfoLoader
      */
     public function isSiteInstalled(): bool
     {
-        try {
-            $siteProp = SiteProp::where('name', '=', 'site_installed')->first();
-        } catch (\Illuminate\Database\QueryException $e) {
-            // Tables not migrated yet (fresh database): not installed, so the frontend points to /install.
-            return false;
-        }
-
-        return $siteProp ? $siteProp['value'] == 1 : false;
+        return \HashtagCms\Core\Installer\InstallState::isInstalled();
     }
 
     /**
@@ -70,7 +63,16 @@ class InfoLoader
         // The site on this domain wins; the context (the CONTEXT fallback) only when no site has the domain. One
         // query with OR returned whichever matching site had the lowest id, so a second site on its own domain
         // could be served as site 1 when CONTEXT named site 1.
-        $domains = array_values(array_unique(array_filter([$domain, $fullDomain], fn ($d) => $d !== '')));
+        // Sites store the domain as "example.com", "https://example.com" or, in development, "127.0.0.1:8000": match
+        // all three spellings (host:port was never matched, so every page answered 404).
+        $hostPort = '';
+        if ($fullDomain !== '') {
+            $parts = parse_url($fullDomain);
+            if (! empty($parts['host']) && ! empty($parts['port'])) {
+                $hostPort = $parts['host'] . ':' . $parts['port'];
+            }
+        }
+        $domains = array_values(array_unique(array_filter([$domain, $fullDomain, $hostPort], fn ($d) => $d !== '')));
         if ($domains !== []) {
             $siteInfo = Site::whereIn('domain', $domains)->with(['platform', 'language'])->first();
             if ($siteInfo !== null) {

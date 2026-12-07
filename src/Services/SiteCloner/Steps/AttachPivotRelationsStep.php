@@ -70,7 +70,7 @@ class AttachPivotRelationsStep
         $controller = app(SiteController::class);
         $res = $controller->saveSettings($attach);
 
-        $success = !empty($res) && $res['isSaved'];
+        $success = is_array($res) && !empty($res['isSaved']);
         $message = $success
             ? Str::title($item) . ' copied'
             : "Unable to copy {$item}";

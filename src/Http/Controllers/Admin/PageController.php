@@ -70,8 +70,11 @@ class PageController extends BaseAdminController
     {
 
         $data = $request->all();
-        $content_type = $data['content_type'];
-        $category_id = $data['category_id'];
+        $content_type = $data['content_type'] ?? null;
+        $category_id = $data['category_id'] ?? null;
+        if (empty($content_type) || empty($category_id)) {
+            return response()->json(['status' => 422, 'message' => 'content_type and category_id are required.'], 422);
+        }
 
         $where = [['content_type', '=', $content_type],
             ['category_id', '=', $category_id],

@@ -77,11 +77,14 @@
                             title="{{__('hashtagcms::links.profile')}}">
                             <i aria-hidden="true" class="fa fa-user text-base"></i>
                         </a>
-                        <a href="{{htcms_get_path('logout')}}"
-                            class="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-all"
-                            title="{{__('hashtagcms::links.logout')}}">
-                            <i aria-hidden="true" class="fa fa-sign-out text-base"></i>
-                        </a>
+                        <form method="POST" action="{{htcms_get_path('logout')}}" class="inline-flex m-0">
+                            @csrf
+                            <button type="submit"
+                                class="w-9 h-9 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-all"
+                                title="{{__('hashtagcms::links.logout')}}" aria-label="{{__('hashtagcms::links.logout')}}">
+                                <i aria-hidden="true" class="fa fa-sign-out text-base"></i>
+                            </button>
+                        </form>
                     </div>
                 @endauth
 

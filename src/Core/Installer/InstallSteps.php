@@ -37,6 +37,9 @@ class InstallSteps
     /** Creates the core tables. With $fresh every table is dropped first. */
     public function migrateCore(bool $fresh = false): void
     {
+        if ($fresh) {
+            InstallState::clearMarker();
+        }
         $this->call($fresh ? 'migrate:fresh' : 'migrate', [
             '--path' => self::coreMigrationPaths(),
             '--realpath' => true,
@@ -66,8 +69,10 @@ class InstallSteps
     public function configureSite(array $data): bool
     {
         return DB::transaction(function () use ($data) {
-            $siteInstalled = SiteProp::where('name', '=', 'site_installed')->lockForUpdate()->first();
-            if ($siteInstalled !== null && (string) $siteInstalled->value === '1') {
+            $siteInstalled = SiteProp::withoutGlobalScopes()->where('name', '=', 'site_installed')->lockForUpdate()->first();
+            // InstallState also says "installed" when the site_installed row was deleted on a live site, so a lost
+            // row can never reopen the installer to reset the admin.
+            if (InstallState::isInstalled()) {
                 return false;
             }
 
@@ -91,7 +96,12 @@ class InstallSteps
             if ($siteInstalled) {
                 $siteInstalled->value = 1;
                 $siteInstalled->save();
+            } else {
+                SiteProp::withoutGlobalScopes()->create([
+                    'site_id' => 1, 'platform_id' => 1, 'name' => 'site_installed', 'value' => '1', 'is_public' => 0,
+                ]);
             }
+            InstallState::markInstalled();
 
             return true;
         });

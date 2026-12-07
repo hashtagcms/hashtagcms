@@ -105,7 +105,8 @@ class AuthorController extends BaseAdminController
         $rules = [
             'email' => ['required', 'email', 'max:255', Rule::unique('users')->whereNull('deleted_at')->ignore($request->input('id', 0))],
             'name' => 'required|max:255|string',
-            'password' => 'nullable|max:255|string',
+            // A new author needs a password; on edit an empty password leaves the current one unchanged.
+            'password' => (($request->input('actionPerformed') === 'edit' || (int) $request->input('id', 0) > 0) ? 'nullable' : 'required') . '|max:255|string',
             'facebook_user_id' => 'nullable|max:255|string',
             'google_user_id' => 'nullable|max:255|string',
             'remember_token' => 'nullable|max:100|string',

@@ -15,41 +15,31 @@ class DashboardController extends BaseAdminController
         if (! $this->checkPolicy('read')) {
             return htcms_admin_view('common.error', Message::getReadError());
         }
-        $cCount = Contact::today()->count();
-        $contactToday = ($cCount > 0) ? " ( $cCount <span class='new'>new</span> )" : '';
-
-        $sCount = Subscriber::today()->count();
-        $subscriberToday = ($sCount > 0) ? " ( $sCount <span class='new'>new</span> )" : '';
-
-        $commentsCount = Comment::today()->count();
-        $commentsToday = ($commentsCount > 0) ? " ( $commentsCount <span class='new'>new</span> )" : '';
-
         $topPageLimit = htcms_admin_config('chartPages', true);
 
         $graphData['categories'] = Category::getReadCounts($topPageLimit);
         $graphData['pages'] = Category::getContentReadCounts($topPageLimit);
 
-        $dashboardData = [
-            [
-                'label' => 'Contacts '.$contactToday,
-                'total' => Contact::where('site_id', htcms_get_siteId_for_admin())->count(),
-                'icon' => 'fa fa-telegram',
-                'link' => 'contact',
-            ],
-            [
-                'label' => 'Subscribers '.$subscriberToday,
-                'total' => Subscriber::where('site_id', htcms_get_siteId_for_admin())->count(),
-                'icon' => 'fa fa-handshake-o',
-                'link' => 'subscriber',
-            ],
-            [
-                'label' => 'Comments '.$commentsToday,
-                'total' => Comment::where('site_id', htcms_get_siteId_for_admin())->count(),
-                'icon' => 'fa fa-comments-o',
-                'link' => 'comment',
-            ],
-
+        // Show a tile only to users who can open that module: the counts are data, and the links would 403.
+        $siteId = htcms_get_siteId_for_admin();
+        $tiles = [
+            ['module' => 'contact', 'model' => Contact::class, 'label' => 'Contacts', 'icon' => 'fa fa-telegram'],
+            ['module' => 'subscriber', 'model' => Subscriber::class, 'label' => 'Subscribers', 'icon' => 'fa fa-handshake-o'],
+            ['module' => 'comment', 'model' => Comment::class, 'label' => 'Comments', 'icon' => 'fa fa-comments-o'],
         ];
+        $dashboardData = [];
+        foreach ($tiles as $tile) {
+            if (! $this->checkPolicy('read', null, $tile['module'])) {
+                continue;
+            }
+            $todayCount = $tile['model']::today()->where('site_id', $siteId)->count();
+            $dashboardData[] = [
+                'label' => $tile['label'].(($todayCount > 0) ? " ( $todayCount <span class='new'>new</span> )" : ''),
+                'total' => $tile['model']::where('site_id', $siteId)->count(),
+                'icon' => $tile['icon'],
+                'link' => $tile['module'],
+            ];
+        }
         $data['data'] = $dashboardData;
         $data['graphData'] = json_encode($graphData);
 

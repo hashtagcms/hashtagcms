@@ -20,6 +20,19 @@ class SiteProp extends AdminBaseModel
 
         parent::boot();
         static::addGlobalScope(new SiteScope);
+
+        // System properties the CMS itself depends on cannot be deleted from the admin.
+        static::deleting(function (SiteProp $prop) {
+            return ! $prop->isSystem();
+        });
+    }
+
+    /** Names of the properties the CMS manages itself (deleting site_installed would reopen the installer). */
+    public const SYSTEM_PROPS = ['site_installed'];
+
+    public function isSystem(): bool
+    {
+        return in_array((string) $this->name, self::SYSTEM_PROPS, true);
     }
 
     /**

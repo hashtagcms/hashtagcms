@@ -87,6 +87,29 @@ class LogoutController extends FrontendBaseController
      */
     public function index(Request $request)
     {
+        // Logging out changes state, so it needs a POST with the CSRF token (checked by the web middleware).
+        // A plain GET (a link, an <img> on another site) no longer logs anyone out.
+        if (! $request->isMethod('post')) {
+            if (! $this->guard()->check()) {
+                return redirect(htcms_get_path('/'));
+            }
+
+            // Older themes link to /logout with a plain GET: show one button that POSTs. No auto-submit,
+            // or a link from another site could still log people out.
+            $action = e(htcms_get_path('logout'));
+            $token = e(csrf_token());
+            $title = e(__('hashtagcms::links.logout'));
+
+            return response(<<<HTML
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>{$title}</title></head>
+<body style="font-family:system-ui,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0">
+<form method="POST" action="{$action}"><input type="hidden" name="_token" value="{$token}">
+<button type="submit" style="font-size:1rem;padding:.6rem 1.4rem;cursor:pointer">{$title}</button></form>
+</body></html>
+HTML);
+        }
+
         return $this->logout($request);
     }
 }

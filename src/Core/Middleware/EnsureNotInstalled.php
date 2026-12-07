@@ -63,17 +63,6 @@ class EnsureNotInstalled
      */
     protected function isSiteInstalled(): bool
     {
-        try {
-            if (!Schema::hasTable('site_props')) {
-                return false;
-            }
-
-            $prop = SiteProp::where('name', '=', 'site_installed')->first();
-
-            return $prop !== null && (string) $prop->value === '1';
-        } catch (\Throwable $e) {
-            // Database not yet migrated or unavailable — allow installer to proceed.
-            return false;
-        }
+        return \HashtagCms\Core\Installer\InstallState::isInstalled();
     }
 }

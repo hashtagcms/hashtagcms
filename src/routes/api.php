@@ -177,3 +177,28 @@ Route::middleware(['api', 'auth:sanctum'])->prefix($prefix . '/user')->group(fun
     Route::post('v1/logout', [AuthController::class, 'logout']);
 
 });
+
+/**
+ * Anything else under the API prefix answers JSON: 405 when the path exists for another method (e.g. a GET on a
+ * POST-only cache route), else 404. Without this, the frontend's catch-all answered with an HTML page.
+ */
+Route::any($prefix . '/{any}', function (\Illuminate\Http\Request $request) use ($prefix) {
+    $allowed = [];
+    foreach (Route::getRoutes() as $route) {
+        if (str_contains($route->uri(), '{any}') || ! str_starts_with($route->uri(), trim($prefix, '/') . '/')) {
+            continue;
+        }
+        foreach (array_diff($route->methods(), ['HEAD']) as $method) {
+            if ($route->matches(\Illuminate\Http\Request::create($request->getPathInfo(), $method), false)) {
+                $allowed[] = $method;
+            }
+        }
+    }
+    $allowed = array_values(array_unique($allowed));
+    if ($allowed !== []) {
+        return response()->json(['message' => 'Method not allowed. Use ' . implode(', ', $allowed) . '.', 'status' => 405], 405)
+            ->header('Allow', implode(', ', $allowed));
+    }
+
+    return response()->json(['message' => 'Not found.', 'status' => 404], 404);
+})->where('any', '.*')->middleware('api');

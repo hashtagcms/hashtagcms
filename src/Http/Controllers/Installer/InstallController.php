@@ -27,8 +27,9 @@ class InstallController extends Controller
      */
     public function index(Request $request)
     {
-        // If the DB hasn't been migrated yet, skip the model queries entirely.
-        if (! $this->tablesExist()) {
+        // If the DB hasn't been migrated (or migrated but not seeded, e.g. after "php artisan migrate"), the browser
+        // runs the setup steps first.
+        if (! $this->tablesExist() || Site::find(1) === null) {
             return view('hashtagcms::installer/index', [
                 'siteInfo'     => (object) ['context' => Str::uuid(), 'domain' => '', 'name' => '', 'lang' => null],
                 'isInstalled'  => false,
@@ -272,8 +273,6 @@ class InstallController extends Controller
      */
     private function isInstalled(): bool
     {
-        $siteInstalled = SiteProp::where('name', '=', 'site_installed')->first();
-
-        return ($siteInstalled !== null && (string) $siteInstalled->value === '1');
+        return \HashtagCms\Core\Installer\InstallState::isInstalled();
     }
 }

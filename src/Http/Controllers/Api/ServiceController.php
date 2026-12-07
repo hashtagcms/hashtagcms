@@ -24,19 +24,65 @@ class ServiceController extends ApiBaseController
     }
 
     /**
-     * Placeholder for load-module endpoint
+     * One module of a page: GET service/v1/load-module?site=&lang=&platform=&category=&name=<module alias>.
+     * Answers {"meta": ..., "module": {...}} with the module and its data, as load-data-mobile has it.
      */
-    public function loadModule(): array
+    public function loadModule(Request $request): array|JsonResponse
     {
-        return ['result' => 'will be available in later version'];
+        $name = (string) $request->input('name', '');
+        if ($name === '') {
+            return response()->json(['message' => 'Module alias is missing', 'status' => 400], 400);
+        }
+        $data = $this->loadDataMobile($request);
+        if ($data instanceof JsonResponse) {
+            return $data;
+        }
+        $theme = $data['meta']['theme'] ?? [];
+        $modules = $theme['modules'] ?? [];
+        foreach ($theme['hooks'] ?? [] as $hook) {
+            $modules = array_merge($modules, $hook['modules'] ?? []);
+        }
+        foreach ($modules as $module) {
+            $module = (array) $module;
+            if (($module['alias'] ?? null) === $name) {
+                return ['meta' => $this->metaWithoutTheme($data['meta']), 'module' => $module];
+            }
+        }
+
+        return response()->json(['message' => 'Could not find the module alias', 'status' => 404], 404);
     }
 
     /**
-     * Placeholder for load-hook endpoint
+     * One hook of a page with its modules: GET service/v1/load-hook?site=&lang=&platform=&category=&name=<hook alias>.
      */
-    public function loadHook(): array
+    public function loadHook(Request $request): array|JsonResponse
     {
-        return ['result' => 'will be available in later version'];
+        $name = (string) $request->input('name', '');
+        if ($name === '') {
+            return response()->json(['message' => 'Hook alias is missing', 'status' => 400], 400);
+        }
+        $data = $this->loadDataMobile($request);
+        if ($data instanceof JsonResponse) {
+            return $data;
+        }
+        foreach ($data['meta']['theme']['hooks'] ?? [] as $hook) {
+            $hook = (array) $hook;
+            if (($hook['alias'] ?? null) === $name) {
+                return ['meta' => $this->metaWithoutTheme($data['meta']), 'hook' => $hook];
+            }
+        }
+
+        return response()->json(['message' => 'Could not find the hook alias', 'status' => 404], 404);
+    }
+
+    /** The page's meta without the theme's hooks and modules, which the answer already narrows to one. */
+    private function metaWithoutTheme(array $meta): array
+    {
+        if (isset($meta['theme']) && is_array($meta['theme'])) {
+            unset($meta['theme']['hooks'], $meta['theme']['modules']);
+        }
+
+        return $meta;
     }
 
     /**

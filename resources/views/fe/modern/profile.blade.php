@@ -75,11 +75,11 @@
                                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                         <div class="space-y-2">
                                             <label for="father_name" class="block text-xs font-bold text-slate-700 tracking-wide uppercase">{{ htcms_trans('hashtagcms::messages.father_name') }}</label>
-                                            <input type="text" required class="w-full px-4 py-3 rounded-lg border border-slate-200 focus:ring-4 focus:ring-blue-50 focus:border-blue-500 outline-none transition-all text-sm" id="father_name" name="father_name" placeholder="{{ htcms_trans('hashtagcms::messages.father_name') }}" value="{{$profile['father_name'] ?? ''}}">
+                                            <input type="text" class="w-full px-4 py-3 rounded-lg border border-slate-200 focus:ring-4 focus:ring-blue-50 focus:border-blue-500 outline-none transition-all text-sm" id="father_name" name="father_name" placeholder="{{ htcms_trans('hashtagcms::messages.father_name') }}" value="{{$profile['father_name'] ?? ''}}">
                                         </div>
                                         <div class="space-y-2">
                                             <label for="mother_name" class="block text-xs font-bold text-slate-700 tracking-wide uppercase">{{ htcms_trans('hashtagcms::messages.mother_name') }}</label>
-                                            <input type="text" required class="w-full px-4 py-3 rounded-lg border border-slate-200 focus:ring-4 focus:ring-blue-50 focus:border-blue-500 outline-none transition-all text-sm" id="mother_name" name="mother_name" placeholder="{{ htcms_trans('hashtagcms::messages.mother_name') }}" value="{{$profile['mother_name'] ?? ''}}">
+                                            <input type="text" class="w-full px-4 py-3 rounded-lg border border-slate-200 focus:ring-4 focus:ring-blue-50 focus:border-blue-500 outline-none transition-all text-sm" id="mother_name" name="mother_name" placeholder="{{ htcms_trans('hashtagcms::messages.mother_name') }}" value="{{$profile['mother_name'] ?? ''}}">
                                         </div>
                                     </div>
                                 </div>
@@ -99,14 +99,14 @@
                                         </div>
                                         <div class="space-y-2">
                                             <label for="date_of_birth" class="block text-xs font-bold text-slate-700 tracking-wide uppercase">{{ htcms_trans('hashtagcms::messages.date_of_birth') }}</label>
-                                            <input type="date" required class="w-full px-4 py-3 rounded-lg border border-slate-200 focus:ring-4 focus:ring-blue-50 focus:border-blue-500 outline-none transition-all text-sm" id="date_of_birth" name="date_of_birth" value="{{$profile['date_of_birth'] ?? ''}}">
+                                            <input type="date" class="w-full px-4 py-3 rounded-lg border border-slate-200 focus:ring-4 focus:ring-blue-50 focus:border-blue-500 outline-none transition-all text-sm" id="date_of_birth" name="date_of_birth" value="{{$profile['date_of_birth'] ?? ''}}">
                                         </div>
                                     </div>
 
                                     <div class="space-y-2">
                                         <label for="gender" class="block text-xs font-bold text-slate-700 tracking-wide uppercase">{{ htcms_trans('hashtagcms::messages.gender') }}</label>
                                         <div class="relative">
-                                            {!! FormHelper::select('gender', $genders, array('class'=>'w-full px-4 py-3 rounded-lg border border-slate-200 focus:ring-4 focus:ring-blue-50 focus:border-blue-500 outline-none transition-all appearance-none bg-white text-sm', 'required'=>'required'), $profile['gender'] ?? '', 'plain_array') !!}
+                                            {!! FormHelper::select('gender', $genders, array('class'=>'w-full px-4 py-3 rounded-lg border border-slate-200 focus:ring-4 focus:ring-blue-50 focus:border-blue-500 outline-none transition-all appearance-none bg-white text-sm'), $profile['gender'] ?? '', 'plain_array') !!}
                                             <div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
                                                 <i class="fa fa-chevron-down text-[10px]"></i>
                                             </div>
