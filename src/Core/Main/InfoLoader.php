@@ -101,7 +101,7 @@ class InfoLoader
         if (Site::query()->count() === 1) {
             $only = Site::with(['platform', 'language'])->first();
             $name = $domain !== '' ? $domain : $fullDomain;
-            if (cache()->add('htcms_only_site_warned_'.md5($name), 1, 3600)) {
+            if (cache()->add('htcms_only_site_warned_'.hash('xxh128', $name), 1, 3600)) {
                 logger()->warning("No site has the domain '$name'; serving the only site ({$only->context}). Set the "
                     ."site's domain, or map the host in config('hashtagcms.domains').");
             }

@@ -10,6 +10,23 @@ use HashtagCms\Core\Utils\RedisCacheManager;
 use HashtagCms\Core\Utils\CacheKeys;
 use Illuminate\Support\Facades\Cache;
 
+/**
+ * Columns of the sites table (for static analysis and IDEs).
+ *
+ * @property int $id
+ * @property string $name
+ * @property int|null $category_id
+ * @property int|null $theme_id
+ * @property int|null $platform_id
+ * @property int|null $lang_id
+ * @property int|null $country_id
+ * @property int|null $currency_id
+ * @property int|null $under_maintenance
+ * @property string $domain
+ * @property string $context
+ * @property string|null $favicon
+ * @property int|null $lang_count
+ */
 class Site extends AdminBaseModel
 {
     protected $guarded = [];

@@ -75,21 +75,8 @@ class HomepageController extends BaseAdminController
             return htcms_admin_view('common.error', Message::getReadError()); 
         }
 
-        $site = Site::find(htcms_get_siteId_for_admin()); 
+        $site = Site::find(htcms_get_siteId_for_admin());
 
-        $categoryInfo = Category::find($site->category_id);
-
-        if ($categoryInfo != null) {
-            $themeInfo = Theme::find($categoryInfo->theme_id);
-
-            $viewData['siteInfo'] = $site;
-            $viewData['categoryInfo'] = $categoryInfo;
-            $viewData['themeInfo'] = $themeInfo;
-            $viewData['categoryModules'] = Category::getModules($site->category_id);
-            $viewData['allModules'] = Module::all();
-            $viewData['user_rights'] = $this->getUserRights();
-        }
-            
         $site_id    = htcms_get_siteId_for_admin();
         $category_id = (isset($site->category_id) && $site->category_id > 0) ? $site->category_id : 0;
         $allPlatforms = Platform::all();
