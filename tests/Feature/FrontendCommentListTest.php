@@ -21,6 +21,7 @@ class FrontendCommentListTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->seedCmsDataIfEmpty(); // the shared SQLite may have been emptied by a test run before this one
         $site = Site::first();
         if ($site === null) {
             $this->markTestSkipped('No site seeded in the test database.');

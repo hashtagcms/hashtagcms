@@ -2,6 +2,8 @@
 
 namespace HashtagCms\Http\Controllers\Admin;
 
+use HashtagCms\Core\Scopes\SiteScope;
+
 use HashtagCms\Core\Attributes\ChangesData;
 
 use Illuminate\Http\Request;
@@ -495,21 +497,31 @@ class SiteController extends BaseAdminController
         $deleted = [];
         $skipped = [];
         $rows = $source::withoutGlobalScopes()->whereIn('id', (array) $ids)->where('site_id', '=', $site_id)->get();
-        foreach ($rows as $row) {
-            $isSystem = $row instanceof SiteProp && $row->isSystem();
-            if ($isSystem || in_array((int) $row->id, $protected, true)) {
-                $skipped[] = ['id' => $row->id, 'reason' => $isSystem
-                    ? 'Used by HashtagCMS itself.'
-                    : 'It is the site\'s default ' . ($source === Theme::class ? 'theme' : 'category') . '.'];
-                continue;
-            }
-            if ($row->forceDelete()) {
-                $deleted[] = $row;
-            }
+        // One transaction: a failure part way leaves nothing half removed.
+        try {
+            DB::transaction(function () use ($rows, $protected, $source, &$deleted, &$skipped) {
+                foreach ($rows as $row) {
+                    $isSystem = $row instanceof SiteProp && $row->isSystem();
+                    if ($isSystem || in_array((int) $row->id, $protected, true)) {
+                        $skipped[] = ['id' => $row->id, 'reason' => $isSystem
+                            ? 'Used by HashtagCMS itself.'
+                            : 'It is the site\'s default ' . ($source === Theme::class ? 'theme' : 'category') . '.'];
+                        continue;
+                    }
+                    if ($row->forceDelete()) {
+                        $deleted[] = $row;
+                    }
+                }
+            });
+        } catch (\Throwable $e) {
+            info('removeSettings failed: ' . $e->getMessage());
+
+            return response()->json(['status' => 500, 'message' => 'Nothing was removed: ' . $e->getMessage()], 500);
         }
         $rData['deleted'] = $deleted;
         $rData['skipped'] = $skipped;
-        $rData['siteData'] = $source::with($withData)->withoutGlobalScopes()->where('site_id', '=', $site_id)->get(); //get fresh one
+        // Fresh list: only the site scope is lifted, so soft-deleted rows stay hidden.
+        $rData['siteData'] = $source::with($withData)->withoutGlobalScope(SiteScope::class)->where('site_id', '=', $site_id)->get();
 
         // Clear cache
         Site::clearConfigCache($site_id);
@@ -586,7 +598,8 @@ class SiteController extends BaseAdminController
                 $lVal['updated_at'] = htcms_get_current_date();
 
                 try {
-                    $inserted = $content->lang()->create($lVal);
+                    $content->lang()->create($lVal);
+                    $inserted = true; // a flag, not the model: callers report it as success (CloneSiteJob needs a bool)
                 } catch (\Exception $e) {
                     DB::rollBack();
                     $inserted = false;
@@ -857,7 +870,8 @@ class SiteController extends BaseAdminController
                     break;
 
                 case 'siteproperties':
-                    $data = SiteProp::withoutGlobalScopes()->where('site_id', '=', $site_id)->get();
+                    // Only the site scope is lifted: withoutGlobalScopes() would also bring back soft-deleted rows.
+                    $data = SiteProp::withoutGlobalScope(SiteScope::class)->where('site_id', '=', $site_id)->get();
                     break;
 
                 case 'themes':
@@ -869,7 +883,7 @@ class SiteController extends BaseAdminController
                     break;
 
                 case 'moduleproperties':
-                    $data = ModuleProp::withoutGlobalScopes()->with([
+                    $data = ModuleProp::withoutGlobalScope(SiteScope::class)->with([
                         'module' => function ($query) {
                             $query->withoutGlobalScopes()->select('id', 'alias');
                         }

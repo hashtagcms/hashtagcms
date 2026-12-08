@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use HashtagCms\Core\Helpers\Message;
 use HashtagCms\Models\Gallery;
+use HashtagCms\Models\Site;
 
 class GalleryController extends BaseAdminController
 {
@@ -71,6 +72,17 @@ class GalleryController extends BaseAdminController
             return redirect()->back()
                 ->withErrors($validator)
                 ->withInput();
+        }
+
+        // The target site, and on edit the record's current site, must both be sites this user manages.
+        if ($denied = $this->siteAccessDenied($data['site_id'])) {
+            return $denied;
+        }
+        if (isset($data['id']) && $data['id'] > 0) {
+            $current = Gallery::withoutGlobalScopes()->find((int) $data['id']);
+            if ($current !== null && ($denied = $this->siteAccessDenied($current->site_id))) {
+                return $denied;
+            }
         }
 
         $saveData['group_name'] = $data['group_name'] ?? null;
@@ -248,6 +260,10 @@ class GalleryController extends BaseAdminController
             }
         }
 
+        // Only rows of the admin's current site (Gallery's SiteScope), so ids of another site are ignored.
+        $ownIds = Gallery::whereIn('id', array_column($rows, 'id'))->pluck('id')->map(fn ($id) => (int) $id)->all();
+        $rows = array_values(array_filter($rows, fn ($row) => in_array($row['id'], $ownIds, true)));
+
         $table    = (new $this->dataSource)->getTable();
         try {
             $affected = $this->bulkUpdateIndex($table, $rows);
@@ -265,6 +281,9 @@ class GalleryController extends BaseAdminController
     {
         $term = $request->input('q') ?? $request->input('term');
         $siteId = $request->input('site_id') ?? htcms_get_siteId_for_admin();
+        if ($denied = $this->siteAccessDenied($siteId)) {
+            return $denied;
+        }
 
         $groups = Gallery::searchGalleryGroup($siteId, $term);
 
@@ -278,6 +297,9 @@ class GalleryController extends BaseAdminController
     {
         $term = $request->input('q') ?? $request->input('term');
         $siteId = $request->input('site_id') ?? htcms_get_siteId_for_admin();
+        if ($denied = $this->siteAccessDenied($siteId)) {
+            return $denied;
+        }
 
         $types = Gallery::searchGalleryType($siteId, $term);
 

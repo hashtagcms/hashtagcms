@@ -20,6 +20,7 @@ class SecurityAndHardeningTest extends TestCase
 {
     public function test_ensure_not_installed_blocks_all_install_endpoints_when_installed(): void
     {
+        $this->seedCmsDataIfEmpty();
         $prop = SiteProp::where('name', 'site_installed')->first();
         if (!$prop) {
             $this->markTestSkipped('site_installed prop not seeded in test DB.');
@@ -159,6 +160,7 @@ class SecurityAndHardeningTest extends TestCase
 
     public function test_password_reset_form_does_not_reveal_registered_emails(): void
     {
+        $this->seedCmsDataIfEmpty();
         if (Site::find(1) === null) {
             $this->markTestSkipped('Site 1 is not seeded in the test DB.');
         }

@@ -47,7 +47,7 @@ class AnalyticsController extends Controller
         }
 
         try {
-            $response = Http::withHeaders([
+            $response = Http::timeout((int) config('hashtagcms.externals.external_service_timeout', 5))->withHeaders([
                 'Content-Type' => 'application/json',
             ])->post($apiUrl, array_merge(request()->all(), ['site' => $context]));
 

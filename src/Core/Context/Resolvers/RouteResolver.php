@@ -216,7 +216,11 @@ class RouteResolver implements ContextResolver
 
         $patterns = explode('/', $pattern);
         
-        if (count($patterns) === count($values)) {
+        // Each value goes to its own placeholder ({year}/{slug?} with 2026/my-post: year=2026, slug=my-post). The
+        // old check compared with $values, which still holds the category for the frontend controller, so both parts
+        // given were stored together as "year/slug". Only more values than placeholders are kept together.
+        $valuesForContext = array_values($valuesForContext);
+        if (count($valuesForContext) <= count($patterns)) {
             foreach ($valuesForContext as $index => $lr) {
                 $key = preg_replace("/\{|\}|\?/", '', $patterns[$index]);
                 $this->infoLoader->setContextVars($key, $lr);

@@ -18,6 +18,7 @@ class InstallClaimTest extends TestCase
         parent::setUp();
         $this->withCredentials(); // send cookies with JSON requests too, as a browser does
         InstallClaim::make()->release();
+        $this->seedCmsDataIfEmpty();
         $this->installed = SiteProp::where('name', 'site_installed')->first();
         if ($this->installed === null) {
             $this->markTestSkipped('site_installed prop not seeded in test DB.');

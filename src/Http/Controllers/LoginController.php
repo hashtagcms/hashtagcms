@@ -468,7 +468,7 @@ class LoginController extends FrontendBaseController
         try {
             $loginUrl = config('hashtagcms.externals.login_api');
 
-            $response = Http::withHeaders([
+            $response = Http::timeout((int) config('hashtagcms.externals.external_service_timeout', 5))->withHeaders([
                 'Content-Type' => 'application/json',
             ])->post($loginUrl, [
                         'email' => $request->input('email'),
@@ -531,7 +531,7 @@ class LoginController extends FrontendBaseController
             if ($token) {
                 $logoutUrl = config('hashtagcms.externals.logout_api');
 
-                Http::withHeaders([
+                Http::timeout((int) config('hashtagcms.externals.external_service_timeout', 5))->withHeaders([
                     'Content-Type' => 'application/json',
                     'Authorization' => 'Bearer ' . $token,
                 ])->post($logoutUrl);

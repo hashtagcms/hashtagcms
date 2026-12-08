@@ -80,6 +80,11 @@ trait HasCrudOperations
         if (empty($dataSource)) {
             return redirect($this->getBackURL());
         }
+        // Nor does a module whose rows offer no edit (CMS Logs, Contacts, Subscribers, Comments): it has no form, and
+        // the URL used to show a bare "There is some error" page.
+        if (property_exists($this, 'actionFields') && ! in_array('edit', (array) $this->actionFields, true)) {
+            return redirect($this->getBackURL());
+        }
 
         $data['results'] = [];
         $data['actionPerformed'] = ($id > 0) ? 'edit' : 'add';

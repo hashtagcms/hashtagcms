@@ -193,7 +193,7 @@ See the [Feature Guide](18-feature-guide.md).
 
 ## Version Information
 
-**Current Version**: 3.0.x
+**Current Version**: 3.1.4
 **Release Date**: March 2026  
 **Minimum PHP**: 8.3  
 **Minimum Laravel**: 13.0

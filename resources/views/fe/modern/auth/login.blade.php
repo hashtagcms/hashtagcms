@@ -11,7 +11,7 @@
                 @endphp
                 <div class="p-4 bg-red-50 border border-red-200 text-red-700 rounded-2xl flex items-center space-x-3">
                     <i class="fa fa-exclamation-circle text-xl"></i>
-                    <span>{!! $error_message !!}</span>
+                    <span>{{ $error_message }}</span>
                 </div>
             </div>
         @endif

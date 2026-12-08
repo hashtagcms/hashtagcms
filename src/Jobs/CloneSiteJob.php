@@ -7,6 +7,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use HashtagCms\Events\SiteCloner\SiteCloningCompleted;
 use HashtagCms\Events\SiteCloner\SiteCloningFailed;
@@ -112,7 +113,19 @@ class CloneSiteJob implements ShouldQueue
         // We'll modify the service to accept a progress callback
         // For now, we'll just execute and track
 
-        $allResults = $clonerService->clone($this->sourceSiteId, $this->targetSiteId);
+        // The cloner saves through the admin's Site Settings code, which checks the signed-in user. A queue worker has
+        // none, so every step was refused and the clone came out empty: act as the user who asked for it.
+        $previous = Auth::user();
+        if ($previous === null && $this->userId > 0) {
+            Auth::onceUsingId($this->userId);
+        }
+        try {
+            $allResults = $clonerService->clone($this->sourceSiteId, $this->targetSiteId);
+        } finally {
+            if ($previous === null) {
+                Auth::forgetUser();
+            }
+        }
 
         // Group results by component to track progress
         $stepGroups = [
@@ -136,7 +149,7 @@ class CloneSiteJob implements ShouldQueue
                         $result['message'] ?? 'Processing...',
                         $currentStep,
                         count($allResults),
-                        $result['success'] ?? true,
+                        (bool) ($result['success'] ?? true),
                         $result
                     ));
 

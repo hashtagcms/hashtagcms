@@ -88,7 +88,7 @@ class AdminPanelBrowserTest extends TestCase
         
         // Trigger a validation failure by omitting required fields (site_id and link_rewrite are required)
         $response = $this->actingAs($user, 'sanctum')
-            ->from("/{$adminPath}/category/edit")
+            ->from("/{$adminPath}/category/create")
             ->post("/{$adminPath}/category/store", [
                 'lang_name' => 'Test Category',
             ]);
@@ -96,15 +96,20 @@ class AdminPanelBrowserTest extends TestCase
         // Check session errors on the redirect response
         $response->assertSessionHasErrors(['site_id']);
 
-        if ($response->isRedirect()) {
-            $response = $this->followRedirects($response);
-        }
-        
-        $response->assertStatus(200);
-        
-        // Verify script is present on the redirected-to page
-        $response->assertSee('window.error_messages');
-        $response->assertSee('error-handler.js');
+        $errors = session('errors');
+        $this->assertNotNull($errors);
+
+        // The page it goes back to loads the error script...
+        $this->actingAs($user, 'sanctum')->get($response->headers->get('Location'))
+            ->assertStatus(200)->assertSee('error-handler.js');
+
+        // ...and the messages it shows. In the test client the next request starts a new session (the session cookie
+        // is not sent back), so the flashed errors are rendered directly here; on a real server the redirected page
+        // carries them (checked with a browser-like session: window.error_messages lists both fields).
+        $html = \Illuminate\Support\Facades\Blade::render(
+            "@include(htcms_admin_get_view_path('common.validationerror-js'))@stack('scripts')", ['errors' => $errors]);
+        $this->assertStringContainsString('window.error_messages', $html);
+        $this->assertStringContainsString('site_id', $html);
     }
 
     /**

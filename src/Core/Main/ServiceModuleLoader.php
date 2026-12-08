@@ -2,6 +2,7 @@
 
 namespace HashtagCms\Core\Main;
 
+use HashtagCms\Core\Utils\ServiceUrlGuard;
 use Illuminate\Support\Facades\Http;
 
 class ServiceModuleLoader extends Results implements ModuleLoaderServiceImp
@@ -32,7 +33,17 @@ class ServiceModuleLoader extends Results implements ModuleLoaderServiceImp
             return;
         }
 
-        $urls = explode('?', $service_url);
+        // No calls to cloud metadata, link-local or (if configured) private addresses: see ServiceUrlGuard.
+        if (($refused = ServiceUrlGuard::refusal($service_url)) !== null) {
+            info('Error: getServiceModule '.$refused);
+            $this->foundError = true;
+            $this->errorMessage = $refused;
+            $this->setResult([]);
+
+            return;
+        }
+
+        $urls = explode('?', $service_url, 2);
 
         $arguments = [];
 
@@ -65,16 +76,16 @@ class ServiceModuleLoader extends Results implements ModuleLoaderServiceImp
             switch (strtolower($method_type)) {
                 case 'get':
                     if ($contentType === 'text') {
-                        $data = Http::withHeaders($headers)->timeout($timeout)->get($url, $arguments)->body();
+                        $data = Http::withOptions(ServiceUrlGuard::httpOptions())->withHeaders($headers)->timeout($timeout)->get($url, $arguments)->body();
                     } else {
-                        $data = Http::withHeaders($headers)->timeout($timeout)->get($url, $arguments)->json();
+                        $data = Http::withOptions(ServiceUrlGuard::httpOptions())->withHeaders($headers)->timeout($timeout)->get($url, $arguments)->json();
                     }
                     break;
                 case 'post':
                     if ($contentType === 'text') {
-                        $data = Http::withHeaders($headers)->timeout($timeout)->post($url, $arguments)->body();
+                        $data = Http::withOptions(ServiceUrlGuard::httpOptions())->withHeaders($headers)->timeout($timeout)->post($url, $arguments)->body();
                     } else {
-                        $data = Http::withHeaders($headers)->timeout($timeout)->post($url, $arguments)->json();
+                        $data = Http::withOptions(ServiceUrlGuard::httpOptions())->withHeaders($headers)->timeout($timeout)->post($url, $arguments)->json();
                     }
 
                     break;

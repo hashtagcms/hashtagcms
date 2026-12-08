@@ -13,6 +13,38 @@ HashtagCMS uses a predefined set of roles to manage administrative access:
 - **Approver**: Focused on the publication workflow; has Read, Approve, Publish and Download permissions.
 - **ReadOnly**: Has view-only (Read, Download) access to the cms modules they are authorized to see.
 
+## Who can manage whom
+
+One rule covers people and roles: **you can only manage people and roles ranked below you.** It lives in one class,
+`HashtagCms\Core\Policies\StaffRules` (Java: `org.hashtagcms.admin.service.StaffRules`, same rules).
+
+| Rank | Who |
+|---|---|
+| 3 Super admin | role `super-admin` or `super-duper-admin` |
+| 2 Admin | role `admin` |
+| 1 Staff | any other role (editor, approver, contributor, ReadOnly, your own), or user type Staff |
+| 0 Visitor | everyone else |
+
+A role has the rank of its name in the same way: the super admin roles 3, `admin` 2, every other role 1.
+
+| | Super admin | Admin | Staff with the Authors or Roles module |
+|---|---|---|---|
+| Create, edit, delete a person | anyone | staff and visitors, only on sites the admin manages | visitors only |
+| Give roles | any role | staff roles only | none |
+| Give sites | any site | only sites the admin manages | only sites they manage |
+| Change module permissions | anyone else | staff on their sites | visitors only |
+| Create, edit, delete a role | any, but see below | staff roles only | none |
+| Their own name, e-mail, password | yes | yes | yes |
+| Their own roles, sites, user type, module permissions | no | no | no |
+| Delete their own account | no | no | no |
+
+So an admin can never become a super admin, or make someone else an admin: only a super admin gives the admin roles.
+Nobody can change their own roles or delete themselves, so the last super admin can never lock everyone out. The
+super admin roles cannot be deleted or renamed, not even by a super admin.
+
+A person who also works on a site you do not manage is out of your reach: ask a super admin. These rules only narrow
+the usual checks: you still need the Authors or Roles module, and its edit or delete right, first.
+
 ## Module grants and read-only
 
 A user who is not an admin sees only the modules granted to them (Admin > Authors > Permissions).

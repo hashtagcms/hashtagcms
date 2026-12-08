@@ -103,6 +103,17 @@ The three numbers are `HASHTAGCMS_EXTERNAL_SERVICE_TIMEOUT`, `HASHTAGCMS_EXTERNA
 
 ---
 
+### `service_urls` Array
+Service modules (a module's `data_handler` URL) are called by the server, so these calls are checked first, and so is
+every redirect. Cloud metadata and link-local addresses (`169.254.0.0/16`, `fe80::/10`) are always refused.
+
+| Key | Env var | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `allowed_hosts` | `HASHTAGCMS_SERVICE_ALLOWED_HOSTS` | empty (any host) | Comma-separated hosts Service modules may call; `*.example.com` also allows subdomains. |
+| `block_private` | `HASHTAGCMS_SERVICE_BLOCK_PRIVATE` | `false` | Also refuse loopback and private networks (`127/8`, `10/8`, `172.16/12`, `192.168/16`, `::1`, `fc00::/7`). |
+
+---
+
 ### Cache keys
 | Key | Env var | Default | Description |
 | :--- | :--- | :--- | :--- |

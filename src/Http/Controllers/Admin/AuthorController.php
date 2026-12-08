@@ -8,6 +8,8 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Validator;
 use HashtagCms\Core\Helpers\Message;
+use HashtagCms\Core\Policies\StaffRules;
+use Illuminate\Support\Facades\DB;
 use HashtagCms\Models\CmsModule;
 use HashtagCms\Models\CmsPermission;
 use HashtagCms\Models\Role;
@@ -128,6 +130,12 @@ class AuthorController extends BaseAdminController
         $sites = $data['sites'] ?? [];
         $updateSites = ($data['updateSites'] ?? 0) == 1;
 
+        $targetId = (($data['actionPerformed'] ?? '') == 'edit') ? (int) ($data['id'] ?? 0) : null;
+        $denied = $this->roleChangeDenied($targetId, $updateRoles ? (array) $roles : null, $updateSites ? (array) $sites : null, $saveData['user_type']);
+        if ($denied !== null) {
+            return htcms_admin_view('common.error', ['message' => $denied]);
+        }
+
         if (!empty($data['password'])) {
             $saveData['password'] = User::makePassword($data['password']);
         }
@@ -160,14 +168,7 @@ class AuthorController extends BaseAdminController
         if ($saveData['user_type'] === 'Staff') {
             //Insert/Update Roles
             if (!empty($roles) && $updateRoles == true) {
-                $superAdminSlugs = ['super-admin', 'super-duper-admin'];
-                $requestingRoles = Role::whereIn('id', $roles)->pluck('name')->map(fn($n) => strtolower($n))->toArray();
-                $isAssigningSuperAdmin = !empty(array_intersect($requestingRoles, $superAdminSlugs));
-
-                if ($isAssigningSuperAdmin && !auth()->user()->isSuperAdmin()) {
-                    return htcms_admin_view('common.error', ['message' => 'Only a super-admin can grant the super-admin role.']);
-                }
-
+                // roleChangeDenied() above already refused admin roles to anyone but a super admin.
                 $user->detachAllRoles(); //remove old roles
 
                 //Get Roles
@@ -243,7 +244,14 @@ class AuthorController extends BaseAdminController
 
             $cmsModuleData = $data['cmsModuleData'];
 
-            $userId = $data['userId'];
+            $userId = (int) ($data['userId'] ?? 0);
+
+            // Nobody changes their own grants; anyone but a super admin only those of people ranked below them.
+            $target = User::find($userId);
+            $denied = $target === null ? 'User not found.' : StaffRules::modulePermissionsDenied(auth()->user(), $target);
+            if ($denied !== null) {
+                return response()->json(['isSaved' => false, 'status' => 403, 'message' => $denied], 403);
+            }
 
             $saveData = array();
 
@@ -285,5 +293,53 @@ class AuthorController extends BaseAdminController
 
         return $savedData;
 
+    }
+
+    /** Role names that make a user an admin (RoleManager::isAdmin). Only a super admin may grant them. */
+    public const PRIVILEGED_ROLES = ['super-admin', 'super-duper-admin', 'admin'];
+
+    /**
+     * Why the signed-in user may not save this person, or null when it is allowed: see {@see StaffRules}. Null
+     * $roles / $sites means "not being changed"; the current roles or sites posted again count as no change.
+     */
+    protected function roleChangeDenied(?int $targetUserId, ?array $roles, ?array $sites, ?string $userType = null): ?string
+    {
+        $me = auth()->user();
+        if ($me === null) {
+            return 'Unauthenticated.';
+        }
+        $target = ($targetUserId !== null && $targetUserId > 0) ? User::find($targetUserId) : null;
+        if ($target !== null) {
+            if ($roles !== null && self::sameIds($roles, $target->roles()->pluck('roles.id')->all())) {
+                $roles = null;
+            }
+            if ($sites !== null && self::sameIds($sites, DB::table('site_user')->where('user_id', $target->id)->pluck('site_id')->all())) {
+                $sites = null;
+            }
+        }
+
+        return StaffRules::userSaveDenied($me, $target, $roles, $sites, $userType);
+    }
+
+    private static function sameIds(array $a, array $b): bool
+    {
+        $a = array_values(array_unique(array_map('intval', $a)));
+        $b = array_values(array_unique(array_map('intval', $b)));
+        sort($a);
+        sort($b);
+
+        return $a === $b;
+    }
+
+    /** Delete an author, if {@see StaffRules} lets the signed-in user. */
+    public function destroy($id)
+    {
+        $target = User::find($id);
+        $me = auth()->user();
+        if ($target !== null && $me !== null && ($denied = StaffRules::userDeleteDenied($me, $target)) !== null) {
+            return json_encode(['id' => $id, 'success' => 0, 'message' => ['status' => 403, 'title' => 'Not deleted', 'message' => $denied]]);
+        }
+
+        return parent::destroy($id);
     }
 }

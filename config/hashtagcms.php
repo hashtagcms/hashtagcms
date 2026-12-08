@@ -131,6 +131,15 @@ return [
         'external_config_cache_ttl' => env('HASHTAGCMS_EXTERNAL_CONFIG_CACHE_TTL', 60), //in minutes
         'external_data_cache_ttl' => env('HASHTAGCMS_EXTERNAL_DATA_CACHE_TTL', 30), //in minutes
     ),
+    /*
+     * Service modules (data_handler URLs) are called by the server. Cloud metadata and link-local addresses are always
+     * refused. allowed_hosts (comma separated, "*.example.com" for subdomains) limits calls to those hosts when set;
+     * block_private also refuses loopback and private networks (off by default: modules often call the site's own API).
+     */
+    'service_urls' => [
+        'allowed_hosts' => env('HASHTAGCMS_SERVICE_ALLOWED_HOSTS', ''),
+        'block_private' => env('HASHTAGCMS_SERVICE_BLOCK_PRIVATE', false),
+    ],
     /** Internal Cache */
     'enable_cache' => env('HASHTAGCMS_ENABLE_CACHE', true),
     // Namespace isolates all cache keys per project on a shared Redis server.

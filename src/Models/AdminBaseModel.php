@@ -156,7 +156,7 @@ abstract class AdminBaseModel extends BaseModel
             }
 
             $relatedTable = $relationObj->getRelated()->getTable();
-            if (!Schema::hasColumn($relatedTable, $column)) {
+            if (in_array($column, $relationObj->getRelated()->getHidden(), true) || !Schema::hasColumn($relatedTable, $column)) {
                 throw new InvalidArgumentException("Invalid search column.");
             }
 
@@ -186,7 +186,8 @@ abstract class AdminBaseModel extends BaseModel
             })->orderBy($modelInstance->getKeyName(), 'DESC')->paginate($perPage);
 
         } elseif (is_string($field)) {
-            if (!preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $field) || !Schema::hasColumn($modelInstance->getTable(), $field)) {
+            if (!preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $field) || in_array($field, $modelInstance->getHidden(), true)
+                || !Schema::hasColumn($modelInstance->getTable(), $field)) {
                 throw new InvalidArgumentException("Invalid search column.");
             }
 

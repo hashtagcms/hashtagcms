@@ -146,7 +146,7 @@ class ProfileController extends FrontendBaseController
         $apiUrl = config('hashtagcms.externals.user_me_api');
 
         try {
-            $response = Http::withToken($token)->withHeaders(['Accept' => 'application/json'])->get($apiUrl);
+            $response = Http::timeout((int) config('hashtagcms.externals.external_service_timeout', 5))->withToken($token)->withHeaders(['Accept' => 'application/json'])->get($apiUrl);
 
             if ($response->successful()) {
                 //If the API returns wrapped in 'data'
@@ -178,7 +178,7 @@ class ProfileController extends FrontendBaseController
         $apiUrl = config('hashtagcms.externals.user_profile_update_api');
 
         try {
-            $response = Http::withToken($token)
+            $response = Http::timeout((int) config('hashtagcms.externals.external_service_timeout', 5))->withToken($token)
                 ->withHeaders(['Accept' => 'application/json'])
                 ->post($apiUrl, $request->all());
 

@@ -2,6 +2,7 @@
 
 namespace HashtagCms\Http\Controllers\Admin;
 
+use HashtagCms\Core\Policies\StaffRules;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use HashtagCms\Core\Helpers\Message;
@@ -41,9 +42,14 @@ class RoleController extends BaseAdminController
 
         $data = $request->all();
 
+        $existing = (($data['actionPerformed'] ?? '') == 'edit') ? Role::find((int) ($data['id'] ?? 0)) : null;
+        if ($denied = $this->roleSaveDenied($existing, (string) $data['name'])) {
+            return htcms_admin_view('common.error', ['message' => $denied]);
+        }
+
         $saveData['name'] = $data['name'];
-        $saveData['label'] = $data['label'];
-        $saveData['description'] = $data['description'];
+        $saveData['label'] = $data['label'] ?? null;
+        $saveData['description'] = $data['description'] ?? null;
 
         $permissions = $data['permissions'] ?? [];       
         $updatePermission = $data['updatePermission'] ?? false;
@@ -82,5 +88,25 @@ class RoleController extends BaseAdminController
         $viewData['isSaved'] = $savedData['isSaved'];
 
         return htcms_admin_view('common.saveinfo', $viewData);
+    }
+
+    /** Why the signed-in user may not save this role, or null when allowed: see {@see StaffRules}. */
+    protected function roleSaveDenied(?Role $existing, string $newName): ?string
+    {
+        $me = auth()->user();
+
+        return $me === null ? 'Unauthenticated.' : StaffRules::roleSaveDenied($me, $existing, $newName);
+    }
+
+    /** Delete a role, if {@see StaffRules} lets the signed-in user. */
+    public function destroy($id)
+    {
+        $role = Role::find($id);
+        $me = auth()->user();
+        if ($role !== null && $me !== null && ($denied = StaffRules::roleDeleteDenied($me, $role)) !== null) {
+            return json_encode(['id' => $id, 'success' => 0, 'message' => ['status' => 403, 'title' => 'Not deleted', 'message' => $denied]]);
+        }
+
+        return parent::destroy($id);
     }
 }

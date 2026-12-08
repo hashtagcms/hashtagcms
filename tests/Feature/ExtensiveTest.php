@@ -20,6 +20,7 @@ class ExtensiveTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        config(['auth.providers.users.model' => User::class]); // what the installer switches the host app to
         // Extensive tests need the database seeded
         $this->seed(HashtagCmsDatabaseSeeder::class);
     }
@@ -52,22 +53,54 @@ class ExtensiveTest extends TestCase
         $this->assertEquals(1, $siteInstalled->value);
     }
 
-    /**
-     * Test the frontend and config API integration as per .antigravity rules.
-     * Note: This test is skipped in SQLite as it requires complex site setup.
-     */
+    /** The config and load-data APIs answer for an installed site, and the home page renders. */
     public function test_api_config_and_frontend_integration()
     {
-        $this->markTestSkipped('This integration test requires MySQL database with full site setup.');
+        $site = $this->installSite();
+        $api = '/' . config('hashtagcmsapi.route_prefix', 'api/hashtagcms') . '/public/';
+
+        $configs = $this->getJson($api . 'configs/v1/site-configs?site=' . $site->context)->assertOk()->json();
+        $this->assertNotEmpty($configs);
+        $this->getJson($api . 'configs/v1/site-configs')->assertStatus(400);
+
+        $data = $this->getJson($api . 'sites/v1/load-data?site=' . $site->context . '&lang=en&platform=web&category=%2F')
+            ->assertOk()->json();
+        $this->assertSame($site->context, $data['meta']['site']['context'] ?? null, 'load-data answers for the asked site');
+        $this->assertArrayHasKey('html', $data);
+        $this->getJson($api . 'sites/v1/load-data?site=no-such-site&lang=en&platform=web&category=%2F')->assertNotFound();
+
+        $html = $this->get('http://' . $site->domain . '/')->assertOk()->getContent();
+        $this->assertStringContainsString('</html>', $html);
     }
 
-    /**
-     * Test multisite context switching.
-     * Note: This test is skipped in SQLite as it requires multiple sites with full infrastructure.
-     */
+    /** A second site (cloned from the first) answers for its own context and domain, the first for its own. */
     public function test_multisite_context_switching()
     {
-        $this->markTestSkipped('Multisite test requires MySQL database with full category/theme/page setup for each site.');
+        $first = $this->installSite();
+        $secondId = DB::table('sites')->insertGetId([
+            'name' => 'Second site', 'context' => 'second-site', 'domain' => 'second.test',
+            'category_id' => $first->category_id, 'theme_id' => $first->theme_id, 'platform_id' => $first->platform_id,
+            'lang_id' => $first->lang_id, 'country_id' => $first->country_id, 'currency_id' => $first->currency_id,
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+        // As a queue worker runs it: no signed-in user (the job acts as the user who asked, here user 1).
+        $this->assertNull(auth()->user());
+        (new \HashtagCms\Jobs\CloneSiteJob((int) $first->id, (int) $secondId, 1))
+            ->handle(app(\HashtagCms\Services\SiteCloner\SiteClonerService::class));
+        $this->assertNull(auth()->user(), 'the job does not leave a user signed in');
+        $this->assertGreaterThan(0, DB::table('category_site')->where('site_id', $secondId)->count(), 'categories were cloned');
+        $this->assertGreaterThan(0, DB::table('platform_site')->where('site_id', $secondId)->count(), 'platforms were cloned');
+
+        $api = '/' . config('hashtagcmsapi.route_prefix', 'api/hashtagcms') . '/public/';
+        foreach ([[$first->context, $first->name], ['second-site', 'Second site']] as [$context, $name]) {
+            \Illuminate\Support\Facades\Cache::flush();
+            $data = $this->getJson($api . "sites/v1/load-data?site={$context}&lang=en&platform=web&category=%2F")
+                ->assertOk()->json();
+            $this->assertSame($context, $data['meta']['site']['context'] ?? null);
+        }
+
+        \Illuminate\Support\Facades\Cache::flush();
+        $this->get('http://second.test/')->assertOk();
+        $this->get('http://' . $first->domain . '/')->assertOk();
     }
 }
-

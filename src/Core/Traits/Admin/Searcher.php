@@ -45,7 +45,10 @@ trait Searcher
                 $arr = json_decode(urldecode($all['q']));
                 $data['searchParams'] = $arr;
 
-                if (is_object($arr) && isset($arr->f, $arr->o, $arr->q)) {
+                // Only a column the listing shows (or the id) can be searched, so the search box can't probe
+                // columns that are never displayed, such as password hashes or tokens (Java parity).
+                if (is_object($arr) && isset($arr->f, $arr->o, $arr->q) && is_string($arr->f)
+                    && self::isSearchableField($arr->f, (array) $fields)) {
                     $paginator = $source::searchData($sourceWith, $arr->f, $arr->o, $arr->q, $where);
                 } else {
                     $paginator = $source::getData($sourceWith, [], $where);
@@ -81,5 +84,25 @@ trait Searcher
 
         return $this->viewNow($viewName, $data, false);
 
+    }
+
+    /** Whether $field is the id or one of the listing's columns (a plain name, a field's `key`, or an `as` alias). */
+    protected static function isSearchableField(string $field, array $fields): bool
+    {
+        if (strcasecmp($field, 'id') === 0) {
+            return true;
+        }
+        foreach ($fields as $item) {
+            $key = is_array($item) ? ($item['key'] ?? null) : $item;
+            if (!is_string($key) || $key === '') {
+                continue;
+            }
+            $parts = preg_split('/\s+as\s+/i', $key, 2);
+            if (strcasecmp(trim($parts[0]), $field) === 0 || (isset($parts[1]) && strcasecmp(trim($parts[1]), $field) === 0)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

@@ -554,7 +554,7 @@ class DataLoader
             $cacheTTL = config('hashtagcms.externals.external_data_cache_ttl', 30); // Default 30 minutes
 
             $callback = function () use ($apiUrl, $payload) {
-                $response = Http::withHeaders([
+                $response = Http::timeout((int) config('hashtagcms.externals.external_service_timeout', 5))->withHeaders([
                     'Content-Type' => 'application/json',
                 ])->get($apiUrl, $payload);
 

@@ -14,6 +14,9 @@ class SyncQueueBuffer
     protected static array $buffer = [];
     protected static bool $processing = false;
 
+    /** Jobs (and retries) one processNext() call runs at most. */
+    public const MAX_JOBS_PER_RUN = 25;
+
     /**
      * Add a job to the buffer
      */
@@ -56,10 +59,13 @@ class SyncQueueBuffer
         self::$processing = true;
 
         try {
-            // Get next pending job
-            $job = self::getNextPendingJob();
-
-            if ($job) {
+            // Run the pending jobs, retries included, instead of only the first one: a job that failed once used to
+            // stay "pending" until something else was pushed. Bounded, so one request never drains a long backlog.
+            for ($i = 0; $i < self::MAX_JOBS_PER_RUN; $i++) {
+                $job = self::getNextPendingJob();
+                if ($job === null) {
+                    break;
+                }
                 self::processJob($job);
             }
         } finally {
@@ -110,6 +116,7 @@ class SyncQueueBuffer
 
         Log::info("Processing sync queue job", ['job_id' => $jobId, 'class' => $jobClass]);
 
+        $instance = null;
         try {
             // Update status to processing
             self::updateJobStatus($jobId, 'processing');
@@ -142,8 +149,13 @@ class SyncQueueBuffer
                 self::removeFromBuffer($jobId);
 
                 // Call failed method if exists
-                if (method_exists($instance ?? null, 'failed')) {
-                    $instance->failed($e);
+                // The job may not exist at all (its constructor threw): method_exists(null, ...) is a TypeError.
+                if ($instance !== null && method_exists($instance, 'failed')) {
+                    try {
+                        $instance->failed($e);
+                    } catch (\Throwable $failedError) {
+                        Log::error("Sync queue job failed() threw", ['job_id' => $jobId, 'error' => $failedError->getMessage()]);
+                    }
                 }
             } else {
                 // Retry

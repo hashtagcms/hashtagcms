@@ -26,6 +26,7 @@ class ReviewFixesTest extends TestCase
     {
         parent::setUp();
         $this->prefix = config('hashtagcmsapi.route_prefix', 'api/hashtagcms');
+        $this->seedCmsDataIfEmpty(); // the shared SQLite may have been emptied by a test run before this one
         $this->site = Site::first();
         if ($this->site === null) {
             $this->markTestSkipped('No site seeded in the test database.');

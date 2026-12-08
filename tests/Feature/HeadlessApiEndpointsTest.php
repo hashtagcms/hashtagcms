@@ -30,6 +30,7 @@ class HeadlessApiEndpointsTest extends TestCase
     {
         parent::setUp();
         $this->prefix = config('hashtagcmsapi.route_prefix', 'api/hashtagcms');
+        $this->seedCmsDataIfEmpty(); // the shared SQLite may have been emptied by a test run before this one
         $this->site = Site::first();
         if ($this->site === null) {
             $this->markTestSkipped('No site seeded in the test database.');
@@ -77,8 +78,8 @@ class HeadlessApiEndpointsTest extends TestCase
             ->assertStatus(400);
         $this->postJson($this->url('common/v1/comment'), ['site' => $this->site->context, 'name' => 'A', 'email' => 'bad', 'comment' => 'x'])
             ->assertStatus(400)->assertJsonPath('success', false);
-        $this->postJson($this->url('common/v1/comment'), ['site' => $this->site->context, 'name' => 'A', 'email' => 'a@example.com', 'comment' => 'x', 'page_id' => 'abc'])
-            ->assertStatus(422);
+        $this->postJson($this->url('common/v1/comment'), ['site' => $this->site->context, 'name' => 'A', 'email' => 'a@example.com', 'comment' => 'x', 'category_id' => 2, 'page_id' => 'abc'])
+            ->assertStatus(400)->assertJsonPath('success', false)->assertJsonStructure(['message' => ['page_id']]);
         $this->getJson($this->url('common/v1/comments') . '?site=nope&page_id=1')->assertStatus(400);
     }
 

@@ -147,33 +147,29 @@ trait HasRawDatabaseOps
             return 0;
         }
 
-        // Build parameterised searched CASE expression:
-        //   SET `position` = CASE WHEN `id` = ? THEN ? ... END
-        $caseBindings = [];
-        $ids          = [];
-        $whens        = [];
-
+        // Searched CASE expression: SET position = CASE WHEN id = 5 THEN 1 ... END WHERE id IN (5, ...).
+        // Ids and positions are cast to int and written inline, and names are quoted by the connection's own
+        // grammar, so the statement runs on MySQL, MariaDB, PostgreSQL and SQLite alike (bound CASE values are
+        // typed as text by PostgreSQL, and backticks are MySQL-only).
+        $grammar = DB::connection()->getQueryGrammar();
+        $id = $grammar->wrap($idColumn);
+        $whens = [];
+        $ids = [];
         foreach ($rows as $row) {
-            $whens[] = "WHEN `{$idColumn}` = ? THEN ?";
-            $caseBindings[] = $row[$idColumn];
-            $caseBindings[] = $row[$positionColumn];
-            $ids[]          = $row[$idColumn];
+            $rowId = (int) $row[$idColumn];
+            $whens[] = 'WHEN '.$id.' = '.$rowId.' THEN '.(int) $row[$positionColumn];
+            $ids[] = $rowId;
         }
 
-        $allBindings = array_merge($caseBindings, $ids);
-        $inPlaceholders = implode(', ', array_fill(0, count($ids), '?'));
-
-        // Ensure table name is safe.
-        $safeTable = strpos($table, '`') !== false ? $table : "`{$table}`";
-
         $sql = sprintf(
-            'UPDATE %s SET `%s` = CASE %s END WHERE `%s` IN (%s)',
-            $safeTable,
-            $positionColumn,
+            'UPDATE %s SET %s = CASE %s END WHERE %s IN (%s)',
+            $grammar->wrapTable(str_replace('`', '', $table)),
+            $grammar->wrap($positionColumn),
             implode(' ', $whens),
-            $idColumn,
-            $inPlaceholders
+            $id,
+            implode(', ', $ids)
         );
+        $allBindings = [];
 
         $affected = 0;
         DB::beginTransaction();
@@ -232,20 +228,28 @@ trait HasRawDatabaseOps
         // ── SET  ─────────────────────────────────────────────────────────────
         // For each column being SET, build one CASE WHEN block:
         //   `position` = CASE WHEN `category_id` = ? AND `site_id` = ? THEN ? ... END
+        $grammar = DB::connection()->getQueryGrammar();
         $setClauses   = [];
         $caseBindings = [];
 
         foreach ($dataKeys as $dataCol) {
             $whens = [];
             foreach ($items as $item) {
-                $condParts = array_map(fn($wk) => "`{$wk}` = ?", $whereKeys);
+                $condParts = array_map(fn($wk) => $grammar->wrap($wk) . ' = ?', $whereKeys);
                 foreach ($whereKeys as $wk) {
                     $caseBindings[] = $item['where'][$wk];
                 }
-                $caseBindings[] = $item['data'][$dataCol];
-                $whens[] = 'WHEN ' . implode(' AND ', $condParts) . ' THEN ?';
+                $value = $item['data'][$dataCol];
+                // An int is written inline: PostgreSQL types a bound CASE result as text, which an int column refuses.
+                if (is_int($value) || (is_string($value) && preg_match('/^(0|-?[1-9]\d{0,17})$/', $value))) {
+                    $then = (string) (int) $value;
+                } else {
+                    $caseBindings[] = $value;
+                    $then = '?';
+                }
+                $whens[] = 'WHEN ' . implode(' AND ', $condParts) . ' THEN ' . $then;
             }
-            $setClauses[] = sprintf('`%s` = CASE %s END', $dataCol, implode(' ', $whens));
+            $setClauses[] = sprintf('%s = CASE %s END', $grammar->wrap($dataCol), implode(' ', $whens));
         }
 
         // ── WHERE ─────────────────────────────────────────────────────────────
@@ -254,7 +258,7 @@ trait HasRawDatabaseOps
         $whereBindings = [];
 
         foreach ($items as $item) {
-            $condParts = array_map(fn($wk) => "`{$wk}` = ?", $whereKeys);
+            $condParts = array_map(fn($wk) => $grammar->wrap($wk) . ' = ?', $whereKeys);
             foreach ($whereKeys as $wk) {
                 $whereBindings[] = $item['where'][$wk];
             }
@@ -262,8 +266,8 @@ trait HasRawDatabaseOps
         }
 
         $sql = sprintf(
-            'UPDATE `%s` SET %s WHERE %s',
-            $table,
+            'UPDATE %s SET %s WHERE %s',
+            $grammar->wrapTable($table),
             implode(', ', $setClauses),
             implode(' OR ', $whereParts)
         );

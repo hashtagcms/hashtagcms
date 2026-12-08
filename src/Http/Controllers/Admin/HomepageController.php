@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use HashtagCms\Core\Helpers\Message;
+use HashtagCms\Core\Policies\AdminAccess;
 use HashtagCms\Models\Category;
 use HashtagCms\Models\CmsPermission;
 use HashtagCms\Models\Module;
@@ -115,6 +116,9 @@ class HomepageController extends BaseAdminController
 
         $request = request()->all();
         $site_id = $request['site_id'] ?? htcms_get_siteId_for_admin();
+        if (! AdminAccess::canManageSite($site_id)) {
+            return htcms_admin_view('common.error', Message::getReadError());
+        }
 
         $microsite_id = $request['microsite_id'] ?? 0;
 
@@ -183,8 +187,15 @@ class HomepageController extends BaseAdminController
         $where = $allData['where'];
         $applicableForAllPlatforms = $allData['applicableForAllPlatforms'] ?? 0;
 
-        $site_id = $where['site_id'];
-        $microsite_id = $where['microsite_id'];
+        $site_id = $where['site_id'] ?? null;
+        if ($denied = $this->siteAccessDenied($site_id)) {
+            return $denied;
+        }
+        $where = $this->moduleSiteWhere($where);
+        if ($where === null) {
+            return response()->json(['isSaved' => false, 'error' => 'site_id, platform_id and category_id are required.'], 422);
+        }
+        $microsite_id = $where['microsite_id'] ?? 0;
         $platform_id = $where['platform_id'];
         $category_id = $where['category_id'];
         $toBeSaved = [];
@@ -240,12 +251,16 @@ class HomepageController extends BaseAdminController
         }
 
         $allData = $request->all();
-        $where = $allData['where'];
-        $applicableForAllPlatforms = $allData['applicableForAllPlatforms'];
+        $where = (array) ($allData['where'] ?? []);
+        $applicableForAllPlatforms = $allData['applicableForAllPlatforms'] ?? false;
 
-        //remove platform_id
-        if ($applicableForAllPlatforms == true) {
-            unset($where['platform_id']);
+        if ($denied = $this->siteAccessDenied($where['site_id'] ?? null)) {
+            return $denied;
+        }
+        // Only module_site columns, and always one site and category, so a request cannot widen the delete.
+        $where = $this->moduleSiteWhere($where, (bool) $applicableForAllPlatforms);
+        if ($where === null) {
+            return response()->json(['isSaved' => false, 'error' => 'site_id, platform_id and category_id are required.'], 422);
         }
 
         $rData['isSaved'] = $this->rawDelete($this->tableModuleSite, $where);
@@ -271,6 +286,9 @@ class HomepageController extends BaseAdminController
         $allData = $request->all();
         $fromData = $allData['fromData']; //{site_id:1, microsite_id:0, platform_id:1, category_id:1}
         $toData = $allData['toData'];
+        if ($denied = $this->siteAccessDenied($fromData['site_id'] ?? null, $toData['site_id'] ?? null)) {
+            return $denied;
+        }
         if ($fromData['platform_id'] == 0) {
             $site = Site::with('platform')->find($toData['site_id']);
             $allPlatform = $site->platform;
@@ -286,5 +304,39 @@ class HomepageController extends BaseAdminController
             return Module::copyData($fromData, $toData);
         }
 
+    }
+
+    /**
+     * The module_site columns a Page Manager request may filter on. Anything else is dropped. Null when site_id,
+     * category_id or (unless $allPlatforms) platform_id is missing, so a delete can never reach beyond one category.
+     */
+    private function moduleSiteWhere(array $where, bool $allPlatforms = false): ?array
+    {
+        $allowed = ['site_id', 'microsite_id', 'platform_id', 'category_id', 'hook_id', 'module_id'];
+        $clean = [];
+        foreach ($allowed as $column) {
+            if (! array_key_exists($column, $where)) {
+                continue;
+            }
+            $value = $where[$column];
+            if ($value === null && $column === 'microsite_id') {
+                $clean[$column] = null;
+            } elseif (is_scalar($value) && is_numeric($value)) {
+                $clean[$column] = (int) $value;
+            } else {
+                return null; // a filter that is not a number is refused, never dropped (that would widen a delete)
+            }
+        }
+        if ($allPlatforms) {
+            unset($clean['platform_id']);
+        }
+        $required = $allPlatforms ? ['site_id', 'category_id'] : ['site_id', 'platform_id', 'category_id'];
+        foreach ($required as $column) {
+            if (! isset($clean[$column])) {
+                return null;
+            }
+        }
+
+        return $clean;
     }
 }

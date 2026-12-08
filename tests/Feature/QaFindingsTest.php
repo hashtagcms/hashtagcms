@@ -27,6 +27,7 @@ class QaFindingsTest extends TestCase
     {
         parent::setUp();
         $this->prefix = config('hashtagcmsapi.route_prefix', 'api/hashtagcms');
+        $this->seedCmsDataIfEmpty(); // the shared SQLite may have been emptied by a test run before this one
         $this->site = Site::first();
         if ($this->site === null) {
             $this->markTestSkipped('No site seeded in the test database.');
@@ -109,7 +110,7 @@ class QaFindingsTest extends TestCase
         $controller = new LoginController(Request::create('/login'));
         $method = new ReflectionMethod($controller, 'redirectTo');
 
-        $staff = User::where('user_type', 'Staff')->first();
+        $staff = $this->getStaffUser();
         if ($staff === null) {
             $this->markTestSkipped('No staff user seeded.');
         }
@@ -124,6 +125,7 @@ class QaFindingsTest extends TestCase
 
     public function test_an_admin_save_without_back_url_and_an_empty_json_save(): void
     {
+        $this->getStaffUser(); // seeds the shared SQLite if a run before emptied it, and keeps user 1 staff
         $admin = User::find(1);
         if ($admin === null || ($admin->user_type ?? null) !== 'Staff') {
             $this->markTestSkipped('No seeded admin.');
