@@ -3,6 +3,7 @@
 namespace HashtagCms;
 
 use Illuminate\Routing\Router;
+use HashtagCms\Core\Utils\LazyLoadingGuard;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Http\Exceptions\PostTooLargeException;
 use Illuminate\Contracts\Debug\ExceptionHandler;
@@ -59,6 +60,13 @@ class HashtagCmsServiceProvider extends ServiceProvider
     public function boot()
     {
         $this->useMailFallback();
+
+        // N+1 guard for HashtagCMS's own models (see LazyLoadingGuard): throws in local/testing, logs in production.
+        LazyLoadingGuard::register(
+            (bool) config('hashtagcms.lazy_loading.prevent', true),
+            (string) config('hashtagcms.lazy_loading.action', 'auto'),
+            (string) $this->app->environment()
+        );
 
         //Register Custom User Provider for External API
         Auth::provider('hashtagcms_external_api', function ($app, array $config) {

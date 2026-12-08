@@ -96,6 +96,16 @@ return [
      */
     'custom_module_strict' => env('HASHTAGCMS_CUSTOM_MODULE_STRICT', false),
     /**
+     * Lazy loading guard (HashtagCMS models only, your app's models are never touched).
+     * A relation on a HashtagCMS model that was not eager loaded (with()/load()) is an N+1 query. With prevent on,
+     * action "auto" throws in local and testing so it is found early, and in production only logs a warning: the
+     * relation still loads and the page works. "throw" or "log" force one behaviour. Set prevent to false to turn it off.
+     */
+    'lazy_loading' => [
+        'prevent' => env('HASHTAGCMS_PREVENT_LAZY_LOADING', true),
+        'action' => env('HASHTAGCMS_LAZY_LOADING_ACTION', 'auto'),
+    ],
+    /**
      * External API Configuration
      */
     'externals'=> array(
