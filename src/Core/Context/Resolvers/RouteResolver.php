@@ -201,7 +201,9 @@ class RouteResolver implements ContextResolver
         $requiredCount = $totalCount - $optionalCount;
 
         // Validation
-        if ($requiredCount !== 0 && $requiredCount < count($values) - 1) {
+        // More URL parts than the pattern has placeholders is a 404. Comparing with the required count alone also
+        // refused "{a}/{b?}" with both parts given. A pattern with only optional placeholders takes any number.
+        if ($requiredCount !== 0 && $totalCount < count($values) - 1) {
             info('Dynamic url is mismatched');
             abort(404, 'Dynamic url is mismatched');
         }
