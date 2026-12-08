@@ -1,0 +1,245 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main, 'feature/**', 'release/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PHP_EXTENSIONS: mbstring, intl, gd, zip, bcmath, pdo_sqlite, pdo_mysql, pdo_pgsql
+
+jobs:
+  tests:
+    name: Tests (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.3', '8.4']
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: hashtagcms
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+
+      - name: Cache Composer downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer/files
+          key: composer-${{ runner.os }}-php${{ matrix.php }}-${{ hashFiles('hashtagcms/composer.json') }}
+          restore-keys: composer-${{ runner.os }}-php${{ matrix.php }}-
+
+      # phpunit.xml boots ../packages-testing, a Laravel app that requires this package.
+      - name: Make the Laravel test app
+        run: hashtagcms/.github/scripts/make-host-app.sh hashtagcms packages-testing
+
+      - name: Run the test suite
+        working-directory: hashtagcms
+        run: ../packages-testing/vendor/bin/phpunit --fail-on-skipped --display-skipped
+
+  install:
+    name: Install check (${{ matrix.db }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - db: sqlite
+            connection: sqlite
+            image: ''
+            port: ''
+            options: ''
+          - db: mysql
+            connection: mysql
+            image: mysql:8.4
+            port: '3306'
+            options: --health-cmd="mysqladmin ping -h 127.0.0.1 -proot" --health-interval=5s --health-timeout=5s --health-retries=20
+          - db: mariadb
+            connection: mariadb
+            image: mariadb:11.4
+            port: '3306'
+            options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-timeout=5s --health-retries=20
+          - db: postgresql
+            connection: pgsql
+            image: postgres:17
+            port: '5432'
+            options: --health-cmd="pg_isready -U ci" --health-interval=5s --health-timeout=5s --health-retries=20
+    services:
+      db:
+        image: ${{ matrix.image }}
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: htcms
+          MYSQL_USER: ci
+          MYSQL_PASSWORD: ci
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: htcms
+          MARIADB_USER: ci
+          MARIADB_PASSWORD: ci
+          POSTGRES_DB: htcms
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+        ports:
+          - ${{ matrix.port && format('{0}:{0}', matrix.port) || '9999:9999' }}
+        options: ${{ matrix.options }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: hashtagcms
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+
+      - name: Cache Composer downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer/files
+          key: composer-${{ runner.os }}-php8.4-${{ hashFiles('hashtagcms/composer.json') }}
+          restore-keys: composer-${{ runner.os }}-php8.4-
+
+      - name: Make a fresh Laravel app
+        run: hashtagcms/.github/scripts/make-host-app.sh hashtagcms app
+
+      - name: Point the app at ${{ matrix.db }}
+        working-directory: app
+        env:
+          CONNECTION: ${{ matrix.connection }}
+          PORT: ${{ matrix.port }}
+        run: |
+          sed -i -E '/^#? *DB_(CONNECTION|HOST|PORT|DATABASE|USERNAME|PASSWORD)=/d' .env
+          sed -i -E 's#^APP_URL=.*#APP_URL=http://127.0.0.1:8000#' .env
+          if [ "$CONNECTION" = sqlite ]; then
+            echo "DB_CONNECTION=sqlite" >> .env
+            touch database/database.sqlite
+          else
+            printf 'DB_CONNECTION=%s\nDB_HOST=127.0.0.1\nDB_PORT=%s\nDB_DATABASE=htcms\nDB_USERNAME=ci\nDB_PASSWORD=ci\n' "$CONNECTION" "$PORT" >> .env
+          fi
+
+      - name: Install HashtagCMS and open every page
+        working-directory: app
+        run: ../hashtagcms/.github/scripts/install-smoke.sh
+
+      - name: Show the logs
+        if: failure()
+        working-directory: app
+        run: tail -n 200 storage/logs/*.log || true
+
+  static-analysis:
+    name: PHPStan
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: hashtagcms
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+
+      - name: Cache Composer downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer/files
+          key: composer-${{ runner.os }}-php8.4-${{ hashFiles('hashtagcms/composer.json') }}
+          restore-keys: composer-${{ runner.os }}-php8.4-
+
+      - name: Make a Laravel app with Larastan
+        run: hashtagcms/.github/scripts/make-host-app.sh hashtagcms app "larastan/larastan:^3.0"
+
+      # Level and baseline: phpstan.neon.dist and phpstan-baseline.neon in this repository.
+      - name: Run PHPStan
+        working-directory: app
+        run: vendor/bin/phpstan analyse -c vendor/hashtagcms/hashtagcms/phpstan.neon.dist --no-progress --memory-limit=2G --error-format=github
+
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: hashtagcms
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+
+      - name: Make a fresh Laravel app
+        run: hashtagcms/.github/scripts/make-host-app.sh hashtagcms app
+
+      # Every Composer package a site gets when it installs HashtagCMS.
+      - name: composer audit
+        working-directory: app
+        run: composer audit --no-dev --abandoned=report
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: npm audit (packages the admin ships)
+        working-directory: hashtagcms
+        run: npm audit --omit=dev --audit-level=high
+
+  dependency-review:
+    name: Dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/dependency-review-action@v5
+        with:
+          fail-on-severity: high
+
+  semgrep:
+    name: Semgrep
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: semgrep/semgrep
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # Fails only on findings that this push or pull request adds. Every finding, old ones included,
+      # goes to the repository's Security tab (code scanning).
+      - name: Scan
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+        run: ./.github/scripts/semgrep.sh "p/php p/secrets"
+
+      - name: Upload to code scanning
+        if: always()
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: ${{ runner.temp }}/semgrep.sarif
+          category: semgrep

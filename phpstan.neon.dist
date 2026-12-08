@@ -1,0 +1,12 @@
+# PHPStan (with Larastan) for HashtagCMS. Run it from a Laravel app that requires this package,
+# as CI does: vendor/bin/phpstan analyse -c vendor/hashtagcms/hashtagcms/phpstan.neon.dist
+includes:
+    - %rootDir%/../../larastan/larastan/extension.neon
+    - phpstan-baseline.neon
+
+parameters:
+    level: 5
+    paths:
+        - src
+    tmpDir: /tmp/phpstan-hashtagcms
+    reportUnmatchedIgnoredErrors: false

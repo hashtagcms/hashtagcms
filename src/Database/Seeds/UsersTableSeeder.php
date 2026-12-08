@@ -4,6 +4,7 @@ namespace HashtagCms\Database\Seeds;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class UsersTableSeeder extends Seeder
 {
@@ -20,7 +21,7 @@ class UsersTableSeeder extends Seeder
         $uniqid = uniqid();
         $users = array(
 
-            array('id' => '1','name' => 'Marghoob Suleman','email' =>'admin@admin.com','password' => Hash::make($uniqid),'facebook_user_id' => NULL,'google_user_id' => NULL,'user_type' => 'Staff','remember_token' => 'PeyFofT6KHPU90K9HxQ17A0gH8npZSY3w4yMs2TYSzkWRlMtGHLj9LtJ5Q7d','created_at' => $date,'updated_at' => $date,'deleted_at' => NULL)
+            array('id' => '1','name' => 'Marghoob Suleman','email' =>'admin@admin.com','password' => Hash::make($uniqid),'facebook_user_id' => NULL,'google_user_id' => NULL,'user_type' => 'Staff','remember_token' => Str::random(60),'created_at' => $date,'updated_at' => $date,'deleted_at' => NULL)
         );
 
         if(DB::table($table_name)->get()->count() == 0) {

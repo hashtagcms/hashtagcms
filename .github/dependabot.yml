@@ -1,0 +1,28 @@
+# Weekly update pull requests, grouped so each ecosystem opens at most one PR for minor and patch
+# updates. Security updates come as soon as an advisory is published (turn on "Dependabot security
+# updates" in Settings > Code security).
+version: 2
+updates:
+  - package-ecosystem: composer
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      composer-minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']

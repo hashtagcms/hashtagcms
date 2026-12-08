@@ -1,0 +1,3559 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Constant FILE_BINARY is not allowed for parameter \#3 \$flags of function file_put_contents\.$#'
+			identifier: argument.invalidConstant
+			count: 1
+			path: src/Console/Commands/CmsFrontendControllerCommand.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\SiteProp\:\:\$value\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Console/Commands/CmsInstall.php
+
+		-
+			message: '#^Left side of && is always true\.$#'
+			identifier: booleanAnd.leftAlwaysTrue
+			count: 1
+			path: src/Console/Commands/CmsInstall.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Console\\Commands\\CmsModuleCreateCommand\:\:\$currentSourceFile\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Console/Commands/CmsModuleCreateCommand.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Console\\Commands\\CmsModuleCreateCommand\:\:\$files\.$#'
+			identifier: property.notFound
+			count: 8
+			path: src/Console/Commands/CmsModuleCreateCommand.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Console\\Commands\\CmsModuleCreateCommand\:\:\$paths\.$#'
+			identifier: property.notFound
+			count: 4
+			path: src/Console/Commands/CmsModuleCreateCommand.php
+
+		-
+			message: '#^Loose comparison using \=\= between non\-falsy\-string and '''' will always evaluate to false\.$#'
+			identifier: equal.alwaysFalse
+			count: 1
+			path: src/Console/Commands/CmsModuleModelCommand.php
+
+		-
+			message: '#^Property HashtagCms\\Console\\Commands\\CmsModuleValidatorCommand\:\:\$currentSourceFile is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: src/Console/Commands/CmsModuleValidatorCommand.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Console\\Commands\\CmsValidatorCommand\:\:\$currentSourceFile\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Console/Commands/CmsValidatorCommand.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Console\\Commands\\CmsValidatorCommand\:\:\$files\.$#'
+			identifier: property.notFound
+			count: 8
+			path: src/Console/Commands/CmsValidatorCommand.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Console\\Commands\\CmsValidatorCommand\:\:\$paths\.$#'
+			identifier: property.notFound
+			count: 4
+			path: src/Console/Commands/CmsValidatorCommand.php
+
+		-
+			message: '#^Method HashtagCms\\Core\\Auth\\ExternalApiUserProvider\:\:retrieveById\(\) should return Illuminate\\Contracts\\Auth\\Authenticatable\|null but returns HashtagCms\\Models\\User\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Core/Auth/ExternalApiUserProvider.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Foundation\\Application\:\:\$HashtagCmsCache\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Common.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Foundation\\Application\:\:\$HashtagCmsDataLoader\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Common.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Foundation\\Application\:\:\$HashtagCmsInfoLoader\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Common.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Foundation\\Application\:\:\$HashtagCmsLayoutManager\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Common.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Foundation\\Application\:\:\$HashtagCmsModuleLoader\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Common.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between non\-falsy\-string and '''' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: src/Core/Context/Resolvers/RouteResolver.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Site\:\:\$context\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Context/Resolvers/SiteConfigResolver.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Foundation\\Application\:\:\$HashtagCms\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Context/Resolvers/SiteConfigResolver.php
+
+		-
+			message: '#^Function htcms_admin_asset\(\) should return bool but returns string\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Core/Helpers/AdminHelper.php
+
+		-
+			message: '#^Loose comparison using \!\= between non\-empty\-string and null will always evaluate to true\.$#'
+			identifier: notEqual.alwaysTrue
+			count: 1
+			path: src/Core/Helpers/AdminHelper.php
+
+		-
+			message: '#^Loose comparison using \=\= between null and null will always evaluate to true\.$#'
+			identifier: equal.alwaysTrue
+			count: 2
+			path: src/Core/Helpers/AdminHelper.php
+
+		-
+			message: '#^Offset ''backURL'' on non\-empty\-array on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Core/Helpers/AdminHelper.php
+
+		-
+			message: '#^Parameter \#1 \$key of function htcms_admin_config expects null, string given\.$#'
+			identifier: argument.type
+			count: 5
+			path: src/Core/Helpers/AdminHelper.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: src/Core/Helpers/AdminHelper.php
+
+		-
+			message: '#^Offset ''filename'' on array\{dirname\?\: string, basename\: string, extension\?\: string, filename\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Core/Helpers/FormHelper.php
+
+		-
+			message: '#^Parameter \#1 \$key of function htcms_admin_config expects null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Core/Helpers/FormHelper.php
+
+		-
+			message: '#^Parameter \#2 \$notCmsInfoObj of function htcms_admin_config expects null, true given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Core/Helpers/FormHelper.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between non\-empty\-string and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: src/Core/Helpers/FormHelper.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between array and ''plain_array'' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: src/Core/Helpers/FormHelper.php
+
+		-
+			message: '#^Variable \$value on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: src/Core/Helpers/FormHelper.php
+
+		-
+			message: '#^Comparison operation "\>" between int\<1, 3\> and 0 is always true\.$#'
+			identifier: greater.alwaysTrue
+			count: 1
+			path: src/Core/Helpers/FrontendHelper.php
+
+		-
+			message: '#^Function sanitize\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: src/Core/Helpers/FrontendHelper.php
+
+		-
+			message: '#^PHPDoc tag @return with type mixed is not subtype of native type string\|null\.$#'
+			identifier: return.phpDocType
+			count: 1
+			path: src/Core/Helpers/FrontendHelper.php
+
+		-
+			message: '#^Parameter \#1 \$key of method HashtagCms\\Core\\Main\\InfoLoader\:\:getInfoKeeper\(\) expects null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Core/Helpers/FrontendHelper.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\SiteProp\:\:\$deleted_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Installer/InstallState.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\SiteProp\:\:\$value\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Core/Installer/InstallState.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Site\:\:\$context\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Installer/InstallSteps.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Site\:\:\$domain\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Installer/InstallSteps.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Site\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Installer/InstallSteps.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\SiteProp\:\:\$value\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Installer/InstallSteps.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Category\:\:\$link_rewrite\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Main/DataLoader.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Category\:\:\$siteWise\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Core/Main/DataLoader.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\CategorySite\:\:\$theme_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Main/DataLoader.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Hook\:\:\$modules\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Main/DataLoader.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Hook\:\:\$site\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Main/DataLoader.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Module\:\:\$data\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Main/DataLoader.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Module\:\:\$moduleProps\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Main/DataLoader.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\ModuleSite\:\:\$module_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Main/DataLoader.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Module\|Illuminate\\Database\\Eloquent\\Collection\<int, HashtagCms\\Models\\Module\>\:\:\$data\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Core/Main/DataLoader.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Module\|Illuminate\\Database\\Eloquent\\Collection\<int, HashtagCms\\Models\\Module\>\:\:\$moduleProps\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Main/DataLoader.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Module\|Illuminate\\Database\\Eloquent\\Collection\<int, HashtagCms\\Models\\Module\>\:\:\$queryData\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Main/DataLoader.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Site\:\:\$category_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Core/Main/DataLoader.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Site\:\:\$country_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Main/DataLoader.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Site\:\:\$currency\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Main/DataLoader.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Site\:\:\$currency_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Main/DataLoader.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Site\:\:\$lang_id\.$#'
+			identifier: property.notFound
+			count: 4
+			path: src/Core/Main/DataLoader.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Site\:\:\$platform_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Core/Main/DataLoader.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Site\:\:\$theme_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Main/DataLoader.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Theme\:\:\$directory\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Main/DataLoader.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Theme\:\:\$footer_content\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Main/DataLoader.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Theme\:\:\$header_content\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Main/DataLoader.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Theme\:\:\$skeleton\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Main/DataLoader.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Theme\|Illuminate\\Database\\Eloquent\\Collection\<int, HashtagCms\\Models\\Theme\>\:\:\$hooks\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Main/DataLoader.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Theme\|Illuminate\\Database\\Eloquent\\Collection\<int, HashtagCms\\Models\\Theme\>\:\:\$modules\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Main/DataLoader.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Theme\|Illuminate\\Database\\Eloquent\\Collection\<int, HashtagCms\\Models\\Theme\>\:\:\$skeleton\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Main/DataLoader.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$meta_canonical\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Main/DataLoader.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$meta_description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Main/DataLoader.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$meta_keywords\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Main/DataLoader.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$meta_robots\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Main/DataLoader.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Core/Main/DataLoader.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Foundation\\Application\:\:\$HashtagCms\.$#'
+			identifier: property.notFound
+			count: 4
+			path: src/Core/Main/DataLoader.php
+
+		-
+			message: '#^Comparison operation "\>" between 1 and 0 is always true\.$#'
+			identifier: greater.alwaysTrue
+			count: 2
+			path: src/Core/Main/DataLoader.php
+
+		-
+			message: '#^Method HashtagCms\\Core\\Main\\DataLoader\:\:loadDataFromExternalApi\(\) with return type void returns mixed but should not return anything\.$#'
+			identifier: return.void
+			count: 1
+			path: src/Core/Main/DataLoader.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$site_id$#'
+			identifier: parameter.notFound
+			count: 1
+			path: src/Core/Main/DataLoader.php
+
+		-
+			message: '#^PHPDoc tag @return with type void is incompatible with native type array\.$#'
+			identifier: return.phpDocType
+			count: 1
+			path: src/Core/Main/DataLoader.php
+
+		-
+			message: '#^Parameter \#2 \$direction of method Illuminate\\Database\\Eloquent\\Builder\<HashtagCms\\Models\\ModuleSite\>\:\:orderBy\(\) expects ''asc''\|''desc''\|SortDirection, ''ASC'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Core/Main/DataLoader.php
+
+		-
+			message: '#^Relation ''site'' is not found in HashtagCms\\Models\\Hook model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: src/Core/Main/DataLoader.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: src/Core/Main/DataLoader.php
+
+		-
+			message: '#^Variable \$params on left side of \?\? is never defined\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: src/Core/Main/DataLoader.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Foundation\\Application\:\:\$HashtagCms\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Core/Main/InfoLoader.php
+
+		-
+			message: '#^Loose comparison using \!\= between null and null will always evaluate to false\.$#'
+			identifier: notEqual.alwaysFalse
+			count: 1
+			path: src/Core/Main/InfoLoader.php
+
+		-
+			message: '#^Parameter \#1 \$key of method HashtagCms\\Core\\Main\\InfoLoader\:\:getInfoKeeper\(\) expects null, string given\.$#'
+			identifier: argument.type
+			count: 9
+			path: src/Core/Main/InfoLoader.php
+
+		-
+			message: '#^Property HashtagCms\\Core\\Main\\InfoLoader\:\:\$categoryInfo is unused\.$#'
+			identifier: property.unused
+			count: 1
+			path: src/Core/Main/InfoLoader.php
+
+		-
+			message: '#^Property HashtagCms\\Core\\Main\\InfoLoader\:\:\$infoKeeper is never written, only read\.$#'
+			identifier: property.onlyRead
+			count: 1
+			path: src/Core/Main/InfoLoader.php
+
+		-
+			message: '#^Property HashtagCms\\Core\\Main\\InfoLoader\:\:\$langInfo is unused\.$#'
+			identifier: property.unused
+			count: 1
+			path: src/Core/Main/InfoLoader.php
+
+		-
+			message: '#^Property HashtagCms\\Core\\Main\\InfoLoader\:\:\$loadData is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: src/Core/Main/InfoLoader.php
+
+		-
+			message: '#^Property HashtagCms\\Core\\Main\\InfoLoader\:\:\$platformInfo is unused\.$#'
+			identifier: property.unused
+			count: 1
+			path: src/Core/Main/InfoLoader.php
+
+		-
+			message: '#^Property HashtagCms\\Core\\Main\\InfoLoader\:\:\$siteInfo is unused\.$#'
+			identifier: property.unused
+			count: 1
+			path: src/Core/Main/InfoLoader.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Foundation\\Application\:\:\$HashtagCms\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Core/Main/LayoutManager.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Foundation\\Application\:\:\$HashtagCmsInfoLoader\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Core/Main/LayoutManager.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Contracts\\View\\View\:\:getPath\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Core/Main/LayoutManager.php
+
+		-
+			message: '#^Loose comparison using \!\= between mixed and null will always evaluate to true\.$#'
+			identifier: notEqual.alwaysTrue
+			count: 1
+			path: src/Core/Main/LayoutManager.php
+
+		-
+			message: '#^Loose comparison using \!\= between non\-empty\-string and null will always evaluate to true\.$#'
+			identifier: notEqual.alwaysTrue
+			count: 1
+			path: src/Core/Main/LayoutManager.php
+
+		-
+			message: '#^Method HashtagCms\\Core\\Main\\LayoutManager\:\:init\(\) with return type void returns mixed but should not return anything\.$#'
+			identifier: return.void
+			count: 2
+			path: src/Core/Main/LayoutManager.php
+
+		-
+			message: '#^Method HashtagCms\\Core\\Main\\LayoutManager\:\:viewMaster\(\) should return Illuminate\\Contracts\\Foundation\\Application\|Illuminate\\Contracts\\View\\Factory\|Illuminate\\Contracts\\View\\View but returns Illuminate\\Http\\Response\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Core/Main/LayoutManager.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$name$#'
+			identifier: parameter.notFound
+			count: 1
+			path: src/Core/Main/LayoutManager.php
+
+		-
+			message: '#^PHPDoc tag @return with type mixed is not subtype of native type string\.$#'
+			identifier: return.phpDocType
+			count: 1
+			path: src/Core/Main/LayoutManager.php
+
+		-
+			message: '#^Parameter \#1 \$key of method HashtagCms\\Core\\Main\\InfoLoader\:\:getInfoKeeper\(\) expects null, string given\.$#'
+			identifier: argument.type
+			count: 8
+			path: src/Core/Main/LayoutManager.php
+
+		-
+			message: '#^Parameter \#2 \$replace of function str_replace expects array\<string\>\|string, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Core/Main/LayoutManager.php
+
+		-
+			message: '#^Property HashtagCms\\Core\\Main\\LayoutManager\:\:\$resourceUrl is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: src/Core/Main/LayoutManager.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Module\:\:\$data_handler\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Main/ModuleLoader.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\ModuleProp\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Main/ModuleLoader.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$value\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Main/ModuleLoader.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Foundation\\Application\:\:\$HashtagCms\.$#'
+			identifier: property.notFound
+			count: 3
+			path: src/Core/Main/ModuleLoader.php
+
+		-
+			message: '#^Offset ''header_content'' on non\-empty\-array\<mixed\> in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.offset
+			count: 1
+			path: src/Core/Main/ModuleLoader.php
+
+		-
+			message: '#^Property HashtagCms\\Core\\Main\\ModuleLoader\:\:\$common is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: src/Core/Main/ModuleLoader.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Foundation\\Application\:\:\$HashtagCms\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Main/Results.php
+
+		-
+			message: '#^Parameter \#1 \$key of function htcms_admin_config expects null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Core/Main/Results.php
+
+		-
+			message: '#^Parameter \#2 \$notCmsInfoObj of function htcms_admin_config expects null, false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Core/Main/Results.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Foundation\\Application\:\:\$HashtagCms\.$#'
+			identifier: property.notFound
+			count: 3
+			path: src/Core/Main/ServiceLoader.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$params$#'
+			identifier: parameter.notFound
+			count: 1
+			path: src/Core/Main/ServiceLoader.php
+
+		-
+			message: '#^Parameter \#1 \$context of method HashtagCms\\Core\\Main\\DataLoader\:\:loadData\(\) expects string, array given\.$#'
+			identifier: argument.type
+			count: 2
+			path: src/Core/Main/ServiceLoader.php
+
+		-
+			message: '#^Loose comparison using \=\= between non\-empty\-string and null will always evaluate to false\.$#'
+			identifier: equal.alwaysFalse
+			count: 1
+			path: src/Core/Main/ServiceModuleLoader.php
+
+		-
+			message: '#^Loose comparison using \=\= between non\-empty\-string and null will always evaluate to false\.$#'
+			identifier: equal.alwaysFalse
+			count: 1
+			path: src/Core/Main/UrlServiceModuleLoader.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$url$#'
+			identifier: parameter.notFound
+			count: 1
+			path: src/Core/Main/UrlServiceModuleLoader.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$user_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Middleware/Admin/BeMiddleware.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Middleware/Admin/BeMiddleware.php
+
+		-
+			message: '#^Loose comparison using \!\= between App\\Models\\User and null will always evaluate to true\.$#'
+			identifier: notEqual.alwaysTrue
+			count: 1
+			path: src/Core/Middleware/Admin/BeMiddleware.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\User\:\:isAdmin\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: src/Core/Middleware/Admin/CmsModuleInfo.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$user_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Middleware/Api/EnsureAdminApiAccess.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Foundation\\Application\:\:\$HashtagCms\.$#'
+			identifier: property.notFound
+			count: 4
+			path: src/Core/Middleware/FeMiddleware.php
+
+		-
+			message: '#^Method HashtagCms\\Core\\Middleware\\FeMiddleware\:\:setBaseInfo\(\) with return type void returns mixed but should not return anything\.$#'
+			identifier: return.void
+			count: 1
+			path: src/Core/Middleware/FeMiddleware.php
+
+		-
+			message: '#^Result of method HashtagCms\\Core\\Middleware\\FeMiddleware\:\:setBaseInfo\(\) \(void\) is used\.$#'
+			identifier: method.void
+			count: 1
+			path: src/Core/Middleware/FeMiddleware.php
+
+		-
+			message: '#^Loose comparison using \!\= between non\-empty\-array and null will always evaluate to true\.$#'
+			identifier: notEqual.alwaysTrue
+			count: 2
+			path: src/Core/Middleware/Traits/BaseInfo.php
+
+		-
+			message: '#^Property HashtagCms\\Core\\Context\\RequestContext\:\:\$foundLangInUrl \(bool\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: src/Core/Middleware/Traits/BaseInfo.php
+
+		-
+			message: '#^Property HashtagCms\\Core\\Context\\RequestContext\:\:\$foundPlatformInUrl \(bool\) on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.property
+			count: 1
+			path: src/Core/Middleware/Traits/BaseInfo.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\User\:\:isAdmin\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Core/Policies/AdminAccess.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: src/Core/Policies/AdminAccess.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\CmsPermission\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Core/Policies/BaseCmsPolicy.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Role\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 5
+			path: src/Core/Policies/StaffRules.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 8
+			path: src/Core/Policies/StaffRules.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$user_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Policies/StaffRules.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:roles\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: src/Core/Policies/StaffRules.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Providers/Admin/AdminServiceProvider.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$roles\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Core/Providers/Admin/AdminServiceProvider.php
+
+		-
+			message: '#^Relation ''roles'' is not found in HashtagCms\\Models\\Permission model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: src/Core/Providers/Admin/AdminServiceProvider.php
+
+		-
+			message: '#^Loose comparison using \=\= between null and null will always evaluate to true\.$#'
+			identifier: equal.alwaysTrue
+			count: 1
+			path: src/Core/Traits/Admin/Common.php
+
+		-
+			message: '#^Variable \$id on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: src/Core/Traits/Admin/Crud/HasCrudOperations.php
+
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 1
+			path: src/Core/Traits/Admin/Crud/HasDataPersistence.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 2
+			path: src/Core/Traits/Admin/UploadManager.php
+
+		-
+			message: '#^Elseif condition is always false\.$#'
+			identifier: elseif.alwaysFalse
+			count: 1
+			path: src/Core/Traits/Admin/UploadManager.php
+
+		-
+			message: '#^Loose comparison using \=\= between null and null will always evaluate to true\.$#'
+			identifier: equal.alwaysTrue
+			count: 1
+			path: src/Core/Traits/Admin/UploadManager.php
+
+		-
+			message: '#^Variable \$allFiles in empty\(\) always exists and is always falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: src/Core/Traits/Admin/UploadManager.php
+
+		-
+			message: '#^Variable \$allFiles in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 1
+			path: src/Core/Traits/Admin/UploadManager.php
+
+		-
+			message: '#^Trait HashtagCms\\Core\\Traits\\Api\\ErrorHandler is used zero times and is not analysed\.$#'
+			identifier: trait.unused
+			count: 1
+			path: src/Core/Traits/Api/ErrorHandler.php
+
+		-
+			message: '#^Loose comparison using \!\= between non\-falsy\-string and '''' will always evaluate to true\.$#'
+			identifier: notEqual.alwaysTrue
+			count: 1
+			path: src/Core/Traits/LayoutHandler.php
+
+		-
+			message: '#^Loose comparison using \!\= between non\-falsy\-string and null will always evaluate to true\.$#'
+			identifier: notEqual.alwaysTrue
+			count: 1
+			path: src/Core/Traits/LayoutHandler.php
+
+		-
+			message: '#^Result of && is always true\.$#'
+			identifier: booleanAnd.alwaysTrue
+			count: 1
+			path: src/Core/Traits/LayoutHandler.php
+
+		-
+			message: '#^Call to function method_exists\(\) with Illuminate\\Contracts\\Cache\\Store and ''getPrefix'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Core/Utils/RedisCacheManager.php
+
+		-
+			message: '#^Instanceof between Illuminate\\Database\\Eloquent\\Relations\\HasMany and Illuminate\\Support\\Collection will always evaluate to false\.$#'
+			identifier: instanceof.alwaysFalse
+			count: 1
+			path: src/Core/ViewComposers/Admin/CmsModuleComposer.php
+
+		-
+			message: '#^Called ''count'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
+			count: 1
+			path: src/Database/Seeds/CitiesTableSeeder.php
+
+		-
+			message: '#^Called ''count'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
+			count: 1
+			path: src/Database/Seeds/CmsPermissionsTableSeeder.php
+
+		-
+			message: '#^Called ''count'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
+			count: 1
+			path: src/Database/Seeds/CountrySiteTableSeeder.php
+
+		-
+			message: '#^Called ''count'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
+			count: 1
+			path: src/Database/Seeds/CurrenciesTableSeeder.php
+
+		-
+			message: '#^Called ''count'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
+			count: 1
+			path: src/Database/Seeds/CurrencySiteTableSeeder.php
+
+		-
+			message: '#^Called ''count'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
+			count: 1
+			path: src/Database/Seeds/FestivalsTableSeeder.php
+
+		-
+			message: '#^Called ''count'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
+			count: 1
+			path: src/Database/Seeds/HookSiteTableSeeder.php
+
+		-
+			message: '#^Called ''count'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
+			count: 1
+			path: src/Database/Seeds/HooksTableSeeder.php
+
+		-
+			message: '#^Called ''count'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
+			count: 1
+			path: src/Database/Seeds/LangSiteTableSeeder.php
+
+		-
+			message: '#^Called ''count'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
+			count: 1
+			path: src/Database/Seeds/LogsTableSeeder.php
+
+		-
+			message: '#^Called ''count'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
+			count: 1
+			path: src/Database/Seeds/MicrositesTableSeeder.php
+
+		-
+			message: '#^Called ''count'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
+			count: 2
+			path: src/Database/Seeds/ModulesTableSeeder.php
+
+		-
+			message: '#^Called ''count'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
+			count: 1
+			path: src/Database/Seeds/PermissionRoleTableSeeder.php
+
+		-
+			message: '#^Called ''count'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
+			count: 1
+			path: src/Database/Seeds/PermissionsTableSeeder.php
+
+		-
+			message: '#^Called ''count'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
+			count: 1
+			path: src/Database/Seeds/PlatformSiteTableSeeder.php
+
+		-
+			message: '#^Called ''count'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
+			count: 1
+			path: src/Database/Seeds/PlatformsTableSeeder.php
+
+		-
+			message: '#^Called ''count'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
+			count: 2
+			path: src/Database/Seeds/RolesTableSeeder.php
+
+		-
+			message: '#^Called ''count'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
+			count: 1
+			path: src/Database/Seeds/SitePropsTableSeeder.php
+
+		-
+			message: '#^Called ''count'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
+			count: 1
+			path: src/Database/Seeds/ThemesTableSeeder.php
+
+		-
+			message: '#^Called ''count'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
+			count: 1
+			path: src/Database/Seeds/UsersTableSeeder.php
+
+		-
+			message: '#^Called ''count'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
+			count: 1
+			path: src/Database/Seeds/ZoneSiteTableSeeder.php
+
+		-
+			message: '#^Called ''count'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
+			count: 1
+			path: src/Database/Seeds/ZonesTableSeeder.php
+
+		-
+			message: '#^Method HashtagCms\\HashtagCms\:\:getHeaderMenuHTML\(\) should return int but returns string\.$#'
+			identifier: return.type
+			count: 1
+			path: src/HashtagCms.php
+
+		-
+			message: '#^Parameter \#1 \$data of function htcms_get_header_menu_html expects array, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/HashtagCms.php
+
+		-
+			message: '#^Call to method Illuminate\\Contracts\\View\\Factory\:\:exists\(\) with ''errors\.404'' will always evaluate to false\.$#'
+			identifier: method.impossibleType
+			count: 1
+			path: src/HashtagCmsServiceProvider.php
+
+		-
+			message: '#^Trait HashtagCms\\Http\\Controllers\\Admin\\AsyncSiteCloning is used zero times and is not analysed\.$#'
+			identifier: trait.unused
+			count: 1
+			path: src/Http/Controllers/Admin/AsyncSiteCloning.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Role\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Http/Controllers/Admin/AuthorController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Controllers/Admin/AuthorController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Controllers/Admin/AuthorController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: src/Http/Controllers/Admin/AuthorController.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Controllers\\Admin\\BaseAdminController\:\:\$dataSource\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Controllers/Admin/BaseAdminController.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\User\:\:isSuperAdmin\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Http/Controllers/Admin/BaseAdminController.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\User\:\:rights\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Http/Controllers/Admin/BaseAdminController.php
+
+		-
+			message: '#^Call to an undefined method Monolog\\Logger\:\:warn\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Http/Controllers/Admin/BaseAdminController.php
+
+		-
+			message: '#^Call to method setFormatter\(\) on an unknown class Monolog\\Handler\\ElasticSearchHandler\.$#'
+			identifier: class.notFound
+			count: 3
+			path: src/Http/Controllers/Admin/BaseAdminController.php
+
+		-
+			message: '#^Cannot call method getKey\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: src/Http/Controllers/Admin/BaseAdminController.php
+
+		-
+			message: '#^Cannot call method getTable\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: src/Http/Controllers/Admin/BaseAdminController.php
+
+		-
+			message: '#^Constructor of class HashtagCms\\Http\\Controllers\\Admin\\BaseAdminController has an unused parameter \$request\.$#'
+			identifier: constructor.unusedParameter
+			count: 1
+			path: src/Http/Controllers/Admin/BaseAdminController.php
+
+		-
+			message: '#^Instantiated class Elastica\\Client not found\.$#'
+			identifier: class.notFound
+			count: 3
+			path: src/Http/Controllers/Admin/BaseAdminController.php
+
+		-
+			message: '#^Instantiated class Monolog\\Handler\\ElasticSearchHandler not found\.$#'
+			identifier: class.notFound
+			count: 3
+			path: src/Http/Controllers/Admin/BaseAdminController.php
+
+		-
+			message: '#^Method HashtagCms\\Http\\Controllers\\Admin\\BaseAdminController\:\:edit\(\) should return Illuminate\\Http\\Response but returns Illuminate\\Http\\RedirectResponse\.$#'
+			identifier: return.type
+			count: 2
+			path: src/Http/Controllers/Admin/BaseAdminController.php
+
+		-
+			message: '#^Method HashtagCms\\Http\\Controllers\\Admin\\BaseAdminController\:\:getViewNames\(\) should return string\|null but returns list\<string\>\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Http/Controllers/Admin/BaseAdminController.php
+
+		-
+			message: '#^Method HashtagCms\\Http\\Controllers\\Admin\\BaseAdminController\:\:rawInsert\(\) should return bool but returns int\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Http/Controllers/Admin/BaseAdminController.php
+
+		-
+			message: '#^Parameter \#1 \$handler of method Monolog\\Logger\:\:pushHandler\(\) expects Monolog\\Handler\\HandlerInterface, Monolog\\Handler\\ElasticSearchHandler given\.$#'
+			identifier: argument.type
+			count: 3
+			path: src/Http/Controllers/Admin/BaseAdminController.php
+
+		-
+			message: '#^Parameter \#1 \$key of function htcms_admin_config expects null, string given\.$#'
+			identifier: argument.type
+			count: 3
+			path: src/Http/Controllers/Admin/BaseAdminController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: src/Http/Controllers/Admin/BlogController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: src/Http/Controllers/Admin/CategoryController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Controllers/Admin/CityController.php
+
+		-
+			message: '#^Method HashtagCms\\Http\\Controllers\\Admin\\CmsmoduleController\:\:createModule\(\) should return array but returns Illuminate\\Http\\JsonResponse\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Http/Controllers/Admin/CmsmoduleController.php
+
+		-
+			message: '#^Method HashtagCms\\Http\\Controllers\\Admin\\CmsmoduleController\:\:createModule\(\) should return array but returns Illuminate\\Http\\RedirectResponse\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Http/Controllers/Admin/CmsmoduleController.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$allModules$#'
+			identifier: parameter.notFound
+			count: 1
+			path: src/Http/Controllers/Admin/CmsmoduleController.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 1
+			path: src/Http/Controllers/Admin/CmsmoduleController.php
+
+		-
+			message: '#^Parameter \#1 \$key of function htcms_admin_config expects null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Http/Controllers/Admin/DashboardController.php
+
+		-
+			message: '#^Parameter \#2 \$notCmsInfoObj of function htcms_admin_config expects null, true given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Http/Controllers/Admin/DashboardController.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$allModules$#'
+			identifier: parameter.notFound
+			count: 1
+			path: src/Http/Controllers/Admin/FestivalController.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Gallery\:\:\$site_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Controllers/Admin/GalleryController.php
+
+		-
+			message: '#^If condition is always true\.$#'
+			identifier: if.alwaysTrue
+			count: 2
+			path: src/Http/Controllers/Admin/GalleryController.php
+
+		-
+			message: '#^Method HashtagCms\\Http\\Controllers\\Admin\\GalleryController\:\:uploadFiles\(\) should return array but returns Illuminate\\Http\\JsonResponse\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Http/Controllers/Admin/GalleryController.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$allModules$#'
+			identifier: parameter.notFound
+			count: 1
+			path: src/Http/Controllers/Admin/GalleryController.php
+
+		-
+			message: '#^Parameter \#2 \$files of method HashtagCms\\Http\\Controllers\\Admin\\BaseAdminController\:\:upload\(\) expects array, Illuminate\\Http\\UploadedFile given\.$#'
+			identifier: argument.type
+			count: 2
+			path: src/Http/Controllers/Admin/GalleryController.php
+
+		-
+			message: '#^Variable \$savedData might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: src/Http/Controllers/Admin/GalleryController.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Controllers\\Admin\\HomepageController\:\:\$dataSource\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Controllers/Admin/HomepageController.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Category\|Illuminate\\Database\\Eloquent\\Collection\<int, HashtagCms\\Models\\Category\>\:\:\$theme_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Controllers/Admin/HomepageController.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Site\|Illuminate\\Database\\Eloquent\\Collection\<int, HashtagCms\\Models\\Site\>\:\:\$category_id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: src/Http/Controllers/Admin/HomepageController.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Site\|Illuminate\\Database\\Eloquent\\Collection\<int, HashtagCms\\Models\\Site\>\:\:\$platform_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Controllers/Admin/HomepageController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Http/Controllers/Admin/HomepageController.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\User\:\:isAdmin\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Http/Controllers/Admin/HomepageController.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\User\:\:isSuperAdmin\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Http/Controllers/Admin/HomepageController.php
+
+		-
+			message: '#^Method HashtagCms\\Http\\Controllers\\Admin\\HomepageController\:\:index\(\) should return Illuminate\\Http\\Response\|void but returns Illuminate\\Http\\RedirectResponse\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Http/Controllers/Admin/HomepageController.php
+
+		-
+			message: '#^Parameter \#2 \$key of method HashtagCms\\Models\\Category\:\:getFromSitePivot\(\) expects null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Http/Controllers/Admin/HomepageController.php
+
+		-
+			message: '#^Parameter \#4 \$microsite_id of static method HashtagCms\\Models\\Category\:\:getModules\(\) expects null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Http/Controllers/Admin/HomepageController.php
+
+		-
+			message: '#^Variable \$categoryInfo in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 2
+			path: src/Http/Controllers/Admin/HomepageController.php
+
+		-
+			message: '#^Method HashtagCms\\Http\\Controllers\\Admin\\LanguageController\:\:translateNow\(\) should return array but returns Illuminate\\Http\\JsonResponse\.$#'
+			identifier: return.type
+			count: 3
+			path: src/Http/Controllers/Admin/LanguageController.php
+
+		-
+			message: '#^Method HashtagCms\\Http\\Controllers\\Admin\\LanguageController\:\:translateNow\(\) should return array but returns Illuminate\\Http\\RedirectResponse\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Http/Controllers/Admin/LanguageController.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$fromLang$#'
+			identifier: parameter.notFound
+			count: 1
+			path: src/Http/Controllers/Admin/LanguageController.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$fromSite$#'
+			identifier: parameter.notFound
+			count: 1
+			path: src/Http/Controllers/Admin/LanguageController.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$tables$#'
+			identifier: parameter.notFound
+			count: 1
+			path: src/Http/Controllers/Admin/LanguageController.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$toLang$#'
+			identifier: parameter.notFound
+			count: 1
+			path: src/Http/Controllers/Admin/LanguageController.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$toSite$#'
+			identifier: parameter.notFound
+			count: 1
+			path: src/Http/Controllers/Admin/LanguageController.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Module\|Illuminate\\Database\\Eloquent\\Collection\<int, HashtagCms\\Models\\Module\>\:\:\$alias\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Controllers/Admin/ModuleController.php
+
+		-
+			message: '#^Variable \$savedData might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: src/Http/Controllers/Admin/ModulepropertyController.php
+
+		-
+			message: '#^Parameter \#1 \$allPermissions of method HashtagCms\\Models\\Role\:\:giveAllPermissionTo\(\) expects array, HashtagCms\\Models\\Permission\|Illuminate\\Database\\Eloquent\\Collection\<int, HashtagCms\\Models\\Permission\>\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Http/Controllers/Admin/RoleController.php
+
+		-
+			message: '#^Access to an undefined property \(Illuminate\\Database\\Eloquent\\Collection&iterable\<HashtagCms\\Models\\Site\>\)\|Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 6
+			path: src/Http/Controllers/Admin/SiteController.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Site\|Illuminate\\Database\\Eloquent\\Collection\<int, HashtagCms\\Models\\Site\>\:\:\$category_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Controllers/Admin/SiteController.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Site\|Illuminate\\Database\\Eloquent\\Collection\<int, HashtagCms\\Models\\Site\>\:\:\$theme_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Controllers/Admin/SiteController.php
+
+		-
+			message: '#^Instanceof between HashtagCms\\Models\\Theme and HashtagCms\\Models\\SiteProp will always evaluate to false\.$#'
+			identifier: instanceof.alwaysFalse
+			count: 1
+			path: src/Http/Controllers/Admin/SiteController.php
+
+		-
+			message: '#^Left side of \|\| is always false\.$#'
+			identifier: booleanOr.leftAlwaysFalse
+			count: 1
+			path: src/Http/Controllers/Admin/SiteController.php
+
+		-
+			message: '#^Loose comparison using \!\= between null and null will always evaluate to false\.$#'
+			identifier: notEqual.alwaysFalse
+			count: 1
+			path: src/Http/Controllers/Admin/SiteController.php
+
+		-
+			message: '#^Method HashtagCms\\Http\\Controllers\\Admin\\SiteController\:\:copySettings\(\) should return array but returns Illuminate\\Http\\JsonResponse\.$#'
+			identifier: return.type
+			count: 2
+			path: src/Http/Controllers/Admin/SiteController.php
+
+		-
+			message: '#^Method HashtagCms\\Http\\Controllers\\Admin\\SiteController\:\:getBySite\(\) should return array but returns Illuminate\\Http\\JsonResponse\.$#'
+			identifier: return.type
+			count: 2
+			path: src/Http/Controllers/Admin/SiteController.php
+
+		-
+			message: '#^Parameter \#1 \$data of method HashtagCms\\Http\\Controllers\\Admin\\SiteController\:\:isExist\(\) expects array, Illuminate\\Database\\Eloquent\\Collection\<int, HashtagCms\\Models\\ModuleProp\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Http/Controllers/Admin/SiteController.php
+
+		-
+			message: '#^Parameter \#1 \$siteId of static method HashtagCms\\Models\\Site\:\:clearConfigCache\(\) expects null, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: src/Http/Controllers/Admin/SiteController.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 1
+			path: src/Http/Controllers/Admin/SiteController.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between list and string will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: src/Http/Controllers/Admin/SiteController.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between true and true will always evaluate to true\.$#'
+			identifier: identical.alwaysTrue
+			count: 1
+			path: src/Http/Controllers/Admin/SiteController.php
+
+		-
+			message: '#^Ternary operator condition is always false\.$#'
+			identifier: ternary.alwaysFalse
+			count: 1
+			path: src/Http/Controllers/Admin/SiteController.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: src/Http/Controllers/Admin/SiteController.php
+
+		-
+			message: '#^Variable \$savedData might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: src/Http/Controllers/Admin/SitepropController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$profile\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Controllers\\Api\\AuthController\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Controllers\\Api\\AuthController\:\:\$roles\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\User\:\:profile\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: src/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Call to an undefined method HashtagCms\\Http\\Controllers\\Api\\AuthController\:\:belongsToMany\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Call to an undefined static method HashtagCms\\Http\\Controllers\\Api\\AuthController\:\:find\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: src/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Call to an undefined static method HashtagCms\\Http\\Controllers\\Api\\AuthController\:\:with\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: src/Http/Controllers/Api/AuthController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Contracts\\Auth\\Authenticatable\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Controllers/Api/CommonController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Foundation\\Application\:\:\$HashtagCms\.$#'
+			identifier: property.notFound
+			count: 4
+			path: src/Http/Controllers/Api/ServiceController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Foundation\\Application\:\:\$HashtagCmsInfoLoader\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Controllers/Api/ServiceController.php
+
+		-
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Http/Controllers/Api/ServiceController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Foundation\\Application\:\:\$HashtagCms\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Http/Controllers/BlogController.php
+
+		-
+			message: '#^Method HashtagCms\\Http\\Controllers\\CommentController\:\:index\(\) should return array\|Illuminate\\Contracts\\View\\Factory\|Illuminate\\View\\View but returns Illuminate\\Http\\RedirectResponse\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Http/Controllers/CommentController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Foundation\\Application\:\:\$HashtagCms\.$#'
+			identifier: property.notFound
+			count: 6
+			path: src/Http/Controllers/FrontendBaseController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Foundation\\Application\:\:\$HashtagCmsInfoLoader\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Controllers/FrontendBaseController.php
+
+		-
+			message: '#^Call to method getMessage\(\) on an unknown class HashtagCms\\Http\\Controllers\\ContainerExceptionInterface\.$#'
+			identifier: class.notFound
+			count: 2
+			path: src/Http/Controllers/FrontendBaseController.php
+
+		-
+			message: '#^Call to method getMessage\(\) on an unknown class HashtagCms\\Http\\Controllers\\NotFoundExceptionInterface\.$#'
+			identifier: class.notFound
+			count: 2
+			path: src/Http/Controllers/FrontendBaseController.php
+
+		-
+			message: '#^Caught class HashtagCms\\Http\\Controllers\\ContainerExceptionInterface not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/Http/Controllers/FrontendBaseController.php
+
+		-
+			message: '#^Caught class HashtagCms\\Http\\Controllers\\NotFoundExceptionInterface not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/Http/Controllers/FrontendBaseController.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Site\:\:\$context\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Controllers/Installer/InstallController.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Site\:\:\$domain\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Controllers/Installer/InstallController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Support\\ServiceProvider\:\:registerPublishing\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Http/Controllers/Installer/InstallController.php
+
+		-
+			message: '#^Call to function method_exists\(\) with \$this\(HashtagCms\\Http\\Controllers\\LoginController\) and ''redirectTo'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Http/Controllers/LoginController.php
+
+		-
+			message: '#^Call to static method driver\(\) on an unknown class Laravel\\Socialite\\Facades\\Socialite\.$#'
+			identifier: class.notFound
+			count: 2
+			path: src/Http/Controllers/LoginController.php
+
+		-
+			message: '#^Constructor of class HashtagCms\\Http\\Controllers\\LoginController has an unused parameter \$request\.$#'
+			identifier: constructor.unusedParameter
+			count: 1
+			path: src/Http/Controllers/LoginController.php
+
+		-
+			message: '#^Method HashtagCms\\Http\\Controllers\\LoginController\:\:index\(\) should return array\|Illuminate\\Http\\RedirectResponse\|Illuminate\\Routing\\Redirector but returns string\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Http/Controllers/LoginController.php
+
+		-
+			message: '#^Method HashtagCms\\Http\\Controllers\\LoginController\:\:login\(\) should return Illuminate\\Http\\JsonResponse\|Illuminate\\Http\\RedirectResponse\|Illuminate\\Http\\Response but returns Symfony\\Component\\HttpFoundation\\Response\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Http/Controllers/LoginController.php
+
+		-
+			message: '#^Method HashtagCms\\Http\\Controllers\\LoginController\:\:login\(\) should return Illuminate\\Http\\JsonResponse\|Illuminate\\Http\\RedirectResponse\|Illuminate\\Http\\Response but returns int\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Http/Controllers/LoginController.php
+
+		-
+			message: '#^Method HashtagCms\\Http\\Controllers\\LoginController\:\:login\(\) should return Illuminate\\Http\\JsonResponse\|Illuminate\\Http\\RedirectResponse\|Illuminate\\Http\\Response but returns null\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Http/Controllers/LoginController.php
+
+		-
+			message: '#^Method HashtagCms\\Http\\Controllers\\LoginController\:\:sendLoginResponse\(\) should return Illuminate\\Http\\Response but returns Illuminate\\Http\\JsonResponse\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Http/Controllers/LoginController.php
+
+		-
+			message: '#^Method HashtagCms\\Http\\Controllers\\LoginController\:\:sendLoginResponse\(\) should return Illuminate\\Http\\Response but returns Illuminate\\Http\\RedirectResponse\|Illuminate\\Routing\\Redirector\.$#'
+			identifier: return.type
+			count: 2
+			path: src/Http/Controllers/LoginController.php
+
+		-
+			message: '#^Method Illuminate\\Http\\RedirectResponse\:\:status\(\) invoked with 1 parameter, 0 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: src/Http/Controllers/LoginController.php
+
+		-
+			message: '#^Result of method HashtagCms\\Http\\Controllers\\LoginController\:\:sendLockoutResponse\(\) \(void\) is used\.$#'
+			identifier: method.void
+			count: 1
+			path: src/Http/Controllers/LoginController.php
+
+		-
+			message: '#^Constructor of class HashtagCms\\Http\\Controllers\\LogoutController has an unused parameter \$request\.$#'
+			identifier: constructor.unusedParameter
+			count: 1
+			path: src/Http/Controllers/LogoutController.php
+
+		-
+			message: '#^Method HashtagCms\\Http\\Controllers\\LogoutController\:\:index\(\) should return array\|Illuminate\\Http\\RedirectResponse\|Illuminate\\Routing\\Redirector but returns Illuminate\\Http\\Response\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Http/Controllers/LogoutController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Contracts\\Auth\\CanResetPassword\:\:\$password\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Controllers/PasswordController.php
+
+		-
+			message: '#^Call to function property_exists\(\) with \$this\(HashtagCms\\Http\\Controllers\\PasswordController\) and ''redirectTo'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Http/Controllers/PasswordController.php
+
+		-
+			message: '#^Loose comparison using \!\= between null and null will always evaluate to false\.$#'
+			identifier: notEqual.alwaysFalse
+			count: 1
+			path: src/Http/Controllers/PasswordController.php
+
+		-
+			message: '#^Method HashtagCms\\Http\\Controllers\\PasswordController\:\:email\(\) should return Illuminate\\Http\\JsonResponse\|Illuminate\\Http\\RedirectResponse but returns array\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Http/Controllers/PasswordController.php
+
+		-
+			message: '#^Parameter \#1 \$user of class Illuminate\\Auth\\Events\\PasswordReset constructor expects Illuminate\\Contracts\\Auth\\Authenticatable, Illuminate\\Contracts\\Auth\\CanResetPassword given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Http/Controllers/PasswordController.php
+
+		-
+			message: '#^Parameter \#1 \$user of method Illuminate\\Contracts\\Auth\\StatefulGuard\:\:login\(\) expects Illuminate\\Contracts\\Auth\\Authenticatable, Illuminate\\Contracts\\Auth\\CanResetPassword given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Http/Controllers/PasswordController.php
+
+		-
+			message: '#^Method HashtagCms\\Http\\Controllers\\ProfileController\:\:index\(\) should return array\|Illuminate\\Contracts\\View\\Factory\|Illuminate\\View\\View but returns Illuminate\\Http\\RedirectResponse\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Http/Controllers/ProfileController.php
+
+		-
+			message: '#^Call to function property_exists\(\) with \$this\(HashtagCms\\Http\\Controllers\\RegisterController\) and ''redirectTo'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Http/Controllers/RegisterController.php
+
+		-
+			message: '#^Method HashtagCms\\Http\\Controllers\\RegisterController\:\:index\(\) should return array but returns Illuminate\\Http\\RedirectResponse\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Http/Controllers/RegisterController.php
+
+		-
+			message: '#^Method HashtagCms\\Http\\Controllers\\RegisterController\:\:index\(\) should return array but returns Illuminate\\Http\\Response\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Http/Controllers/RegisterController.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CategoryResource\:\:\$controller_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CategoryResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CategoryResource\:\:\$has_some_special_module\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CategoryResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CategoryResource\:\:\$has_wap\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CategoryResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CategoryResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CategoryResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CategoryResource\:\:\$insert_by\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CategoryResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CategoryResource\:\:\$is_new\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CategoryResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CategoryResource\:\:\$is_root_category\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CategoryResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CategoryResource\:\:\$is_site_default\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CategoryResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CategoryResource\:\:\$lang\.$#'
+			identifier: property.notFound
+			count: 15
+			path: src/Http/Resources/CategoryResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CategoryResource\:\:\$link_navigation\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CategoryResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CategoryResource\:\:\$link_rewrite\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CategoryResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CategoryResource\:\:\$link_rewrite_pattern\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CategoryResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CategoryResource\:\:\$parent_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CategoryResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CategoryResource\:\:\$publish_status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CategoryResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CategoryResource\:\:\$read_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CategoryResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CategoryResource\:\:\$required_login\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CategoryResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CategoryResource\:\:\$site_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CategoryResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CategoryResource\:\:\$special_module_alias\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CategoryResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CategoryResource\:\:\$update_by\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CategoryResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CategoryResource\:\:\$wap_url\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CategoryResource.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: src/Http/Resources/CategoryResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CategorySiteResource\:\:\$cache_category\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CategorySiteResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CategorySiteResource\:\:\$category_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CategorySiteResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CategorySiteResource\:\:\$exclude_in_listing\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CategorySiteResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CategorySiteResource\:\:\$footer_content\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CategorySiteResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CategorySiteResource\:\:\$header_content\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CategorySiteResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CategorySiteResource\:\:\$icon\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CategorySiteResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CategorySiteResource\:\:\$icon_css\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CategorySiteResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CategorySiteResource\:\:\$platform_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CategorySiteResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CategorySiteResource\:\:\$position\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CategorySiteResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CategorySiteResource\:\:\$site_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CategorySiteResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CategorySiteResource\:\:\$theme_id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: src/Http/Resources/CategorySiteResource.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: src/Http/Resources/CategorySiteResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ConfigDataResource\:\:\$categories\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ConfigDataResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ConfigDataResource\:\:\$countries\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ConfigDataResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ConfigDataResource\:\:\$currencies\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ConfigDataResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ConfigDataResource\:\:\$defaultData\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ConfigDataResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ConfigDataResource\:\:\$langs\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ConfigDataResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ConfigDataResource\:\:\$platforms\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ConfigDataResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ConfigDataResource\:\:\$props\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ConfigDataResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ConfigDataResource\:\:\$site\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ConfigDataResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ConfigDataResource\:\:\$zones\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ConfigDataResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CountryResource\:\:\$call_prefix\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CountryResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CountryResource\:\:\$contains_states\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CountryResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CountryResource\:\:\$currency_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CountryResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CountryResource\:\:\$display_tax_label\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CountryResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CountryResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CountryResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CountryResource\:\:\$iso_code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CountryResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CountryResource\:\:\$lang\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CountryResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CountryResource\:\:\$need_identification_number\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CountryResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CountryResource\:\:\$need_zip_code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CountryResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CountryResource\:\:\$zip_code_format\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CountryResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CountryResource\:\:\$zone_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CountryResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CurrencyResource\:\:\$blank\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CurrencyResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CurrencyResource\:\:\$conversion_rate\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CurrencyResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CurrencyResource\:\:\$decimals\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CurrencyResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CurrencyResource\:\:\$format\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CurrencyResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CurrencyResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CurrencyResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CurrencyResource\:\:\$iso_code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CurrencyResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CurrencyResource\:\:\$iso_code_num\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CurrencyResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CurrencyResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CurrencyResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CurrencyResource\:\:\$pivot\.$#'
+			identifier: property.notFound
+			count: 4
+			path: src/Http/Resources/CurrencyResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\CurrencyResource\:\:\$sign\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/CurrencyResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\FestivalResource\:\:\$autoplay\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/FestivalResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\FestivalResource\:\:\$background\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/FestivalResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\FestivalResource\:\:\$body_css\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/FestivalResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\FestivalResource\:\:\$controls\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/FestivalResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\FestivalResource\:\:\$direction\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/FestivalResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\FestivalResource\:\:\$end_date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/FestivalResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\FestivalResource\:\:\$extra\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/FestivalResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\FestivalResource\:\:\$height\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/FestivalResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\FestivalResource\:\:\$hide_on_complete\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/FestivalResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\FestivalResource\:\:\$hover\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/FestivalResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\FestivalResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/FestivalResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\FestivalResource\:\:\$image\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/FestivalResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\FestivalResource\:\:\$left\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/FestivalResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\FestivalResource\:\:\$loop\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/FestivalResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\FestivalResource\:\:\$lottie\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/FestivalResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\FestivalResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/FestivalResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\FestivalResource\:\:\$play_mode\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/FestivalResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\FestivalResource\:\:\$position\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/FestivalResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\FestivalResource\:\:\$position_css\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/FestivalResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\FestivalResource\:\:\$speed\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/FestivalResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\FestivalResource\:\:\$start_date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/FestivalResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\FestivalResource\:\:\$top\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/FestivalResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\FestivalResource\:\:\$width\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/FestivalResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\FestivalResource\:\:\$z_index\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/FestivalResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\HookResource\:\:\$alias\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Http/Resources/HookResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\HookResource\:\:\$description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/HookResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\HookResource\:\:\$direction\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/HookResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\HookResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/HookResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\HookResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/HookResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\LangResource\:\:\$date_format_full\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/LangResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\LangResource\:\:\$date_format_lite\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/LangResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\LangResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/LangResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\LangResource\:\:\$is_rtl\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/LangResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\LangResource\:\:\$iso_code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/LangResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\LangResource\:\:\$language_code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/LangResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\LangResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/LangResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\LoadDataResource\:\:\$html\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/LoadDataResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\LoadDataResource\:\:\$meta\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/LoadDataResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ModulePropResource\:\:\$group\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ModulePropResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ModulePropResource\:\:\$lang\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ModulePropResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ModulePropResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ModulePropResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ModuleResource\:\:\$alias\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Http/Resources/ModuleResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ModuleResource\:\:\$cache_group\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ModuleResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ModuleResource\:\:\$data\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ModuleResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ModuleResource\:\:\$data_handler\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ModuleResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ModuleResource\:\:\$data_key_map\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ModuleResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ModuleResource\:\:\$data_type\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Http/Resources/ModuleResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ModuleResource\:\:\$description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ModuleResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ModuleResource\:\:\$headers\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ModuleResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ModuleResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ModuleResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ModuleResource\:\:\$individual_cache\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ModuleResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ModuleResource\:\:\$is_mandatory\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ModuleResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ModuleResource\:\:\$is_seo_module\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ModuleResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ModuleResource\:\:\$linked_module\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ModuleResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ModuleResource\:\:\$live_edit\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ModuleResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ModuleResource\:\:\$method_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ModuleResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ModuleResource\:\:\$moduleProps\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ModuleResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ModuleResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ModuleResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ModuleResource\:\:\$query_as\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ModuleResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ModuleResource\:\:\$query_statement\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ModuleResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ModuleResource\:\:\$service_params\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ModuleResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ModuleResource\:\:\$shared\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ModuleResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ModuleResource\:\:\$site_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ModuleResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ModuleResource\:\:\$view_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ModuleResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ModuleSiteResource\:\:\$approved_by\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ModuleSiteResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ModuleSiteResource\:\:\$category_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ModuleSiteResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ModuleSiteResource\:\:\$hook_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ModuleSiteResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ModuleSiteResource\:\:\$insert_by\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ModuleSiteResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ModuleSiteResource\:\:\$microsite_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ModuleSiteResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ModuleSiteResource\:\:\$module_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ModuleSiteResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ModuleSiteResource\:\:\$platform_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ModuleSiteResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ModuleSiteResource\:\:\$position\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ModuleSiteResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ModuleSiteResource\:\:\$publish_status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ModuleSiteResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ModuleSiteResource\:\:\$site_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ModuleSiteResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ModuleSiteResource\:\:\$update_by\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ModuleSiteResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\PageResource\:\:\$active_key\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/PageResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\PageResource\:\:\$alias\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/PageResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\PageResource\:\:\$attachment\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/PageResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\PageResource\:\:\$author\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/PageResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\PageResource\:\:\$category_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/PageResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\PageResource\:\:\$category_link_rewrite\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/PageResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\PageResource\:\:\$comments_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/PageResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\PageResource\:\:\$content_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/PageResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\PageResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/PageResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\PageResource\:\:\$description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/PageResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\PageResource\:\:\$enable_comments\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/PageResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\PageResource\:\:\$exclude_in_listing\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/PageResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\PageResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/PageResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\PageResource\:\:\$img\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/PageResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\PageResource\:\:\$link_relation\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/PageResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\PageResource\:\:\$link_rewrite\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/PageResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\PageResource\:\:\$menu_placement\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/PageResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\PageResource\:\:\$microsite_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/PageResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\PageResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/PageResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\PageResource\:\:\$page_content\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/PageResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\PageResource\:\:\$platform_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/PageResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\PageResource\:\:\$position\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/PageResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\PageResource\:\:\$read_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/PageResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\PageResource\:\:\$site_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/PageResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\PageResource\:\:\$target\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/PageResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\PageResource\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/PageResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\PageResource\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/PageResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\PageResource\:\:\$user_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/PageResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\PlatformResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/PlatformResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\PlatformResource\:\:\$link_rewrite\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/PlatformResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\PlatformResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/PlatformResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\SitePropResource\:\:\$group_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/SitePropResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\SitePropResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/SitePropResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\SitePropResource\:\:\$value\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/SitePropResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\SiteResource\:\:\$category_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/SiteResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\SiteResource\:\:\$context\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/SiteResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\SiteResource\:\:\$country_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/SiteResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\SiteResource\:\:\$currency_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/SiteResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\SiteResource\:\:\$domain\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/SiteResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\SiteResource\:\:\$favicon\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/SiteResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\SiteResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/SiteResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\SiteResource\:\:\$lang_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/SiteResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\SiteResource\:\:\$lang_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/SiteResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\SiteResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/SiteResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\SiteResource\:\:\$platform_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/SiteResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\SiteResource\:\:\$theme_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/SiteResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\SiteResource\:\:\$under_maintenance\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/SiteResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ThemeResource\:\:\$alias\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ThemeResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ThemeResource\:\:\$body_class\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ThemeResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ThemeResource\:\:\$directory\.$#'
+			identifier: property.notFound
+			count: 4
+			path: src/Http/Resources/ThemeResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ThemeResource\:\:\$footer_content\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ThemeResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ThemeResource\:\:\$header_content\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ThemeResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ThemeResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ThemeResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ThemeResource\:\:\$img_preview\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ThemeResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ThemeResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ThemeResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ThemeResource\:\:\$site_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ThemeResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ThemeResource\:\:\$skeleton\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ThemeResource.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: src/Http/Resources/ThemeResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\UserResource\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\UserResource\:\:\$email_verified_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\UserResource\:\:\$facebook_user_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\UserResource\:\:\$google_user_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\UserResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\UserResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\UserResource\:\:\$user_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ZoneResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ZoneResource.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Http\\Resources\\ZoneResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Http/Resources/ZoneResource.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\User\:\:isAdmin\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: src/Models/AdminBaseModel.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\User\:\:isContributor\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: src/Models/AdminBaseModel.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Connection\:\:getMongoDB\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Models/AdminBaseModel.php
+
+		-
+			message: '#^Call to function is_array\(\) with non\-empty\-string will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: src/Models/AdminBaseModel.php
+
+		-
+			message: '#^Call to function is_string\(\) with null will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 2
+			path: src/Models/AdminBaseModel.php
+
+		-
+			message: '#^Parameter \#2 \$callback of function array_filter expects \(callable\(string\)\: bool\)\|null, ''strlen'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Models/AdminBaseModel.php
+
+		-
+			message: '#^Parameter \#2 \$direction of method Illuminate\\Database\\Eloquent\\Builder\<HashtagCms\\Models\\AdminBaseModel\>\:\:orderBy\(\) expects ''asc''\|''desc''\|SortDirection, ''DESC'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Models/AdminBaseModel.php
+
+		-
+			message: '#^Parameter \#2 \$direction of method Illuminate\\Database\\Eloquent\\Builder\<static\(HashtagCms\\Models\\AdminBaseModel\)\>\:\:orderBy\(\) expects ''asc''\|''desc''\|SortDirection, ''DESC'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Models/AdminBaseModel.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 2
+			path: src/Models/AdminBaseModel.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between null and null will always evaluate to false\.$#'
+			identifier: notIdentical.alwaysFalse
+			count: 3
+			path: src/Models/AdminBaseModel.php
+
+		-
+			message: '#^Unsafe usage of new static\(\)\.$#'
+			identifier: new.static
+			count: 3
+			path: src/Models/AdminBaseModel.php
+
+		-
+			message: '#^If condition is always false\.$#'
+			identifier: if.alwaysFalse
+			count: 1
+			path: src/Models/BaseModel.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Category\:\:\$site_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Models/Category.php
+
+		-
+			message: '#^Method HashtagCms\\Models\\Category\:\:gallery\(\) with return type void returns Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<HashtagCms\\Models\\Gallery, \$this\(HashtagCms\\Models\\Category\), Illuminate\\Database\\Eloquent\\Relations\\Pivot, string\> but should not return anything\.$#'
+			identifier: return.void
+			count: 1
+			path: src/Models/Category.php
+
+		-
+			message: '#^Method HashtagCms\\Models\\Category\:\:theme\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsTo but returns Illuminate\\Database\\Eloquent\\Relations\\HasOneThrough\<HashtagCms\\Models\\Theme, HashtagCms\\Models\\CategorySite, \$this\(HashtagCms\\Models\\Category\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Models/Category.php
+
+		-
+			message: '#^Parameter \#2 \$direction of method Illuminate\\Database\\Eloquent\\Builder\<HashtagCms\\Models\\Site\>\:\:orderBy\(\) expects ''asc''\|''desc''\|SortDirection, ''ASC'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Models/Category.php
+
+		-
+			message: '#^Parameter \#2 \$direction of method Illuminate\\Database\\Query\\Builder\:\:orderBy\(\) expects ''asc''\|''desc''\|SortDirection, ''ASC'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Models/Category.php
+
+		-
+			message: '#^Parameter \#2 \$direction of static method Illuminate\\Database\\Eloquent\\Builder\<HashtagCms\\Models\\Category\>\:\:orderBy\(\) expects ''asc''\|''desc''\|SortDirection, ''DESC'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Models/Category.php
+
+		-
+			message: '#^Parameter \#2 \$direction of static method Illuminate\\Database\\Eloquent\\Builder\<HashtagCms\\Models\\Page\>\:\:orderBy\(\) expects ''asc''\|''desc''\|SortDirection, ''DESC'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Models/Category.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between null and null will always evaluate to false\.$#'
+			identifier: notIdentical.alwaysFalse
+			count: 3
+			path: src/Models/Category.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between null and null will always evaluate to true\.$#'
+			identifier: identical.alwaysTrue
+			count: 1
+			path: src/Models/Category.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: src/Models/Category.php
+
+		-
+			message: '#^Unsafe usage of new static\(\)\.$#'
+			identifier: new.static
+			count: 1
+			path: src/Models/Category.php
+
+		-
+			message: '#^Method HashtagCms\\Models\\CmsLog\:\:module\(\) with return type void returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<HashtagCms\\Models\\CmsModule, \$this\(HashtagCms\\Models\\CmsLog\)\> but should not return anything\.$#'
+			identifier: return.void
+			count: 1
+			path: src/Models/CmsLog.php
+
+		-
+			message: '#^Method HashtagCms\\Models\\CmsLog\:\:user\(\) with return type void returns Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\<HashtagCms\\Models\\User, \$this\(HashtagCms\\Models\\CmsLog\)\> but should not return anything\.$#'
+			identifier: return.void
+			count: 1
+			path: src/Models/CmsLog.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\CmsModule\:\:\$controller_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Models/CmsModule.php
+
+		-
+			message: '#^Called ''first'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
+			count: 1
+			path: src/Models/CmsModule.php
+
+		-
+			message: '#^Method HashtagCms\\Models\\CmsModule\:\:getAdminModules\(\) should return Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Builder\> but returns Illuminate\\Database\\Eloquent\\Collection\<int, static\(HashtagCms\\Models\\CmsModule\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Models/CmsModule.php
+
+		-
+			message: '#^Type Illuminate\\Database\\Eloquent\\Builder in generic type Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Builder\> in PHPDoc tag @return is not subtype of template type TModel of Illuminate\\Database\\Eloquent\\Model of class Illuminate\\Database\\Eloquent\\Collection\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: src/Models/CmsModule.php
+
+		-
+			message: '#^Cannot access property \$readonly on true\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: src/Models/CmsPermission.php
+
+		-
+			message: '#^Method HashtagCms\\Models\\CmsPermission\:\:isReadyOnly\(\) should return bool but returns int\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Models/CmsPermission.php
+
+		-
+			message: '#^Method HashtagCms\\Models\\Festival\:\:getAllFestivals\(\) should return Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Builder\> but returns Illuminate\\Database\\Eloquent\\Collection\<int, HashtagCms\\Models\\Festival\>\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Models/Festival.php
+
+		-
+			message: '#^Type Illuminate\\Database\\Eloquent\\Builder in generic type Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Builder\> in PHPDoc tag @return is not subtype of template type TModel of Illuminate\\Database\\Eloquent\\Model of class Illuminate\\Database\\Eloquent\\Collection\.$#'
+			identifier: generics.notSubtype
+			count: 1
+			path: src/Models/Festival.php
+
+		-
+			message: '#^Cannot call method attach\(\) on null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: src/Models/Gallery.php
+
+		-
+			message: '#^Cannot call method detach\(\) on null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: src/Models/Gallery.php
+
+		-
+			message: '#^Method HashtagCms\\Models\\Gallery\:\:tag\(\) with return type void returns Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<HashtagCms\\Models\\Tag, \$this\(HashtagCms\\Models\\Gallery\), Illuminate\\Database\\Eloquent\\Relations\\Pivot, string\> but should not return anything\.$#'
+			identifier: return.void
+			count: 1
+			path: src/Models/Gallery.php
+
+		-
+			message: '#^Result of method HashtagCms\\Models\\Gallery\:\:tag\(\) \(void\) is used\.$#'
+			identifier: method.void
+			count: 2
+			path: src/Models/Gallery.php
+
+		-
+			message: '#^Comparison operation "\>" between int\<1, max\> and 0 is always true\.$#'
+			identifier: greater.alwaysTrue
+			count: 1
+			path: src/Models/Lang.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Module\|Illuminate\\Database\\Eloquent\\Collection\<int, HashtagCms\\Models\\Module\>\:\:\$alias\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Models/Module.php
+
+		-
+			message: '#^Parameter \#1 \.\.\.\$values of method Illuminate\\Support\\Collection\<int,HashtagCms\\Models\\ModuleType\>\:\:push\(\) expects HashtagCms\\Models\\ModuleType, object\{name\: mixed, label\: mixed, icon\: string, description\: string, field_hint\: string, placeholder\: string, publish_status\: int\}&stdClass given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Models/ModuleType.php
+
+		-
+			message: '#^Call to function is_array\(\) with non\-empty\-list\<string\> will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Models/Page.php
+
+		-
+			message: '#^Call to function is_array\(\) with null will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: src/Models/Page.php
+
+		-
+			message: '#^Call to function is_string\(\) with \*NEVER\* will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Models/Page.php
+
+		-
+			message: '#^Loose comparison using \!\= between null and null will always evaluate to false\.$#'
+			identifier: notEqual.alwaysFalse
+			count: 1
+			path: src/Models/Page.php
+
+		-
+			message: '#^Method HashtagCms\\Models\\Page\:\:gallery\(\) with return type void returns Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<HashtagCms\\Models\\Gallery, \$this\(HashtagCms\\Models\\Page\), Illuminate\\Database\\Eloquent\\Relations\\Pivot, string\> but should not return anything\.$#'
+			identifier: return.void
+			count: 1
+			path: src/Models/Page.php
+
+		-
+			message: '#^Call to function is_array\(\) with int\|null will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: src/Models/QueryLogger.php
+
+		-
+			message: '#^Call to function is_object\(\) with int\|null will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: src/Models/QueryLogger.php
+
+		-
+			message: '#^PHPDoc tag @param for parameter \$action with type mixed is not subtype of native type string\|null\.$#'
+			identifier: parameter.phpDocType
+			count: 1
+			path: src/Models/QueryLogger.php
+
+		-
+			message: '#^PHPDoc tag @param for parameter \$record_id with type mixed is not subtype of native type int\|null\.$#'
+			identifier: parameter.phpDocType
+			count: 1
+			path: src/Models/QueryLogger.php
+
+		-
+			message: '#^Cannot call method count\(\) on null\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: src/Models/Site.php
+
+		-
+			message: '#^Method HashtagCms\\Models\\Site\:\:allInfoFull\(\) should return \(Illuminate\\Database\\Eloquent\\Collection&iterable\<static\(HashtagCms\\Models\\Site\)\>\)\|Illuminate\\Database\\Eloquent\\Model\|null but returns Illuminate\\Database\\Eloquent\\Collection\<int, HashtagCms\\Models\\Site\>\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Models/Site.php
+
+		-
+			message: '#^Method HashtagCms\\Models\\Site\:\:categoryLang\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasManyThrough but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<HashtagCms\\Models\\Category, \$this\(HashtagCms\\Models\\Site\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Models/Site.php
+
+		-
+			message: '#^Method HashtagCms\\Models\\Site\:\:getSupportedLangs\(\) with return type void returns Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\> but should not return anything\.$#'
+			identifier: return.void
+			count: 1
+			path: src/Models/Site.php
+
+		-
+			message: '#^Method HashtagCms\\Models\\Site\:\:platform\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany but returns Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany\<HashtagCms\\Models\\Platform, \$this\(HashtagCms\\Models\\Site\), Illuminate\\Database\\Eloquent\\Relations\\Pivot, string\>\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Models/Site.php
+
+		-
+			message: '#^Method HashtagCms\\Models\\Site\:\:prop\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<HashtagCms\\Models\\SiteProp, \$this\(HashtagCms\\Models\\Site\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Models/Site.php
+
+		-
+			message: '#^Method HashtagCms\\Models\\Site\:\:propWhere\(\) should return Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany but returns Illuminate\\Database\\Eloquent\\Relations\\HasMany\<HashtagCms\\Models\\SiteProp, \$this\(HashtagCms\\Models\\Site\)\>\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Models/Site.php
+
+		-
+			message: '#^Relation ''staticmodule'' is not found in HashtagCms\\Models\\Site model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: src/Models/Site.php
+
+		-
+			message: '#^Result of static method HashtagCms\\Models\\Site\:\:getSupportedLangs\(\) \(void\) is used\.$#'
+			identifier: staticMethod.void
+			count: 1
+			path: src/Models/Site.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between null and null will always evaluate to true\.$#'
+			identifier: identical.alwaysTrue
+			count: 1
+			path: src/Models/Site.php
+
+		-
+			message: '#^Variable \$siteId on left side of \?\? always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: src/Models/Site.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\SiteProp\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Models/SiteProp.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Theme\:\:\$alias\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Models/Theme.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\User\:\:\$roles\.$#'
+			identifier: property.notFound
+			count: 3
+			path: src/Models/User.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\User\:\:\$sites\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Models/User.php
+
+		-
+			message: '#^Method HashtagCms\\Models\\User\:\:cmsmodules\(\) should return Illuminate\\Database\\Eloquent\\Relations\\HasMany but returns Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Builder\>\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Models/User.php
+
+		-
+			message: '#^Parameter \#2 \$with of static method HashtagCms\\Models\\AdminBaseModel\:\:getById\(\) expects string, array\<int, string\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Models/User.php
+
+		-
+			message: '#^Relation ''roles'' is not found in HashtagCms\\Models\\User model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: src/Models/User.php
+
+		-
+			message: '#^Parameter \#1 \$siteId of static method HashtagCms\\Models\\Site\:\:clearConfigCache\(\) expects null, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Services/SiteCloner/SiteClonerService.php
+
+		-
+			message: '#^Parameter \#1 \$sourceSite of method HashtagCms\\Services\\SiteCloner\\Steps\\UpdateTargetSiteDefaultsStep\:\:execute\(\) expects HashtagCms\\Models\\Site, \(Illuminate\\Database\\Eloquent\\Collection&iterable\<HashtagCms\\Models\\Site\>\)\|Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Services/SiteCloner/SiteClonerService.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Category\:\:\$link_rewrite\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Services/SiteCloner/Steps/CopyModuleByCategoryStep.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Category\:\:\$link_rewrite\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Services/SiteCloner/Steps/UpdateTargetSiteDefaultsStep.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Site\:\:\$category_id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: src/Services/SiteCloner/Steps/UpdateTargetSiteDefaultsStep.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Site\:\:\$country_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Services/SiteCloner/Steps/UpdateTargetSiteDefaultsStep.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Site\:\:\$lang_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Services/SiteCloner/Steps/UpdateTargetSiteDefaultsStep.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Site\:\:\$platform_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Services/SiteCloner/Steps/UpdateTargetSiteDefaultsStep.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Site\:\:\$theme_id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: src/Services/SiteCloner/Steps/UpdateTargetSiteDefaultsStep.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Theme\:\:\$alias\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Services/SiteCloner/Steps/UpdateTargetSiteDefaultsStep.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: src/Services/SiteCloner/Steps/UpdateTargetSiteDefaultsStep.php
+
+		-
+			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
+			identifier: larastan.noEnvCallsOutsideOfConfig
+			count: 3
+			path: src/Testing/DuskTestCase.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Site\:\:\$context\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Testing/TestCase.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Site\:\:\$domain\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Testing/TestCase.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\Site\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Testing/TestCase.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\Models\\SiteProp\:\:\$value\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/Testing/TestCase.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\User\:\:\$user_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/Testing/TestCase.php
+
+		-
+			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
+			identifier: larastan.noEnvCallsOutsideOfConfig
+			count: 1
+			path: src/Testing/TestCase.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\User\:\:\$roles\.$#'
+			identifier: property.notFound
+			count: 3
+			path: src/User.php
+
+		-
+			message: '#^Access to an undefined property HashtagCms\\User\:\:\$sites\.$#'
+			identifier: property.notFound
+			count: 2
+			path: src/User.php
+
+		-
+			message: '#^PHPDoc type array of property HashtagCms\\User\:\:\$casts is not covariant with PHPDoc type array\<string, string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$casts\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: src/User.php
+
+		-
+			message: '#^PHPDoc type array of property HashtagCms\\User\:\:\$guarded is not covariant with PHPDoc type array\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$guarded\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: src/User.php
+
+		-
+			message: '#^PHPDoc type array of property HashtagCms\\User\:\:\$hidden is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$hidden\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: src/User.php
+
+		-
+			message: '#^Relation ''roles'' is not found in HashtagCms\\User model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: src/User.php
+
+		-
+			message: '#^Argument of an invalid type Illuminate\\Routing\\RouteCollectionInterface supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 1
+			path: src/routes/api.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Foundation\\Application\:\:\$HashtagCms\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/routes/web.php
