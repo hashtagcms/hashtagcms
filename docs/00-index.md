@@ -33,6 +33,7 @@ HashtagCMS reuses a few everyday words with a precise meaning. These are the one
 1. [Introduction](01-introduction.md) - What HashtagCMS is and its key features
 2. [Installation](02-installation.md) - The `hashtagcms/create-app` starter kit, or add it to a Laravel app; install from the terminal or the browser
 3. [Quick Start](03-quick-start.md) - First category, module and page
+- [Guides](guides/README.md) - Hands-on, 10 minutes each: a blog in two languages, a headless blog frontend, a second site
 - [Quick Reference](quick-reference.md) - One-page cheat sheet
 - [Feature List](features.md) - Everything HashtagCMS does
 
@@ -93,7 +94,7 @@ HashtagCMS reuses a few everyday words with a precise meaning. These are the one
 31. [Helper Functions](31-helper-functions.md)
 33. [FAQ](33-faq.md)
 
-### Extended package (separate, needs an activation key)
+### Extended package (separate)
 18. [Feature Guide](18-feature-guide.md) - What is free and what the Extended package adds
 19. [MongoDB Support](19-mongodb.md)
 20. [SSO Integration](20-sso.md) - In development

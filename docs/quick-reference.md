@@ -26,38 +26,45 @@ Without `--admin-email`, finish at: `http://your-domain/install`
 ## 📁 Directory Structure
 
 ```
-hashtagcms/
+vendor/hashtagcms/hashtagcms/
 ├── config/
 │   ├── hashtagcms.php          # Main config
 │   ├── hashtagcmsadmin.php     # Admin config
-│   └── hashtagcmscommon.php    # Common config
+│   ├── hashtagcmsapi.php       # API prefix, cache, throttles
+│   └── hashtagcmslog.php       # External log export
 ├── src/
 │   ├── Models/                 # Eloquent models
 │   ├── Http/Controllers/       # Controllers
 │   ├── Core/                   # Core functionality
 │   └── routes/                 # Routes
-├── resources/views/vendor/hashtagcms/
-│   ├── fe/                     # Frontend themes
-│   └── be/                     # Backend themes
-└── public/
-    ├── assets/hashtagcms/      # Assets
-    └── help/                   # This documentation
+└── resources/views/
+    ├── fe/                     # Frontend theme (modern)
+    └── be/                     # Admin theme (modern)
+
+your-app/
+├── resources/views/vendor/hashtagcms/   # Views you published to change
+└── public/assets/hashtagcms/            # Published assets (fe, be)
 ```
 
 ## 🎯 Console Commands
 
 ```bash
 # Installation
-php artisan cms:install
+php artisan cms:install --admin-email=you@example.com
+php artisan cms:install-unlock            # free the browser installer
+php artisan cms:packages-register         # a package added after the install
+php artisan cms:language-install fr,de
 
 # Version
 php artisan cms:version
+php artisan cms:version-bump              # new ?v= for CSS/JS after a release
 
 # Generate code
+php artisan cms:module                    # interactive admin module wizard
 php artisan cms:controller MyController
 php artisan cms:model MyModel
+php artisan cms:validator my_table
 php artisan cms:auth
-php artisan cms:validator MyValidator
 
 # Data management
 php artisan cms:exportdata
@@ -76,13 +83,15 @@ php artisan route:clear
 php artisan view:clear
 ```
 
+All commands: [Console Commands](22-console-commands.md).
+
 ## 🔧 Helper Functions
 
 ### Frontend Helpers
 ```php
 // Menu
 htcms_get_header_menu($active)
-htcms_get_header_menu_html($maxLimit, $css)
+htcms_get_header_menu_html($menuData, $maxLimit, $css)
 
 // Content
 htcms_get_body_content()
@@ -99,31 +108,27 @@ htcms_get_platform_info($key)
 
 ### Admin Helpers
 ```php
-htcms_admin_config($key, $default)
-htcms_admin_url($path)
-htcms_admin_asset($path)
-htcms_admin_user()
-htcms_can($permission)
+htcms_admin_config($key)
+htcms_admin_path($path)        // URL inside /admin
+htcms_admin_asset($path)       // admin asset URL with ?v=
+htcms_get_siteId_for_admin()
+htcms_get_language_id_for_admin()
 ```
 
 ### Utility Helpers
 ```php
-htcms_config($key, $default)
-htcms_asset($path, $type)
-htcms_media_url($path)
-htcms_route($name, $parameters)
-htcms_trans($key, $replace, $locale)
-htcms_sanitize($content)
-htcms_slug($text)
-htcms_excerpt($text, $length)
+htcms_get_css_resource($path)    // theme CSS URL with ?v=
+htcms_get_js_resource($path)
+htcms_get_image_resource($path)
+htcms_get_media($file)           // uploaded file URL
+htcms_get_category_info($key)
+htcms_get_page_info($key)
+htcms_get_site_props()
+htcms_trans($key)
+sanitize($string)                // strips script tags
 ```
 
-### Feature Helpers
-```php
-htcms_has_feature($feature)
-htcms_feature_tier()
-htcms_feature_info()
-```
+All helpers: [Helper Functions](31-helper-functions.md).
 
 ## 🌐 API Endpoints
 
@@ -136,21 +141,24 @@ GET /api/hashtagcms/health-check
 GET /api/hashtagcms/public/configs/v1/site-configs
     ?site=htcms
 
-# Load data
+# Load data (site, lang, platform and category are required)
 GET /api/hashtagcms/public/sites/v1/load-data
-    ?site=htcms&link_rewrite=page
+    ?site=htcms&lang=en&platform=web&category=about
 
-# Mobile data
+# Mobile data (no html)
 GET /api/hashtagcms/public/sites/v1/load-data-mobile
-    ?site=htcms&link_rewrite=page
+    ?site=htcms&lang=en&platform=web&category=about
+
+# Blog
+GET /api/hashtagcms/public/sites/v1/blog/latests?site=htcms&category=blog&limit=10
 
 # Register
 POST /api/hashtagcms/public/user/v1/register
-    {"name":"John","email":"john@example.com","password":"pass"}
+    {"name":"John","email":"john@example.com","password":"secret1"}
 
 # Login
 POST /api/hashtagcms/public/user/v1/login
-    {"email":"john@example.com","password":"pass"}
+    {"email":"john@example.com","password":"secret1"}
 ```
 
 ### Protected Endpoints
@@ -170,36 +178,32 @@ GET /api/hashtagcms/user/v1/me
 | **Custom** | Custom logic | Interactive widgets |
 | **QueryService** | Query + API | Enriched product data |
 | **UrlService** | Dynamic API | User-specific data |
+| **ServiceLater** | Loaded by the browser after the page | Slow or personal widgets |
 
 ## 🎨 Blade Helpers
 
 ```blade
 {{-- Menu --}}
-{!! HashtagCMS::getHeaderMenuHTML(10, 'nav-class') !!}
+{!! HashtagCms::getHeaderMenuHTML(10, 'nav-class') !!}
 
 {{-- Content --}}
-{!! HashtagCMS::getBodyContent() !!}
-{!! HashtagCMS::getHeaderContent() !!}
-{!! HashtagCMS::getFooterContent() !!}
+{!! HashtagCms::getBodyContent() !!}
+{!! HashtagCms::getHeaderContent() !!}
+{!! HashtagCms::getFooterContent() !!}
 
 {{-- Meta --}}
-{!! HashtagCMS::getAllMetaTags() !!}
-<title>{{ HashtagCMS::getHeaderTitle() }}</title>
+{!! HashtagCms::getAllMetaTags() !!}
+<title>{{ HashtagCms::getHeaderTitle() }}</title>
 
 {{-- Assets --}}
-<link href="{{ htcms_asset('style.css', 'css') }}">
-<script src="{{ htcms_asset('app.js', 'js') }}"></script>
+<link rel="stylesheet" href="{{ htcms_get_css_resource('app.css') }}">
+<script src="{{ htcms_get_js_resource('app.js') }}"></script>
 
 {{-- Media --}}
-<img src="{{ htcms_media_url('image.jpg') }}">
-
-{{-- Features --}}
-@if(htcms_has_feature('sso'))
-    <a href="/sso/login">SSO Login</a>
-@endif
+<img src="{{ htcms_get_image_resource('logo.png') }}">
 
 {{-- Layout Manager --}}
-{!! app()->HashtagCMS->layoutManager()->renderStack('scripts') !!}
+{!! app()->HashtagCms->layoutManager()->renderStack('scripts') !!}
 ```
 
 ## 🔐 Configuration
@@ -214,8 +218,10 @@ DB_DATABASE=your_database
 DB_USERNAME=your_username
 DB_PASSWORD=your_password
 
-# Feature Activation (Advanced)
-HASHTAGCMS_FEATURE_TOKEN=your_token
+# Optional
+HASHTAGCMS_MEDIA_DISK=                 # empty: the public disk
+HASHTAGCMS_PREVENT_LAZY_LOADING=true   # N+1 guard for HashtagCMS models
+FE_RESOURCE_VERSION=                   # set by cms:version-bump
 
 ```
 
@@ -253,27 +259,24 @@ HASHTAGCMS_FEATURE_TOKEN=your_token
 ## 🎯 Common Tasks
 
 ### Create Category
-1. Admin → Category → Add New
-2. Fill name, link_rewrite
-3. Assign theme in Platform tab
-4. Save
+1. Admin → Categories → Add New
+2. Fill name, link rewrite, theme
+3. Save; it is added to the current site
 
 ### Create Module
-1. Admin → Module → Add New
-2. Set name, alias, data_type
-3. Configure type-specific settings
-4. Save
+1. Admin → Layout → Frontend Modules → Add New
+2. Set name, alias, module type and its settings
+3. Save
 
 ### Assign Module
-1. Admin → Homepage
-2. Select Site, Platform, Category
-3. Add Module
-4. Set position
-5. Save
+1. Admin → Pages Manager
+2. Pick the category and the platform
+3. Drag the module into a hook
+4. Save
 
 ### Create Page
-1. Admin → Page → Add New
-2. Fill title, content, link_rewrite
+1. Admin → Contents (or Blogs) → Add New
+2. Fill title, content, link rewrite
 3. Select category
 4. Set publish status
 5. Save
@@ -292,9 +295,8 @@ composer dump-autoload
 
 ### Reset Database
 ```bash
-# WARNING: Deletes all data
-php artisan migrate:fresh
-php artisan db:seed --class=HashtagCMS\\Database\\Seeds\\HashtagCMSDatabaseSeeder
+# WARNING: Deletes all data. Answer "y" when it asks for a fresh install.
+php artisan cms:install --admin-email=you@example.com
 ```
 
 ### Fix Permissions
@@ -303,7 +305,8 @@ chmod -R 775 storage bootstrap/cache
 sudo chown -R www-data:www-data storage bootstrap/cache
 ```
 
-### Storage Link
+### Uploaded Images Answer 403
+The installer makes the `public/storage` link; if it could not, run:
 ```bash
 php artisan storage:link
 ```
@@ -313,7 +316,7 @@ php artisan storage:link
 ### JavaScript/Fetch
 ```javascript
 // Get page data
-fetch('http://api.example.com/api/hashtagcms/public/sites/v1/load-data?site=htcms&link_rewrite=about')
+fetch('http://api.example.com/api/hashtagcms/public/sites/v1/load-data?site=htcms&lang=en&platform=web&category=about')
     .then(r => r.json())
     .then(data => console.log(data));
 
@@ -324,13 +327,13 @@ fetch('http://api.example.com/api/hashtagcms/public/user/v1/login', {
     body: JSON.stringify({email: 'user@example.com', password: 'pass'})
 })
     .then(r => r.json())
-    .then(data => localStorage.setItem('token', data.token));
+    .then(data => localStorage.setItem('token', data.token.access_token));
 ```
 
 ## 🎓 Free and Extended
 
 Everything in this repository is free under MIT, with no limit on users or sites. MongoDB, SSO and the Figma
-integration come with the separate `hashtagcms-extended` package, which needs an activation key. See
+integration come with the separate `hashtagcms-extended` package. See
 [Feature Guide](18-feature-guide.md).
 
 ## 📚 Documentation Links
@@ -348,8 +351,8 @@ integration come with the separate `hashtagcms-extended` package, which needs an
 
 - **Email**: hashtagcms.org@gmail.com
 - **GitHub**: https://github.com/hashtagcms/hashtagcms
-- **Docs**: `public/help/`
+- **Docs**: the `docs/` folder of the repository
 
 ---
 
-**Version**: 1.6.0 | **PHP**: 8.2+ | **Laravel**: 10+
+**Version**: 3.1.4 | **PHP**: 8.3+ | **Laravel**: 13

@@ -105,16 +105,15 @@ http://your-app-url/blog
 
 ### Adding a New Language
 
-1. Navigate to **Admin → Localization → Language**
-2. Click **Add New Language**
-3. Fill in details:
-   - **Name**: Language name (e.g., "Spanish")
-   - **Code**: ISO code (e.g., "es")
-   - **Locale**: Locale code (e.g., "es_ES")
-   - **Active**: Yes
-4. Click **Save**
-5. Navigate to **Admin → Sites**
-6. Edit your site and assign the new language
+The common languages are already in **Admin → Localization → Language**. To switch one on for a site:
+
+1. Navigate to **Admin → Sites** and click **Site Settings** (the cogs icon) in your site's row
+2. Open the **Languages** tab, tick the language under **Available Languages** and click **Add Selected**
+3. The language starts with a copy of your content; translate it with the language picker next to **Add New**
+
+Or from the terminal: `php artisan cms:language-install es --site-id=1`. A language that is not in the list can be
+added under **Admin → Localization → Language → Add New**. The full walkthrough is the guide
+[A blog in two languages](guides/multi-language-blog.md).
 
 ### Creating a New User
 
@@ -160,18 +159,18 @@ Themes are located in:
 resources/views/vendor/hashtagcms/fe/{theme-name}/
 ```
 
-Basic theme structure:
+The bundled theme, `modern`, looks like this:
 ```
 fe/
-└── default/
-    ├── index.blade.php          # Main layout
-    ├── header.blade.php         # Header section
-    ├── footer.blade.php         # Footer section
-    ├── modules/                 # Module templates
-    │   ├── blog-list.blade.php
-    │   └── content.blade.php
-    └── pages/                   # Page templates
-        └── detail.blade.php
+└── modern/
+    ├── _layout_/                # Page skeleton
+    ├── _services_/              # Views for service modules
+    ├── auth/                    # Login, register, password reset
+    ├── header.blade.php         # One view per module (MODULE_HEADER)
+    ├── footer.blade.php
+    ├── blog.blade.php
+    ├── story.blade.php
+    └── ...
 ```
 
 ### Customizing a Theme
@@ -202,7 +201,7 @@ curl -X GET "http://your-app-url/api/hashtagcms/public/configs/v1/site-configs?s
 ### Loading Page Data
 
 ```bash
-curl -X GET "http://your-app-url/api/hashtagcms/public/sites/v1/load-data?site=htcms&link_rewrite=blog"
+curl -X GET "http://your-app-url/api/hashtagcms/public/sites/v1/load-data?site=htcms&lang=en&platform=web&category=blog"
 ```
 
 ### User Registration
@@ -241,11 +240,13 @@ curl -X POST "http://your-app-url/api/hashtagcms/public/user/v1/login" \
    - **Active**: Yes
 4. Click **Save**
 
-# you can clone site using copy button from the action bar after creating a site
+You can copy another site's setup into it with the Site Cloner (the copy button in the site's row); see
+[Site Cloner](42-site-cloner.md) and the guide [A second site on its own domain](guides/second-site.md).
 
 ### Configure Domain Mapping without new installation
 
-Edit `config/hashtagcms.php`:
+A request finds its site by the site's **Domain** first. For extra domains (or a local test name), edit
+`config/hashtagcms.php`:
 
 ```php
 'domains' => [

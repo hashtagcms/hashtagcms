@@ -59,13 +59,19 @@ Use this when you want to use an existing class or a specific method that doesn'
 ```php
 namespace App\Services;
 
-class WeatherService {
+use HashtagCms\Core\Contracts\CustomModuleHandler;
+
+class WeatherService implements CustomModuleHandler {
     public function getWeather($module, $args) {
         // Your logic here
         return ['items' => [...]]; 
     }
 }
 ```
+
+Mark the class with `CustomModuleHandler`. With `HASHTAGCMS_CUSTOM_MODULE_STRICT=true`, a Data Handler whose class
+does not implement it is refused (and logged); in 3.1.x the switch is off, so it still runs with a deprecation
+warning in the log. A later release turns strict mode on by default.
 
 ---
 

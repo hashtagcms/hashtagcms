@@ -1,10 +1,10 @@
 # Caching in HashtagCMS
 
-HashtagCMS includes a robust caching layer powered by Redis to ensure high performance and low latency for API responses. This document outlines how caching works, how to configure it, and how to manage the cache via API.
+HashtagCMS includes a caching layer (any Laravel cache store; Redis recommended) to ensure high performance and low latency for API responses. This document outlines how caching works, how to configure it, and how to manage the cache via API.
 
 ## Overview
 
-The system uses a **Cache-Aside** pattern where API responses for content (Site Configs, Page Data, Blog Lists) are cached in Redis. Subsequent requests with the same parameters and headers are served directly from the cache.
+The system uses a **Cache-Aside** pattern where API responses for content (Site Configs, Page Data, Blog Lists) are cached in the app's cache store. Subsequent requests with the same parameters and headers are served directly from the cache.
 
 The caching system is implemented via the `RedisCacheManager` class and integrated directly into the `ServiceController`.
 
@@ -45,7 +45,16 @@ The following public API endpoints are automatically cached:
 *   `GET /api/hashtagcms/public/sites/v1/load-data-mobile`
 *   `GET /api/hashtagcms/public/sites/v1/blog/latests`
 
-**TTL (Time To Live)**: Defaults to 300 seconds (5 minutes) unless overridden.
+**TTL (Time To Live)**: site-configs, load-data and load-data-mobile keep an answer for 4 hours (14400 seconds:
+`cache_load_config_ttl`, `cache_load_data_ttl` and `cache_load_data_mobile_ttl` in `config/hashtagcmsapi.php`, or the
+`HASHTAGCMS_CACHE_LOAD_*_TTL` env vars); blog/latests for 300 seconds. Saving in the admin clears what changed.
+`HASHTAGCMS_API_CACHE_ENABLED=false` turns the API cache off.
+
+The frontend has its own cache switch, `HASHTAGCMS_ENABLE_CACHE` (the site config, and pages and configs read from an
+external API),
+and the site config is kept for `HASHTAGCMS_CACHE_SITE_CONFIG_TTL` minutes (30). `?clear_cache=true` on a page purges
+it, in debug mode or for a signed-in staff user. All the keys are in the
+[Configuration Reference](32-config-reference.md#cache-keys).
 
 ## Cache Management API
 
@@ -120,9 +129,10 @@ Remove a single item from the cache.
 
 ## Requirements
 
-*   **Redis**: Identify and configure your Redis connection in `.env`.
+*   **Any cache store** works for caching. Listing keys (`keys`) and clearing by site (`clear-site-config`,
+    `clear-load-data`) need **Redis**; on another store they find nothing, and `clear-all` flushes the whole store.
     ```env
-    CACHE_DRIVER=redis
+    CACHE_STORE=redis
     REDIS_HOST=127.0.0.1
     REDIS_PASSWORD=null
     REDIS_PORT=6379

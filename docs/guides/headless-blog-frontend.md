@@ -17,9 +17,9 @@ All public endpoints are under `/api/hashtagcms/public`, answer JSON, need no ke
 | `GET configs/v1/site-configs?site=…` | The site: name, languages, platforms, categories |
 | `GET sites/v1/blog/latests?site=…&category=blog&limit=10` | The newest posts of a category |
 | `GET sites/v1/blog/story?site=…&category=blog&link_rewrite=hello-world` | One post |
-| `GET sites/v1/load-data?site=…&platform=web&category=blog` | A whole page: its modules and their data, as the admin placed them |
+| `GET sites/v1/load-data?site=…&lang=en&platform=web&category=blog` | A whole page: its modules and their data, as the admin placed them |
 
-Add `lang=fr` to any of them for another language. You can send the values as headers instead (`x-site`, `x-lang`,
+Add `lang=fr` to any of them for another language (`load-data` always needs `lang`). You can send the values as headers instead (`x-site`, `x-lang`,
 `x-platform`).
 
 ## 1. Find your site context
@@ -150,8 +150,8 @@ you did the multi-language guide). Publish a new post in the admin and reload: i
 - **Whole pages, not only posts.** `load-data` returns a page as the admin built it: the category, its theme, and
   every module placed in each hook, with the module's data (for example `MODULE_HEADER` holds the menu). Your
   frontend decides how to draw each module, by its `alias`. This is how a mobile app or a JavaScript frontend can
-  follow layout changes made in **Pages Manager** without a release. `load-data` needs `platform` (`web` for the
-  default **Desktop** platform) and `category`, which can include the post: `category=blog/hello-world`.
+  follow layout changes made in **Pages Manager** without a release. `load-data` needs `lang`, `platform` (`web`
+  for the default **Desktop** platform) and `category`, which can include the post: `category=blog/hello-world`.
 - **Caching.** API answers are cached by HashtagCMS, and saving in the admin clears the cache of what changed. In
   front of the API, a CDN with a short cache time works well.
 - **A HashtagCMS frontend that has no database.** The Laravel frontend can itself run from another HashtagCMS's API

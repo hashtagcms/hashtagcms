@@ -106,31 +106,17 @@ It decouples content management (Admin) from presentation (Frontend), enabling y
 
 ## Advanced Features
 
-HashtagCMS offers advanced features through a tier-based system:
+Everything in this repository is free and open source (MIT), with no limit on users or sites. A separate package,
+`hashtagcms-extended`, adds a few extras:
 
-### 🎯 Feature Tiers
-
-| Tier | Features | Max Users |
-|------|----------|-----------|
-| **Free** | Core CMS functionality | Unlimited |
-| **Extended** | + MongoDB Support | Unlimited |
-| **Advanced** | + SSO Login, Figma Integration | Unlimited |
-
-### Advanced Capabilities
-
-1. **MongoDB Support** (Extended+)
+1. **MongoDB Support**
    - Use MongoDB as your database backend
-   - NoSQL flexibility for content storage
-   - Better performance for large datasets
-
-2. **SSO Login** (Advanced)
-   - Single Sign-On with SAML
-   - OAuth integration
-   - System-wide authentication
-3. **Figma Integration** (Advanced)
+2. **SSO Login** (in development)
+   - Single Sign-On with SAML and OAuth
+3. **Figma Integration** (in development)
    - Import designs directly from Figma
-   - Design-to-CMS workflow
-   - Automated component generation
+
+See the [Feature Guide](18-feature-guide.md).
 
 ## Architecture Highlights
 
@@ -182,7 +168,7 @@ HashtagCMS offers advanced features through a tier-based system:
 
 - **Framework**: Laravel 13+
 - **PHP**: 8.3+
-- **Database**: MySQL/MariaDB (MongoDB with Extended tier)
+- **Database**: MySQL, MariaDB, PostgreSQL or SQLite (MongoDB with the Extended package)
 - **Authentication**: Laravel Sanctum
 - **Frontend**: Blade templates, Vue.js support
 - **API**: RESTful JSON API
@@ -197,7 +183,7 @@ HashtagCMS offers advanced features through a tier-based system:
 5. **Laravel Foundation**: Built on a solid, modern framework
 6. **Production Ready**: Used in real-world applications
 7. **Developer Friendly**: Clean code, well-documented, extensible
-8. **Feature Tiers**: Free, Extended, Advanced
+8. **Free and open source**: MIT, with optional extras in a separate package
 
 ## Next Steps
 

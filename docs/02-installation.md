@@ -8,7 +8,7 @@ Before installing HashtagCMS, ensure your system meets these requirements:
 
 ### System Requirements
 
-- **PHP**: 8.3 or higher
+- **PHP**: 8.3 or higher (8.4 or higher for the `create-app` starter kit)
 - **Database**: MySQL 5.7+, MariaDB 10.3+, PostgreSQL, or SQLite (one file, no server: fine for a demo or a small site)
 - **Web Server**: Apache or Nginx
 - **Composer**: Latest version
@@ -49,7 +49,7 @@ php artisan cms:install --admin-email=you@example.com
 Or leave out `--admin-email` and finish at `/install` (see step 6).
 
 The kit already has `app/Models/User.php` extending `HashtagCms\User`, the Laravel welcome route turned off and the
-admin assets (admin-ui-kit 2.0.7) published, so you can skip steps 1, 2, 4 and 5.
+admin assets published, so you can skip steps 1, 2, 4 and 5.
 
 **With Docker:**
 
@@ -177,7 +177,7 @@ php artisan cms:install --admin-email=you@example.com --admin-password='Choose-a
 ```
 
 This creates the tables, loads the default site, languages and admin modules, runs package migrations, publishes the
-assets and views, creates your admin and marks the site installed. Leave out `--admin-password` and a random password
+assets and views, makes the `public/storage` link for uploads, creates your admin and marks the site installed. Leave out `--admin-password` and a random password
 is printed once. More options: `--admin-name`, `--site-name` (default `APP_NAME`), `--site-title`, `--site-domain`
 (default: the `APP_URL` address), `--site-context` (default: a new UUID), `--langs=en,fr`. If the tables already have
 data, the command asks before a fresh install.
@@ -196,7 +196,8 @@ The wizard creates the tables, loads the data, publishes the assets, then asks f
 and tells you to finish at `/install`. Running `cms:install --admin-email=...` later finishes it from the terminal
 instead.
 
-> **The installer closes itself**: once the install is finished (`site_props.site_installed = 1`), `GET /install`
+> **The installer closes itself**: once the install is finished (`site_props.site_installed = 1`; the installer also
+> stays closed if that row is deleted, while a site and a real admin exist), `GET /install`
 > redirects to `/` and every other installer endpoint (`/install/status`, `/install/migrate`, `/install/seed`,
 > `/install/publish`, `/install/save`) answers `403`. Before migrations run, installer requests use the `file` session
 > driver when `SESSION_DRIVER=database`, so CSRF works on an empty database.
@@ -238,13 +239,16 @@ php artisan vendor:publish --tag=hashtagcms.assets
 php artisan vendor:publish --tag=hashtagcms.config
 ```
 
-### 2. Create Storage Link
+### 2. Storage Link (usually automatic)
+
+Both installers make the `public/storage` link to `storage/app/public`, which serves uploaded images at
+`/storage/media`. If the install's last step says it could not (some hosts do not allow symlinks), run:
 
 ```bash
 php artisan storage:link
 ```
 
-This creates a symbolic link from `public/storage` to `storage/app/public` for media files.
+Uploads go to the `public` disk unless you set `HASHTAGCMS_MEDIA_DISK` (for example `s3`); see [Media](12-media.md).
 
 ### 3. Set Permissions
 
@@ -253,14 +257,14 @@ Ensure these directories are writable:
 ```bash
 chmod -R 775 storage
 chmod -R 775 bootstrap/cache
-chmod -R 775 public/media
 ```
 
 ### 4. Configure Web Server
 
 #### Apache
 
-Create or update `.htaccess` in the public directory:
+Point the document root at the app's `public` folder; Laravel's `public/.htaccess` does the rewriting (enable
+`mod_rewrite`). Only if you cannot change the document root, add this `.htaccess` in the project root:
 
 ```apache
 <IfModule mod_rewrite.c>
@@ -296,7 +300,7 @@ server {
     error_page 404 /index.php;
 
     location ~ \.php$ {
-        fastcgi_pass unix:/var/run/php/php8.3-fpm.sock;
+        fastcgi_pass unix:/var/run/php/php8.4-fpm.sock;   # your PHP-FPM version
         fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
         include fastcgi_params;
     }
@@ -325,8 +329,7 @@ npm run build
 ## Extended Features (optional, separate package)
 
 Everything in this repository is free and open source (MIT). MongoDB support, SSO and the Figma integration come
-with the separate `hashtagcms-extended` package, which needs an activation key from
-[hashtagcms.org](https://www.hashtagcms.org). Its own installation guide has the steps and settings; see also the
+with the separate `hashtagcms-extended` package; its own README has the steps and settings. See also the
 [Feature Guide](18-feature-guide.md).
 
 ## Verification
@@ -392,10 +395,15 @@ sudo chmod -R 775 storage bootstrap/cache
 **Error**: CSS/JS files not loading
 
 **Solution**:
-1. Run `php artisan storage:link`
-2. Publish assets: `php artisan vendor:publish --tag=hashtagcms.assets`
-3. Check `APP_URL` in `.env` matches your actual URL
-4. Clear browser cache
+1. Publish assets: `php artisan vendor:publish --tag=hashtagcms.assets`
+2. Check `APP_URL` in `.env` matches your actual URL
+3. Clear browser cache (or run `php artisan cms:version-bump`)
+4. For uploaded images that answer 403: `php artisan storage:link`
+
+### "Installation in progress" on /install
+
+Another browser opened `/install` first. Finish there, or run `php artisan cms:install-unlock` and open `/install`
+again.
 
 ### Installation Already Exists
 
@@ -406,8 +414,15 @@ Run `php artisan cms:install` and answer `y` when it asks for a fresh install. *
 the core migrations, the seed and then the package migrations in the right order, which a plain `migrate:fresh` and
 `db:seed` do not.
 
+## Upgrading
+
+Read the **Upgrading** notes of each version in the [changelog](../changelog.md). For 3.1.4: run
+`php artisan migrate`, and on Laravel 11+ move images uploaded earlier from `storage/app/private/media` to
+`storage/app/public/media`.
+
 ## Next Steps
 
+- [Guides](guides/README.md) - Three 10-minute walkthroughs
 - [Quick Start Guide](03-quick-start.md) - Get started with basic operations
 - [Configuration](26-configuration.md) - Learn about configuration options
 - [Architecture Overview](04-architecture.md) - Understand the system architecture

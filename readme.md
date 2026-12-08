@@ -4,7 +4,7 @@
 [![Total Downloads](https://img.shields.io/packagist/dt/hashtagcms/hashtagcms.svg?style=flat-square)](https://packagist.org/packages/hashtagcms/hashtagcms)
 [![License](https://img.shields.io/packagist/l/hashtagcms/hashtagcms.svg?style=flat-square)](https://packagist.org/packages/hashtagcms/hashtagcms)
 
-HashtagCMS is an enterprise-ready, API-first content management platform built on Laravel. It supports headless, bundled, and hybrid architectures, allowing organizations to manage multiple sites, platforms, and languages from a single centralized admin panel. Designed for scalability, performance, and long-term flexibility, HashtagCMS gives engineering teams full architectural control while enabling business teams to move faster with confidence.
+HashtagCMS is a production-ready, API-first content management platform built on Laravel. It supports headless, bundled, and hybrid architectures, allowing organizations to manage multiple sites, platforms, and languages from a single centralized admin panel. Designed for scalability, performance, and long-term flexibility, HashtagCMS gives engineering teams full architectural control while enabling business teams to move faster with confidence.
 
 ## Key Features
 
@@ -13,7 +13,7 @@ HashtagCMS is an enterprise-ready, API-first content management platform built o
 -   **Everything is a Module**: drag-and-drop module placement for any part of the page.
 -   **Smart Queries**: Fetch data from SQL using JSON configuration (no code needed).
 -   **Extensible Admin**: Flexible view resolution supporting custom packages and theme overrides.
--   **Extended features** (separate `hashtagcms-extended` package, needs an activation key): MongoDB, SSO and Figma integration. Everything in this repository is free under MIT. See [docs/18](docs/18-feature-guide.md).
+-   **Extended features** (separate `hashtagcms-extended` package): MongoDB, SSO and Figma integration. Everything in this repository is free under MIT. See [docs/18](docs/18-feature-guide.md).
 
 ### Modular Admin Architecture
 HashtagCMS supports a fully modular admin panel. You can easily integrate external packages (like HashtagCMS Extended) or override standard CRUD views directly from the database configuration, enabling seamless upgrades and customization.
@@ -37,7 +37,8 @@ We have comprehensive documentation available in the `docs/` directory.
 
 ## Installation
 
-Requirements: PHP 8.3+, Laravel 13, Composer, and a database: MySQL 5.7+, MariaDB 10.3+, PostgreSQL or SQLite.
+Requirements: PHP 8.3+ (8.4+ for the `create-app` starter kit), Laravel 13, Composer, and a database: MySQL 5.7+,
+MariaDB 10.3+, PostgreSQL or SQLite.
 
 ### 1. Get the code
 
@@ -75,7 +76,8 @@ Either way does the whole install. Pick one.
 php artisan cms:install --admin-email=you@example.com --admin-password='Choose-a-strong-one1!'
 ```
 
-This creates the tables, loads the default site and languages, publishes the assets and creates your admin.
+This creates the tables, loads the default site and languages, publishes the assets, makes the `public/storage` link
+for uploads and creates your admin.
 Leave out `--admin-password` and a random one is printed once. Other options: `--admin-name`, `--site-name`,
 `--site-title`, `--site-domain` (default: the `APP_URL` address), `--langs=en,fr`. See
 [docs/22](docs/22-console-commands.md#cmsinstall).
@@ -88,6 +90,9 @@ details, and tells you to finish at `/install`.
 
 Once the admin exists the browser installer closes itself: `/install` redirects to the site. There are no default
 credentials; you sign in with the admin you created.
+
+Only the first browser that opens `/install` can finish it; anyone else sees "Installation in progress". If that
+browser is gone, `php artisan cms:install-unlock` frees the installer (an unused claim also lapses after 30 minutes).
 
 Both ways also switch `app/Models/User.php` to extend `HashtagCms\User` when it is Laravel's stock model, and comment
 out Laravel's welcome route in `routes/web.php`, since HashtagCMS serves `/`. When a file is customised or cannot be
@@ -107,8 +112,9 @@ The full guide is [docs/02-installation.md](docs/02-installation.md).
 From an app that has HashtagCMS installed:
 
 ```bash
-php artisan cms:test-adminpanel          # unit and feature tests, on a separate SQLite file
-php artisan cms:test-adminpanel --dusk   # browser tests (MySQL and Chrome)
+php artisan test vendor/hashtagcms/hashtagcms/tests/Unit vendor/hashtagcms/hashtagcms/tests/Feature  # SQLite
+php artisan cms:test-adminpanel --no-dusk   # admin panel HTTP tests
+php artisan cms:test-adminpanel             # browser tests (Chrome, separate SQLite file)
 ```
 
 The one-time setup and the details are in [docs/testing.md](docs/testing.md).

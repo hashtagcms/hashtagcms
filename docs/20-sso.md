@@ -1,7 +1,7 @@
 # SSO Integration
 
 > [!NOTE]
-> **Extended Feature** — SSO integration requires an extended feature token. This feature is currently under active development and will be fully available in a future update.
+> **Extended Feature** — SSO integration requires the separate `hashtagcms-extended` package. This feature is currently under active development and will be fully available in a future update.
 
 Enable Advanced Single Sign-On (SSO) for your Admin Panel.
 

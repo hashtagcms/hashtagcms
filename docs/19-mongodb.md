@@ -1,12 +1,12 @@
 # MongoDB Support
 
 > [!NOTE]
-> **Extended Feature** — MongoDB support requires an extended feature token.
+> **Extended Feature** — MongoDB support requires the separate `hashtagcms-extended` package.
 
 HashtagCMS allows you to store your content in MongoDB instead of MySQL. This is ideal for high-volume content sites where schema flexibility is key.
 
 ## Requirements
--   Extended feature token (see [Feature Guide](18-feature-guide.md)).
+-   The `hashtagcms-extended` package (see [Feature Guide](18-feature-guide.md)).
 -   `mongodb/laravel-mongodb` package.
 
 ## Setup

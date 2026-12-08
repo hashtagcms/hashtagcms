@@ -28,15 +28,14 @@ HashtagCMS uses Laravel Sanctum for API authentication. Public endpoints (such a
 No authentication required:
 - Health check
 - Site configuration (`/api/hashtagcms/public/configs/v1/site-configs`)
-- Load page data (`/api/hashtagcms/public/sites/v1/load-data`)
-- User registration
-- User login
+- Load page data (`/api/hashtagcms/public/sites/v1/load-data`), one module or one hook
+- Blog posts, comments, contact and newsletter forms, analytics
+- User registration, login and password reset
 
 #### Protected Endpoints
 Require authentication token:
-- User profile
-- Protected content
-- User-specific data
+- User profile (`/api/hashtagcms/user/v1/me`, `profile`, `logout`)
+- Cache management (`/api/hashtagcms/private/cache/v1/*`, staff users only)
 
 ## Available API Endpoints
 
@@ -64,338 +63,387 @@ curl -X GET "http://your-domain.com/api/hashtagcms/health-check"
 
 **Endpoint**: `GET /api/hashtagcms/public/configs/v1/site-configs`
 
-**Purpose**: Get site configuration and metadata
+**Purpose**: Everything an app needs before it draws its first screen: the site, its languages, platforms,
+categories, currencies, zones, countries and site properties.
 
-**Authentication**: None (Requires valid `site` context parameter)
+**Authentication**: None
 
-**Parameters**:
-- `site` (required): Site context key
-- `lang_id` (optional): Language ID (default: 1)
-- `platform_id` (optional): Platform ID (default: 1)
+**Parameters** (query string, or the header in brackets):
+- `site` (`x-site`, required): the site's context
+- `lang` (`x-lang`, optional): language ISO code, such as `en`. Default: the site's default language
+- `platform` (`x-platform`, optional): platform link rewrite, such as `web`. Default: the site's default platform
 
 **Request**:
 ```bash
-curl -X GET "http://your-domain.com/api/hashtagcms/public/configs/v1/site-configs?site=htcms"
+curl "http://your-domain.com/api/hashtagcms/public/configs/v1/site-configs?site=htcms"
 ```
 
-**Response**:
+**Response** (shortened):
 ```json
 {
-    "site": {
-        "id": 1,
-        "name": "My Site",
-        "domain": "example.com",
-        "context": "htcms",
-        "active": 1
-    },
-    "languages": [
-        {
-            "id": 1,
-            "name": "English",
-            "code": "en",
-            "locale": "en_US"
-        }
-    ],
-    "platforms": [
-        {
-            "id": 1,
-            "name": "Web"
-        },
-        {
-            "id": 2,
-            "name": "Mobile"
-        }
-    ],
-    "theme": {
-        "id": 1,
-        "name": "Default Theme",
-        "alias": "default"
-    }
+    "site": { "id": 1, "name": "My Site", "title": "My Site", "context": "htcms", "domain": "example.com" },
+    "defaultData": { "langId": 1, "platformId": 1 },
+    "langs": [ { "id": 1, "name": "English", "isoCode": "en" } ],
+    "platforms": [ { "id": 1, "name": "Desktop", "linkRewrite": "web" } ],
+    "categories": [ ... ],
+    "currencies": [ ... ],
+    "zones": [ ... ],
+    "countries": [ ... ],
+    "props": [ ... ]
 }
 ```
+
+A missing `site` answers `400`; an unknown one `404`, both as `{"message": "...", "status": 4xx}`.
 
 ### 3. Load Page Data
 
 **Endpoint**: `GET /api/hashtagcms/public/sites/v1/load-data`
 
-**Purpose**: Load complete page data including modules and content
+**Purpose**: One page as the admin built it: the category, its theme, every hook with the modules placed in it and
+their data, and the rendered HTML.
 
 **Authentication**: None
 
-**Parameters**:
-- `site` (required): Site context
-- `link_rewrite` (optional): Page URL slug
-- `lang_id` (optional): Language ID
-- `platform_id` (optional): Platform ID
-- `category_id` (optional): Category ID
+**Parameters** (query string, or the header in brackets):
+- `site` (`x-site`, required): the site's context
+- `lang` (`x-lang`, required): language ISO code, such as `en`
+- `platform` (`x-platform`, required): platform link rewrite, such as `web` (the default **Desktop** platform)
+- `category` (`x-category`, required): category link rewrite or id. It can include the page: `blog/hello-world`
+- `microsite` (`x-microsite`, optional): microsite id
+
+Each value must be a single value: `?site[]=a` answers `400`.
 
 **Request**:
 ```bash
-curl -X GET "http://your-domain.com/api/hashtagcms/public/sites/v1/load-data?site=htcms&link_rewrite=about"
+curl "http://your-domain.com/api/hashtagcms/public/sites/v1/load-data?site=htcms&lang=en&platform=web&category=about"
 ```
 
-**Response**:
+**Response** (shortened):
 ```json
 {
-    "category": {
-        "id": 1,
-        "name": "About",
-        "link_rewrite": "about",
-        "parent_id": null
-    },
-    "modules": [
-        {
-            "id": 1,
-            "name": "About Content",
-            "alias": "about-content",
-            "data_type": "Static",
-            "position": 1,
-            "data": {
-                "title": "About Us",
-                "content": "<p>Welcome to our site...</p>"
-            }
-        }
-    ],
+    "status": 200,
+    "isLoginRequired": false,
+    "isContentFound": true,
+    "totalModules": 4,
+    "html": "<!DOCTYPE html>...",
     "meta": {
-        "title": "About Us - My Site",
-        "description": "Learn more about us",
-        "keywords": "about, company, information"
-    },
-    "breadcrumbs": [
-        {"name": "Home", "url": "/"},
-        {"name": "About", "url": "/about"}
-    ]
+        "site": { ... },
+        "platform": { ... },
+        "lang": { ... },
+        "category": { ... },
+        "page": { ... },
+        "theme": {
+            "hooks": [
+                { "alias": "HOOK_HEADER", "modules": [ { "alias": "MODULE_HEADER", "data": [ ... ] } ] }
+            ]
+        },
+        "props": [ ... ]
+    }
 }
 ```
+
+A missing value answers `400` (`Site context is missing`, `Lang is missing`, `Platform is missing`,
+`Category is missing`); an unknown site, language, platform or category answers `404`. Your frontend draws each
+module by its `alias`.
 
 ### 4. Load Data for Mobile
 
 **Endpoint**: `GET /api/hashtagcms/public/sites/v1/load-data-mobile`
 
-**Purpose**: Optimized endpoint for mobile applications
+**Purpose**: The same as load-data, without `html`, so the answer is smaller.
 
-**Authentication**: None
+**Parameters**: the same as load-data.
 
-**Parameters**: Same as load-data
-
-**Request**:
 ```bash
-curl -X GET "http://your-domain.com/api/hashtagcms/public/sites/v1/load-data-mobile?site=htcms&link_rewrite=blog"
+curl "http://your-domain.com/api/hashtagcms/public/sites/v1/load-data-mobile?site=htcms&lang=en&platform=web&category=blog"
 ```
 
-**Response**: Optimized JSON structure for mobile apps
+### 4a. Load One Module or One Hook
+
+**Endpoints**:
+- `GET /api/hashtagcms/public/service/v1/load-module?name=<module alias>`
+- `GET /api/hashtagcms/public/service/v1/load-hook?name=<hook alias>`
+
+**Parameters**: the load-data parameters, plus `name`.
+
+**Response**: `{"meta": {...}, "module": {...}}` or `{"meta": {...}, "hook": {...}}`. The `meta` has no theme hooks
+or modules. A missing `name` answers `400`; an alias that is not on the page answers `404`.
 
 ### 5. User Registration
 
 **Endpoint**: `POST /api/hashtagcms/public/user/v1/register`
 
-**Purpose**: Register new user
+**Purpose**: Create a visitor account and sign it in.
 
-**Authentication**: None
+**Authentication**: None (throttled by `throttle_register`)
 
-**Request Body**:
-```json
-{
-    "name": "John Doe",
-    "email": "john@example.com",
-    "password": "secure_password",
-    "password_confirmation": "secure_password"
-}
-```
+**Request Body**: `name`, `email` (not used by another account) and `password` (6 characters or more).
 
-**Request**:
 ```bash
 curl -X POST "http://your-domain.com/api/hashtagcms/public/user/v1/register" \
   -H "Content-Type: application/json" \
-  -d '{
-    "name": "John Doe",
-    "email": "john@example.com",
-    "password": "secure_password",
-    "password_confirmation": "secure_password"
-  }'
+  -d '{"name": "John Doe", "email": "john@example.com", "password": "secure_password"}'
 ```
 
 **Response**:
 ```json
 {
-    "success": true,
-    "message": "User registered successfully",
-    "user": {
-        "id": 1,
-        "name": "John Doe",
-        "email": "john@example.com"
-    },
-    "token": "1|abc123def456..."
+    "user": { "id": 7, "name": "John Doe", "email": "john@example.com", "userType": "Visitor" },
+    "token": {
+        "access_token": "1|abc123def456...",
+        "scope": ["*"],
+        "expires_at": "2027-12-08T10:00:00.000000Z"
+    }
 }
 ```
+
+Validation errors answer `422` with the field errors.
 
 ### 6. User Login
 
 **Endpoint**: `POST /api/hashtagcms/public/user/v1/login`
 
-**Purpose**: Authenticate user and get access token
+**Authentication**: None (throttled by `throttle_login`)
 
-**Authentication**: None
+**Request Body**: `email`, `password`.
 
-**Request Body**:
-```json
-{
-    "email": "john@example.com",
-    "password": "secure_password"
-}
-```
-
-**Request**:
 ```bash
 curl -X POST "http://your-domain.com/api/hashtagcms/public/user/v1/login" \
   -H "Content-Type: application/json" \
-  -d '{
-    "email": "john@example.com",
-    "password": "secure_password"
-  }'
+  -d '{"email": "john@example.com", "password": "secure_password"}'
 ```
 
-**Response**:
-```json
-{
-    "success": true,
-    "message": "Login successful",
-    "user": {
-        "id": 1,
-        "name": "John Doe",
-        "email": "john@example.com"
-    },
-    "token": "2|xyz789abc123..."
-}
-```
+**Response**: the same shape as registration (`user` and `token`). Wrong credentials answer `422` with
+`{"message": "Email or password is incorrect."}`. The token lasts one year (`login_session` in
+`config/hashtagcmsapi.php`).
 
 ### 7. Get User Profile
 
 **Endpoint**: `GET /api/hashtagcms/user/v1/me`
 
-**Purpose**: Get authenticated user's profile
-
 **Authentication**: Bearer Token (required)
 
-**Request**:
 ```bash
-curl -X GET "http://your-domain.com/api/hashtagcms/user/v1/me" \
-  -H "Authorization: Bearer YOUR_TOKEN_HERE"
+curl "http://your-domain.com/api/hashtagcms/user/v1/me" \
+  -H "Authorization: Bearer YOUR_TOKEN_HERE" -H "Accept: application/json"
 ```
 
 **Response**:
 ```json
 {
-    "id": 1,
-    "name": "John Doe",
-    "email": "john@example.com",
-    "created_at": "2025-01-01T00:00:00.000000Z",
-    "profile": {
-        "bio": "Software developer",
-        "avatar": "/storage/avatars/user1.jpg"
+    "data": {
+        "id": 7,
+        "name": "John Doe",
+        "email": "john@example.com",
+        "emailVerifiedAt": null,
+        "userType": "Visitor",
+        "profile": { "fatherName": null, "mobile": "+1234567890", "dateOfBirth": null, "gender": null }
     }
 }
-}
 ```
+
+`GET /api/hashtagcms/user/v1/validate` answers the same, for services that check a token.
 
 ### 8. Publish Analytics (KPI)
 
 **Endpoint**: `POST /api/hashtagcms/public/kpi/v1/publish`
 
-**Purpose**: Publish page view or category view analytics data securely.
+**Purpose**: Record a category or page view.
 
-**Authentication**: Public (Protected by server-side sanity checks and logic)
+**Authentication**: None (throttled by `throttle_analytics`)
 
 **Request Body**:
 ```json
 {
     "site": "htcms",
-    "categoryId": 2, 
+    "categoryId": 2,
     "pageId": 10
 }
 ```
-*(Note: At least one of `categoryId` or `pageId` should be provided)*
 
-**Request**:
 ```bash
 curl -X POST "http://your-domain.com/api/hashtagcms/public/kpi/v1/publish" \
   -H "Content-Type: application/json" \
-  -d '{
-    "site": "htcms",
-    "categoryId": 1
-  }'
+  -d '{"site": "htcms", "categoryId": 1}'
 ```
 
-**Response**:
-```json
-{
-    "success": true,
-    "message": "Analytics published"
-}
-```
+**Response**: `{"success": true, "message": "Analytics published"}`. A non-numeric id answers `422`.
 
-### 9. Get Latest Blogs
+### 9. Blog Posts
 
-**Endpoint**: `GET /api/hashtagcms/public/sites/v1/blog/latests`
+**Endpoints**:
+- `GET /api/hashtagcms/public/sites/v1/blog/latests`: the newest posts
+- `GET /api/hashtagcms/public/sites/v1/blog/story`: one post
 
-**Purpose**: Fetch latest blog posts.
+**Authentication**: None
 
-**Authentication**: Public (Depends on implementation, may require `api_key` header for rate limiting/logging)
+**Parameters**:
+- `site` (`x-site`, required): the site's context
+- `lang` (`x-lang`, optional): language ISO code
+- `category` (optional): the blog category's link rewrite, such as `blog`
+- `limit` (latests only, optional): number of posts (default `10`)
+- `link_rewrite` (story only): the post's slug
 
-**Request Parameters**:
-- `site` (string, required): Site context (e.g., 'htcms')
-- `lang` (string, optional): Language code (e.g., 'en')
-- `category` (string, optional): Category slug (e.g., 'blog')
-- `limit` (int, optional): Number of posts to return (default: 10)
-
-**Request**:
 ```bash
-curl -X GET "http://your-domain.com/api/hashtagcms/public/sites/v1/blog/latests?site=htcms&category=blog&limit=5" \
-  -H "Content-Type: application/json"
+curl "http://your-domain.com/api/hashtagcms/public/sites/v1/blog/latests?site=htcms&category=blog&limit=5"
 ```
 
-**Response**:
+**Response** of `blog/latests`: a list of posts. `blog/story` answers one post, or `404` with
+`{"message": "Blog post not found", "status": 404}`.
 ```json
-{
-    "data": [
-        {
-            "id": 1,
-            "title": "My Blog Post",
-            "linkRewrite": "my-blog-post",
-            "link_rewrite": "my-blog-post",
-            "created_at": "2024-01-01T00:00:00.000000Z",
-            "media": {
-               "icon": "path/to/icon.png"
-            }
-        },
-        ...
-    ]
-}
+[
+    {
+        "id": 1,
+        "title": "My Blog Post",
+        "linkRewrite": "my-blog-post",
+        "author": "Admin",
+        "description": "...",
+        "pageContent": "<p>...</p>",
+        "createdAt": "2026-01-01 10:00:00"
+    }
+]
 ```
+
+### 10. Cache Management (Private)
+
+The cache endpoints need a **Sanctum token of a staff user** (not a `Visitor`, and an admin when the user model
+has `isAdmin()`); anyone else gets `403`. They are throttled by `throttle_admin`. Run them behind a VPN where you can.
+
+**Base Path**: `/api/hashtagcms/private/cache/v1/`
+
+**Headers**: `Authorization: Bearer <token>` (from User Login). The two clear-by-site calls also need the site,
+as `site` or `x-site`.
+
+Every call that clears is **POST only**. A `GET` on one answers `405` with an `Allow: POST` header, so a link
+preview or an image tag cannot clear your cache.
+
+#### 10.1 List Keys
+**Endpoint**: `GET /api/hashtagcms/private/cache/v1/keys`
+
+**Parameters**: `pattern` (optional): key pattern filter (default `*`)
+
+**Response**: `{"success": true, "count": 3, "data": ["...", "..."]}`
+
+#### 10.2 Clear Site Config
+**Endpoint**: `POST /api/hashtagcms/private/cache/v1/clear-site-config`
+**Response**: `{"success": true, "message": "Cleared 2 site config entries for site 'htcms'", "keys_cleared": 2}`
+
+#### 10.3 Clear Load Data
+**Endpoint**: `POST /api/hashtagcms/private/cache/v1/clear-load-data`
+**Response**: `{"success": true, "message": "Cleared 5 load data entries for site 'htcms'", "keys_cleared": 5}`
+
+#### 10.4 Clear All
+**Endpoint**: `POST /api/hashtagcms/private/cache/v1/clear-all`
+**Response**: `{"message": "Cache cleared successfully", "status": 200}`
+
+#### 10.5 Clear Specific Key
+**Endpoint**: `POST /api/hashtagcms/private/cache/v1/clear-key` with `key` in the body
+**Response**: `{"message": "Cache key '...' cleared successfully", "status": 200}`; `400` without `key`.
+
+---
+
+### 11. User Logout
+
+**Endpoint**: `POST /api/hashtagcms/user/v1/logout`
+
+**Purpose**: Revoke the current Sanctum token.
+
+**Authentication**: Bearer Token (required)
+
+```bash
+curl -X POST "http://your-domain.com/api/hashtagcms/user/v1/logout" \
+  -H "Authorization: Bearer YOUR_TOKEN_HERE"
+```
+
+**Response**: `{"message": "Logged out successfully"}`
+
+---
+
+### 12. Update User Profile
+
+**Endpoint**: `POST /api/hashtagcms/user/v1/profile`
+
+**Authentication**: Bearer Token (required, throttled by `throttle_profile`)
+
+**Request Body**: `name` and `mobile` (required); `father_name`, `mother_name`, `date_of_birth`, `gender` (optional).
+
+```bash
+curl -X POST "http://your-domain.com/api/hashtagcms/user/v1/profile" \
+  -H "Authorization: Bearer YOUR_TOKEN_HERE" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "John Updated", "mobile": "+1234567890"}'
+```
+
+**Response**: `{"message": "Profile updated successfully", "user": {...}}`
+
+---
+
+### 13. Submit Contact Form
+
+**Endpoint**: `POST /api/hashtagcms/public/common/v1/contact`
+
+**Authentication**: None (throttled by `throttle_contact`)
+
+**Request Body**: `site` (or `site_id`), `name`, `email`, `comment`, and optionally `phone`.
+
+```bash
+curl -X POST "http://your-domain.com/api/hashtagcms/public/common/v1/contact" \
+  -H "Content-Type: application/json" \
+  -d '{"site": "htcms", "name": "Jane", "email": "jane@example.com", "comment": "Hello"}'
+```
+
+**Response**: `{"success": true, "message": "Information have been saved successfully."}`. Field errors answer
+`400` with `{"success": false, "message": {...}}`.
+
+---
+
+### 14. Newsletter Subscribe
+
+**Endpoint**: `POST /api/hashtagcms/public/common/v1/newsletter`
+
+**Authentication**: None (throttled by `throttle_subscribe`)
+
+**Request Body**: `site` (or `site_id`) and `email`.
+
+```bash
+curl -X POST "http://your-domain.com/api/hashtagcms/public/common/v1/newsletter" \
+  -H "Content-Type: application/json" \
+  -d '{"site": "htcms", "email": "subscriber@example.com"}'
+```
+
+**Response**: `{"success": true, "message": "Thank you."}`
+
+> **Note**: The following are **deprecated aliases** for this endpoint (kept for backward compatibility); use `/common/v1/newsletter` for new integrations:
+> - `POST /api/hashtagcms/public/common/v1/subscribe`
+> - `POST /api/hashtagcms/public/common/v1/configure`
+
+Password reset and comments are in the [API Reference](30-api-reference.md).
 
 ## API Configuration
 
 ### Endpoint Configuration
 
-HashtagCMS allows you to define custom endpoints for external API calls in your `.env` file (or `config/hashtagcms.php`). These settings are nested under the `externals` key in the configuration file.
-
-**Available Environment Variables**:
+A Laravel frontend that reads its content from another HashtagCMS (`HASHTAGCMS_ENABLE_EXTERNAL_API=true`, see
+[External API Loading](36-external-api-loading.md)) finds the endpoints with these settings, under the `externals`
+key of `config/hashtagcms.php`:
 
 ```env
 # Base URL for all external calls (Used as default prefix)
 HASHTAGCMS_EXTERNAL_API_BASE_URL=http://your-api-domain.com
 
 # Specific Endpoint Overrides (Optional)
+HASHTAGCMS_CONFIG_API=                 # Default: {BASE}/api/hashtagcms/public/configs/v1/site-configs
 HASHTAGCMS_DATA_API=                   # Default: {BASE}/api/hashtagcms/public/sites/v1/load-data
-HASHTAGCMS_LOGIN_API=                  # Default: {BASE}/api/hashtagcms/public/sites/v1/login
-HASHTAGCMS_LOGOUT_API=                 # Default: {BASE}/api/hashtagcms/public/user/v1/logout
+HASHTAGCMS_LOGIN_API=                  # Default: {BASE}/api/hashtagcms/public/user/v1/login
+HASHTAGCMS_LOGOUT_API=                 # Default: {BASE}/api/hashtagcms/user/v1/logout
 HASHTAGCMS_USER_ME_API=                # Default: {BASE}/api/hashtagcms/user/v1/me
 HASHTAGCMS_USER_PROFILE_UPDATE_API=    # Default: {BASE}/api/hashtagcms/user/v1/profile
 HASHTAGCMS_PUBLISH_API=                # Default: {BASE}/api/hashtagcms/public/kpi/v1/publish
+HASHTAGCMS_CONTACT_API=                # Default: {BASE}/api/hashtagcms/public/common/v1/contact
+HASHTAGCMS_SUBSCRIBE_API=              # Default: {BASE}/api/hashtagcms/public/common/v1/subscribe
 ```
 
 ### Domain Mapping
-
 
 ```php
 'domains' => [
@@ -406,34 +454,39 @@ HASHTAGCMS_PUBLISH_API=                # Default: {BASE}/api/hashtagcms/public/k
 
 ## Using as Headless CMS
 
+The examples read one page with `load-data-mobile` and draw each hook's modules. Put your own site context in
+`SITE`, and draw each module the way you like by its `alias`.
+
 ### React Example
 
 ```javascript
 import React, { useState, useEffect } from 'react';
 
+const API = 'http://api.example.com/api/hashtagcms/public';
+const SITE = 'htcms';
+
 function Page({ slug }) {
     const [data, setData] = useState(null);
-    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        fetch(`http://api.example.com/api/hashtagcms/public/sites/v1/load-data?site=htcms&link_rewrite=${slug}`)
+        const query = new URLSearchParams({ site: SITE, lang: 'en', platform: 'web', category: slug });
+        fetch(`${API}/sites/v1/load-data-mobile?${query}`)
             .then(response => response.json())
-            .then(data => {
-                setData(data);
-                setLoading(false);
-            });
+            .then(setData);
     }, [slug]);
 
-    if (loading) return <div>Loading...</div>;
+    if (!data) return <div>Loading...</div>;
+    if (data.status !== 200) return <div>{data.message}</div>;
 
     return (
         <div>
-            <h1>{data.meta.title}</h1>
-            {data.modules.map(module => (
-                <div key={module.id}>
-                    <h2>{module.name}</h2>
-                    <div dangerouslySetInnerHTML={{ __html: module.data.content }} />
-                </div>
+            <h1>{data.meta.category.title}</h1>
+            {data.meta.theme.hooks.map(hook => (
+                <section key={hook.alias}>
+                    {hook.modules.map(module => (
+                        <div key={module.alias}>{/* draw module.data by module.alias */}</div>
+                    ))}
+                </section>
             ))}
         </div>
     );
@@ -444,31 +497,29 @@ function Page({ slug }) {
 
 ```vue
 <template>
-    <div v-if="loading">Loading...</div>
+    <div v-if="!data">Loading...</div>
     <div v-else>
-        <h1>{{ data.meta.title }}</h1>
-        <div v-for="module in data.modules" :key="module.id">
-            <h2>{{ module.name }}</h2>
-            <div v-html="module.data.content"></div>
-        </div>
+        <h1>{{ data.meta.category.title }}</h1>
+        <section v-for="hook in data.meta.theme.hooks" :key="hook.alias">
+            <div v-for="module in hook.modules" :key="module.alias">
+                <!-- draw module.data by module.alias -->
+            </div>
+        </section>
     </div>
 </template>
 
 <script>
+const API = 'http://api.example.com/api/hashtagcms/public';
+
 export default {
     data() {
-        return {
-            data: null,
-            loading: true
-        }
+        return { data: null };
     },
     mounted() {
-        fetch(`http://api.example.com/api/hashtagcms/public/sites/v1/load-data?site=htcms&link_rewrite=${this.$route.params.slug}`)
+        const query = new URLSearchParams({ site: 'htcms', lang: 'en', platform: 'web', category: this.$route.params.slug });
+        fetch(`${API}/sites/v1/load-data-mobile?${query}`)
             .then(response => response.json())
-            .then(data => {
-                this.data = data;
-                this.loading = false;
-            });
+            .then(data => { this.data = data; });
     }
 }
 </script>
@@ -485,214 +536,34 @@ const SITE = 'htcms';
 
 function PageScreen({ route }) {
     const [data, setData] = useState(null);
-    const [loading, setLoading] = useState(true);
     const { slug } = route.params;
 
     useEffect(() => {
-        fetch(`${API_BASE}/sites/v1/load-data-mobile?site=${SITE}&link_rewrite=${slug}`)
+        fetch(`${API_BASE}/sites/v1/load-data-mobile?site=${SITE}&lang=en&platform=android&category=${slug}`)
             .then(response => response.json())
-            .then(data => {
-                setData(data);
-                setLoading(false);
-            })
-            .catch(error => {
-                console.error(error);
-                setLoading(false);
-            });
+            .then(setData)
+            .catch(console.error);
     }, [slug]);
 
-    if (loading) {
+    if (!data) {
         return <ActivityIndicator size="large" />;
     }
 
     return (
         <ScrollView>
-            <Text style={{ fontSize: 24 }}>{data.meta.title}</Text>
-            {data.modules.map(module => (
-                <View key={module.id}>
-                    <Text style={{ fontSize: 18 }}>{module.name}</Text>
-                    <Text>{module.data.content}</Text>
+            <Text style={{ fontSize: 24 }}>{data.meta.category.title}</Text>
+            {data.meta.theme.hooks.flatMap(hook => hook.modules).map(module => (
+                <View key={module.alias}>
+                    <Text style={{ fontSize: 18 }}>{module.alias}</Text>
                 </View>
             ))}
         </ScrollView>
     );
 }
 ```
-### 10. Cache Management (Private)
-All cache management endpoints are now protected and require **Sanctum Authentication** AND **API Secret Validation**.
 
-**Base Path**: `/api/hashtagcms/private/cache/v1/`
-
-**Common Headers Required**:
-- `Authorization: Bearer <token>` (obtain via User Login)
-- `x-site: <site-context>`
-- `x-api-secret: <api-secret>`
-
-#### 10.1 List Keys
-**Endpoint**: `GET /api/hashtagcms/private/cache/v1/keys`
-
-**Parameters**:
-- `pattern` (optional): Redis key pattern filter (default: `*`)
-
-**Response**:
-```json
-{
-    "success": true,
-    "count": 3,
-    "data": ["hashtagcms_load_data_web_en_1...", "hashtagcms_site_configs_web_en_1..."]
-}
-```
-
-#### 10.2 Clear Site Config
-**Endpoint**: `POST /api/hashtagcms/private/cache/v1/clear-site-config`
-**Response**: `{"message": "Site config cache cleared"}`
-
-#### 10.3 Clear Load Data
-**Endpoint**: `POST /api/hashtagcms/private/cache/v1/clear-load-data`
-**Response**: `{"message": "Load data cache cleared"}`
-
-#### 10.4 Clear All
-**Endpoint**: `POST /api/hashtagcms/private/cache/v1/clear-all`
-**Response**: `{"message": "Cache cleared successfully", "status": 200}`
-
-#### 10.5 Clear Specific Key
-**Endpoint**: `POST /api/hashtagcms/private/cache/v1/clear-key?key=KEY_NAME`
-**Response**: `{"message": "Cache key '...' cleared successfully", "status": 200}`
-
----
-
-### 11. User Logout
-
-**Endpoint**: `POST /api/hashtagcms/user/v1/logout`
-
-**Purpose**: Revoke the current user's Sanctum token.
-
-**Authentication**: Bearer Token (required)
-
-**Request**:
-```bash
-curl -X POST "http://your-domain.com/api/hashtagcms/user/v1/logout" \
-  -H "Authorization: Bearer YOUR_TOKEN_HERE"
-```
-
-**Response**:
-```json
-{
-    "success": true,
-    "message": "Logged out successfully"
-}
-```
-
----
-
-### 12. Update User Profile
-
-**Endpoint**: `POST /api/hashtagcms/user/v1/profile`
-
-**Purpose**: Update the authenticated user's profile information.
-
-**Authentication**: Bearer Token (required)
-
-**Request Body**:
-```json
-{
-    "name": "John Updated",
-    "bio": "Senior developer"
-}
-```
-
-**Request**:
-```bash
-curl -X POST "http://your-domain.com/api/hashtagcms/user/v1/profile" \
-  -H "Authorization: Bearer YOUR_TOKEN_HERE" \
-  -H "Content-Type: application/json" \
-  -d '{"name": "John Updated"}'
-```
-
-**Response**:
-```json
-{
-    "success": true,
-    "message": "Profile updated successfully",
-    "user": {
-        "id": 1,
-        "name": "John Updated",
-        "email": "john@example.com"
-    }
-}
-```
-
----
-
-### 13. Submit Contact Form
-
-**Endpoint**: `POST /api/hashtagcms/public/common/v1/contact`
-
-**Purpose**: Submit a contact form entry.
-
-**Authentication**: None (throttled: 5 requests per minute)
-
-**Request Body**:
-```json
-{
-    "site": "htcms",
-    "name": "Jane Doe",
-    "email": "jane@example.com",
-    "message": "Hello, I have a question..."
-}
-```
-
-**Request**:
-```bash
-curl -X POST "http://your-domain.com/api/hashtagcms/public/common/v1/contact" \
-  -H "Content-Type: application/json" \
-  -d '{"site": "htcms", "name": "Jane", "email": "jane@example.com", "message": "Hello"}'
-```
-
-**Response**:
-```json
-{
-    "success": true,
-    "message": "Contact form submitted successfully"
-}
-```
-
----
-
-### 14. Newsletter Subscribe
-
-**Endpoint**: `POST /api/hashtagcms/public/common/v1/newsletter`
-
-**Purpose**: Subscribe an email address to the newsletter.
-
-**Authentication**: None (throttled: 10 requests per minute)
-
-**Request Body**:
-```json
-{
-    "site": "htcms",
-    "email": "subscriber@example.com"
-}
-```
-
-**Request**:
-```bash
-curl -X POST "http://your-domain.com/api/hashtagcms/public/common/v1/newsletter" \
-  -H "Content-Type: application/json" \
-  -d '{"site": "htcms", "email": "subscriber@example.com"}'
-```
-
-**Response**:
-```json
-{
-    "success": true,
-    "message": "Subscribed successfully"
-}
-```
-
-> **Note**: The following are **deprecated aliases** for this endpoint (kept for backward compatibility) — use `/common/v1/newsletter` for new integrations:
-> - `POST /api/hashtagcms/public/common/v1/subscribe`
-> - `POST /api/hashtagcms/public/common/v1/configure`
+The `android` platform must exist on the site (**Admin > Sites > Site Settings > Platforms**); use `web` until it
+does.
 
 ## Authentication Flow
 
@@ -702,24 +573,14 @@ curl -X POST "http://your-domain.com/api/hashtagcms/public/common/v1/newsletter"
 async function register(name, email, password) {
     const response = await fetch('http://api.example.com/api/hashtagcms/public/user/v1/register', {
         method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-            name,
-            email,
-            password,
-            password_confirmation: password
-        })
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ name, email, password })
     });
-    
     const data = await response.json();
-    
-    if (data.success) {
-        // Store token
-        localStorage.setItem('token', data.token);
-        return data.user;
-    }
+    if (!response.ok) throw data; // 422 with the field errors
+
+    localStorage.setItem('token', data.token.access_token);
+    return data.user;
 }
 ```
 
@@ -729,18 +590,14 @@ async function register(name, email, password) {
 async function login(email, password) {
     const response = await fetch('http://api.example.com/api/hashtagcms/public/user/v1/login', {
         method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({ email, password })
     });
-    
     const data = await response.json();
-    
-    if (data.success) {
-        localStorage.setItem('token', data.token);
-        return data.user;
-    }
+    if (!response.ok) throw data; // 422: "Email or password is incorrect."
+
+    localStorage.setItem('token', data.token.access_token);
+    return data.user;
 }
 ```
 
@@ -749,15 +606,15 @@ async function login(email, password) {
 ```javascript
 async function getProfile() {
     const token = localStorage.getItem('token');
-    
+
     const response = await fetch('http://api.example.com/api/hashtagcms/user/v1/me', {
         headers: {
             'Authorization': `Bearer ${token}`,
             'Accept': 'application/json'
         }
     });
-    
-    return await response.json();
+
+    return (await response.json()).data;
 }
 ```
 
@@ -767,52 +624,48 @@ async function getProfile() {
 
 ```javascript
 async function fetchData(url) {
-    try {
-        const response = await fetch(url);
-        
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        
-        const data = await response.json();
-        return data;
-    } catch (error) {
-        console.error('Fetch error:', error);
-        throw error;
+    const response = await fetch(url);
+    const data = await response.json();
+    if (!response.ok) {
+        throw new Error(data.message || `HTTP error ${response.status}`);
     }
+    return data;
 }
 ```
 
 ### 2. Caching
+
+The API caches `site-configs`, `load-data`, `load-data-mobile` and `blog/latests` on the server
+(`api_cache_enabled` and the `cache_*_ttl` keys in `config/hashtagcmsapi.php`), and saving in the admin clears what
+changed. A short client-side cache on top is still useful:
 
 ```javascript
 const cache = new Map();
 
 async function fetchWithCache(url, ttl = 300000) { // 5 minutes
     const cached = cache.get(url);
-    
     if (cached && Date.now() - cached.timestamp < ttl) {
         return cached.data;
     }
-    
     const data = await fetch(url).then(r => r.json());
     cache.set(url, { data, timestamp: Date.now() });
-    
     return data;
 }
 ```
 
 ### 3. Rate Limiting
 
-Implement client-side rate limiting to avoid overwhelming the API.
+The forms and sign-in routes are throttled per client IP, each rule with its own counter (`throttle_*` keys in
+`config/hashtagcmsapi.php`), so a busy contact form never uses up the login limit. Over the limit answers `429`.
+A frontend server that calls the API for its visitors sends `X-Htcms-Internal-Key` (the `internal_key` setting) so
+the throttles count the visitors' IPs from `X-Forwarded-For` instead of its own.
 
 ### 4. Security
 
 - Always use HTTPS in production
-- Store API secrets securely
-- Never expose secrets in client-side code
-- Use environment variables
-- Implement token refresh
+- Keep the internal key (`HASHTAGCMS_API_INTERNAL_KEY`) on servers only, never in browser code
+- Store tokens with care in the browser; they last a year unless the user logs out
+
 ## Session Handling in Standalone Mode
 
 When running in "External API" or "Standalone" mode (especially in Docker environments without a local database), the default `database` session driver will fail because there is no local database connection to store session data.
@@ -821,7 +674,7 @@ To ensure sessions (login state) persist correctly:
 
 1.  **Use `cookie` driver (Recommended for Zero-DB)**:
     This stores the session data encrypted in the user's browser cookie. It works perfectly with load balancers and container restarts without needing external services.
-    
+
     Update your `.env`:
     ```env
     SESSION_DRIVER=cookie
@@ -829,7 +682,7 @@ To ensure sessions (login state) persist correctly:
 
 2.  **Use `redis` driver (Good for Production)**:
     If you have a Redis service available, this offers high performance and persistence.
-    
+
     Update your `.env`:
     ```env
     SESSION_DRIVER=redis
@@ -841,7 +694,8 @@ To ensure sessions (login state) persist correctly:
 
 ## CORS Configuration
 
-If using API from different domain, configure CORS in Laravel:
+The public endpoints can be called from any origin with Laravel's default `config/cors.php` (`'paths' => ['api/*']`).
+To allow only your frontends, publish and narrow it:
 
 ```php
 // config/cors.php
@@ -852,34 +706,30 @@ return [
     'allowed_headers' => ['*'],
     'exposed_headers' => [],
     'max_age' => 0,
-    'supports_credentials' => true,
+    'supports_credentials' => false,
 ];
 ```
 
 ## API Response Formats
 
-### Success Response
+Successful calls answer the data itself (see each endpoint above). Errors answer the HTTP status with a JSON body:
 
 ```json
 {
-    "success": true,
-    "data": { ... },
-    "message": "Operation successful"
+    "message": "Category not found",
+    "status": 404
 }
 ```
 
-### Error Response
-
-```json
-{
-    "success": false,
-    "error": "Error message",
-    "code": "ERROR_CODE"
-}
-```
+Form endpoints (contact, newsletter, comment) answer `{"success": false, "message": {...field errors...}}` with
+`400`; sign-in and registration answer `422` with the field errors. An unexpected error answers
+`{"message": "Internal server error.", "status": 500}` and is logged; its details never reach the caller. A path
+under the API prefix that does not exist answers JSON `404` (or `405` when it exists for another method), never an
+HTML page.
 
 ## Next Steps
 
+- [API Reference](30-api-reference.md) - Every endpoint, short form
 - [Custom Modules](14-custom-modules.md) - Create API endpoints
 - [Configuration](26-configuration.md) - API configuration
 - [Security](25-middleware-security.md) - Secure your API

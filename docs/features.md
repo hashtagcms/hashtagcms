@@ -34,7 +34,10 @@ This document provides a comprehensive list of all features available in Hashtag
 - ✅ Blade templating engine
 
 ### Installation & Setup
-- ✅ One-command installation (`php artisan cms:install`)
+- ✅ One-command installation (`php artisan cms:install --admin-email=...`), from the terminal or the browser
+- ✅ Browser installer that only the first browser can finish (`cms:install-unlock` frees it)
+- ✅ MySQL, MariaDB, PostgreSQL and SQLite
+- ✅ Switches the app's User model and Laravel's welcome route for you, and says what to do by hand when it can't
 - ✅ Browser-based configuration
 - ✅ Automatic database migration
 - ✅ Database seeding
@@ -371,7 +374,10 @@ This document provides a comprehensive list of all features available in Hashtag
 - ✅ XSS prevention
 - ✅ SQL injection protection
 - ✅ Password hashing (bcrypt)
-- ✅ Secure password reset
+- ✅ Password reset that never shows which e-mails are registered
+- ✅ Upload allow-list (no PHP, HTML or SVG uploads)
+- ✅ Read-only module grants, per-site admin access, POST-only changes and cache clearing
+- ✅ Lazy-loading guard for HashtagCMS models (N+1 queries throw in development, log in production)
 - ✅ Input validation
 - ✅ Output sanitization
 - ✅ HTTPS support
@@ -392,7 +398,12 @@ This document provides a comprehensive list of all features available in Hashtag
 
 ### Console Commands
 - ✅ `cms:install` - Install HashtagCMS
+- ✅ `cms:install-unlock` - Free the browser installer
+- ✅ `cms:packages-register` - Register a package added after the install
+- ✅ `cms:language-install` - Add languages to a site
+- ✅ `cms:module` - Interactive admin module wizard
 - ✅ `cms:version` - Show version
+- ✅ `cms:version-bump` - New asset version for CSS and JS
 - ✅ `cms:controller` - Generate controller
 - ✅ `cms:model` - Generate model
 - ✅ `cms:auth` - Copy the frontend login and register controllers
@@ -405,7 +416,6 @@ This document provides a comprehensive list of all features available in Hashtag
 - ✅ Admin helpers (15+ functions)
 - ✅ Form helpers (15+ functions)
 - ✅ Utility helpers (10+ functions)
-- ✅ License helpers (3+ functions)
 
 ### Code Generation
 - ✅ Controller generation
@@ -419,7 +429,6 @@ This document provides a comprehensive list of all features available in Hashtag
 - ✅ Query logging
 - ✅ Error logging
 - ✅ Development tools
-- ✅ Hot module replacement (HMR)
 - ✅ Asset compilation (Webpack)
 
 ---
@@ -427,17 +436,11 @@ This document provides a comprehensive list of all features available in Hashtag
 ## Extended Features
 
 ### Feature Management
-- ✅ JWT-based feature validation
-- ✅ Offline validation
-- ✅ Feature tiers (Free, Extended)
-- ✅ Feature checking
-- ✅ Feature caching
-- ✅ Expiration handling
-- ✅ Domain restriction
-- ✅ User limit enforcement
+Extended features come with the separate `hashtagcms-extended` package. See the
+[Feature Guide](18-feature-guide.md).
 
 ### MongoDB Support
-> **Extended Feature** — Requires an extended feature token.
+> **Extended Feature**: needs the separate `hashtagcms-extended` package.
 - ✅ MongoDB database driver
 - ✅ NoSQL support
 - ✅ MongoDB models
@@ -445,14 +448,14 @@ This document provides a comprehensive list of all features available in Hashtag
 - ✅ Feature-based activation
 
 ### SSO Login
-> **Extended Feature** — Requires an extended feature token. Currently under development.
+> **Extended Feature**: needs the separate `hashtagcms-extended` package. Currently under development.
 - ✅ Single Sign-On support
 - ✅ SAML integration
 - ✅ OAuth integration
 - ✅ Advanced authentication
 
 ### Figma Integration
-> **Extended Feature** — Requires an extended feature token. Currently under development.
+> **Extended Feature**: needs the separate `hashtagcms-extended` package. Currently under development.
 - ✅ Figma API integration
 - ✅ Design import
 - ✅ Component generation
@@ -612,7 +615,7 @@ This document provides a comprehensive list of all features available in Hashtag
 
 **Current Version**: 3.0.1  
 **Release Date**: March 2026  
-**License**: MIT (Core), Extended Features available via feature token
+**License**: MIT (Core), Extended Features in the separate `hashtagcms-extended` package
 
 ---
 

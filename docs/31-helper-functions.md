@@ -101,6 +101,29 @@ Sanitize string (removes script tags).
 #### `getFormattedDate(?string $date = null): string`
 Get human readable date (e.g. "2 hours ago").
 
+#### `htcms_asset_version(): string`
+The frontend asset version (`FE_RESOURCE_VERSION`), or `''` when none is set.
+
+#### `htcms_get_language_url(string $isoCode, ?string $path = null): string`
+The current page's address in another language, for a language switcher.
+
+#### `htcms_get_breadcrumb(): array`
+Breadcrumb of the current category and page.
+
+#### `htcms_get_config_data(?string $key = null): mixed`
+The current site's config (the same data as the `site-configs` API).
+
+#### `htcms_render_content(?string $content, array $data = []): string`
+Runs CMS content through `Blade::render()`, so `{{ }}` and `@if` in it work. It runs PHP written in the content: use
+it only for content written by trusted staff, never for visitor input. Content with no Blade is returned as it is,
+and an error falls back to the raw content (logged).
+
+#### `htcms_is_dynamic_content(?string $content): bool`
+Whether content holds Blade or PHP and needs `htcms_render_content()`.
+
+#### `htcms_get_performance(?string $key = null): mixed`
+Timing metrics of the current request.
+
 ---
 
 ## Admin Helpers
@@ -146,6 +169,9 @@ Get the 'store' action path for a module.
 ---
 
 ### Session & State
+
+#### `htcms_get_admin_theme()`
+The admin theme picked for the session (`modern` by default).
 
 #### `htcms_get_siteId_for_admin()`
 Get current active site ID in admin.

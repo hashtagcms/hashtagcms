@@ -43,7 +43,10 @@ Executes a specific method in a PHP class within your codebase.
 ### Example Code
 ```php
 namespace App\Http\Controllers;
-class MyCustomController {
+
+use HashtagCms\Core\Contracts\CustomModuleHandler;
+
+class MyCustomController implements CustomModuleHandler {
     public function getData($module, $args = []) {
         return ['name' => 'Custom Data', 'items' => [1,2,3]];
     }

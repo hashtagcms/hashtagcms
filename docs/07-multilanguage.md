@@ -27,8 +27,9 @@ When you edit a Page or Category:
 
 ### Getting Current Language
 ```php
-$lang = htcms_get_language(); // Returns array with id, code, iso...
-$isoCode = htcms_get_lang_info('isoCode'); // e.g. 'en_US'
+$lang = htcms_get_lang_info();              // the current language: id, name, isoCode...
+$isoCode = htcms_get_lang_info('isoCode');  // e.g. 'en'
+$langId = htcms_get_language_id();
 ```
 
 ### Translation Helper

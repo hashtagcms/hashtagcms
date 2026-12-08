@@ -34,14 +34,10 @@ export pipeline.
 
 ## Enabling it
 
-Publish the config once if you haven't already:
-
-```bash
-php artisan vendor:publish --tag=hashtagcms.config
-```
-
-This adds `config/hashtagcmslog.php` to your app, backed by the env vars
-below.
+The settings are read from `.env`, so there is nothing to publish. `config/hashtagcmslog.php` ships with the package
+and is merged automatically; `vendor:publish --tag=hashtagcms.config` does not copy it. To change a key that has no
+env var (such as `redact_keys`), copy `vendor/hashtagcms/hashtagcms/config/hashtagcmslog.php` to your app's
+`config/` folder and edit it there.
 
 ### Common settings
 

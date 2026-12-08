@@ -23,7 +23,7 @@ HASHTAGCMS_ENABLE_EXTERNAL_API=true
 HASHTAGCMS_CONFIG_API=http://api.yoursite.com/api/hashtagcms/public/configs/v1/site-configs
 HASHTAGCMS_DATA_API=http://api.yoursite.com/api/hashtagcms/public/sites/v1/load-data
 HASHTAGCMS_LOGIN_API=http://api.yoursite.com/api/hashtagcms/public/user/v1/login
-HASHTAGCMS_LOGOUT_API=http://api.yoursite.com/api/hashtagcms/public/user/v1/logout
+HASHTAGCMS_LOGOUT_API=http://api.yoursite.com/api/hashtagcms/user/v1/logout
 ```
 
 *(Note: The `LoginController` will automatically determine the login/logout URLs from your config, but you can explicitly override them in `config/hashtagcms.php` if needed)*

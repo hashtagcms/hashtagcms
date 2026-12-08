@@ -7,12 +7,19 @@ HashtagCMS provides a robust REST API for Headless implementations (React, Vue, 
 -   **Authentication**:
     -   **Public APIs**: No authentication required.
     -   **User APIs**: Require Bearer Token (Sanctum).
+    -   **Private APIs** (`/private/...`): Bearer Token of a staff user.
+-   **Prefix**: `api/hashtagcms`, set by `HASHTAGCMS_API_PREFIX`.
+-   **Errors**: JSON `{"message": "...", "status": 4xx}`. A path under the prefix that does not exist answers JSON `404`,
+    or `405` when it exists for another method.
 
 ### Common Headers
 Most public endpoints accept these context headers (or query params):
 -   `x-site` (or `site`): Site Context (e.g., `web`).
 -   `x-lang` (or `lang`): Language Code (e.g., `en`).
 -   `x-platform` (or `platform`): Platform Key (e.g., `web`).
+-   `x-category` (or `category`): Category link rewrite or id (load-data only).
+
+Each of these must be a single value: `?site[]=a` answers `400`.
 
 ---
 
@@ -22,39 +29,52 @@ Most public endpoints accept these context headers (or query params):
 Fetches the complete content structure for a specific category/page.
 
 **Parameters**:
--   `category`: (Required) Category link rewrite or ID.
+-   `site`, `lang`, `platform`: (Required) see Common Headers.
+-   `category`: (Required) Category link rewrite or ID; may include the page (`blog/hello-world`).
 -   `microsite`: (Optional) Microsite ID.
--   *(Plus Common Headers)*
+
+A missing value answers `400` (`Lang is missing` and so on); an unknown one `404`.
 
 **Response**:
 ```json
 {
-    "meta": { "title": "Home", "keywords": "..." },
-    "layout": { "name": "basic", "body_content": "..." },
-    "zones": [...],
-    "modules": [...],
-    "html": "<body>...</body>" // it has all the hooks and theme
+    "status": 200,
+    "isLoginRequired": false,
+    "isContentFound": true,
+    "totalModules": 4,
+    "html": "<!DOCTYPE html>...",
+    "meta": {
+        "site": {...}, "platform": {...}, "lang": {...}, "category": {...}, "page": {...},
+        "theme": { "hooks": [ { "alias": "HOOK_HEADER", "modules": [...] } ] },
+        "props": [...]
+    }
 }
 ```
 
 ### `GET /api/hashtagcms/public/sites/v1/load-data-mobile`
 Same as `/load-data`, but excludes the `html` field to reduce payload size.
 
+### `GET /api/hashtagcms/public/service/v1/load-module` and `load-hook`
+One module, or one hook with its modules, of a page. Same parameters as `load-data`, plus `name` (the module or hook
+alias).
+
+**Response**: `{"meta": {...}, "module": {...}}` or `{"meta": {...}, "hook": {...}}`; `400` without `name`, `404`
+when the alias is not on the page.
+
 ### `GET /api/hashtagcms/public/sites/v1/blog/latests`
 Fetches a list of the latest blog posts.
 
 **Parameters**:
--   `category`: (Optional) Category slug (default: 'blog').
+-   `site`: (Required), `lang`: (Optional).
+-   `category`: (Optional) Category link rewrite, such as `blog`.
 -   `limit`: (Optional) Number of items (default: 10).
--   *(Plus Common Headers)*
 
-**Response**:
+**Response**: a list of posts.
 ```json
-{
-    "data": [
-        { "id": 1, "title": "Post Title", ... }
-    ]
-}
+[
+    { "id": 1, "title": "Post Title", "linkRewrite": "post-title", "author": "...", "description": "...",
+      "pageContent": "<p>...</p>", "createdAt": "..." }
+]
 ```
 
 ### `GET /api/hashtagcms/public/sites/v1/blog/story`
@@ -62,7 +82,7 @@ One published blog post, with the same keys as `blog/latests`.
 
 **Parameters**:
 -   `site`, `lang`: as for `blog/latests` (or the `x-site` and `x-lang` headers).
--   `category`: (Optional) Category slug (default: 'blog').
+-   `category`: (Optional) Category link rewrite, such as `blog`.
 -   `link_rewrite`: The post's slug.
 
 **Response**: the post object, or `404` with `{"message": "Blog post not found", "status": 404}`.
@@ -94,7 +114,9 @@ errors, `422` for a non-numeric id.
 
 ### `GET /api/hashtagcms/public/configs/v1/site-configs`
 Returns global site settings required for app initialization.
--   **Response**: Languages, Currencies, Zones, Country list, etc.
+-   **Parameters**: `site` (required); `lang` and `platform` (optional, default: the site's defaults).
+-   **Response**: `site`, `defaultData`, `langs`, `platforms`, `categories`, `currencies`, `zones`, `countries`,
+    `props` (and `festivals` when one is on).
 
 ---
 
@@ -114,10 +136,12 @@ Returns global site settings required for app initialization.
     "user": { ... },
     "token": {
         "access_token": "...",
+        "scope": ["*"],
         "expires_at": "..."
     }
 }
 ```
+Wrong credentials: `422` with `{"message": "Email or password is incorrect."}`. Throttled by `throttle_login`.
 
 ### `POST /api/hashtagcms/public/user/v1/register`
 **Body**:
@@ -128,18 +152,23 @@ Returns global site settings required for app initialization.
     "password": "password"
 }
 ```
+**Response**: the same as login (`user` and `token`); `422` with the field errors. Throttled by `throttle_register`.
 
 ### `POST /api/hashtagcms/public/user/v1/password/forgot`
 **Body**: `email`.
 
-Mails the reset link (the frontend's `password/reset/{token}` page). A caller with the internal key gets
-`{"success": true, "token": "..."}` instead and sends its own mail. `422` when no account uses the e-mail.
-Throttled by `throttle_password`.
+Mails the reset link (the frontend's `password/reset/{token}` page). The answer is always the same,
+`{"success": true, "message": "..."}`, whether or not an account uses the e-mail and even when the mail could not be
+sent (that is logged), so the endpoint never shows which e-mails are registered. A caller with the internal key gets
+`{"success": true, "token": "..."}` instead and sends its own mail; only that caller is told `422` when no account
+uses the e-mail. Throttled by `throttle_password`.
 
 ### `POST /api/hashtagcms/public/user/v1/password/reset`
 **Body**: `email`, `token`, `password`, `password_confirmation`.
 
-**Response**: `{"success": true, "status": "SUCCESS"}`, or `422` with `status` `INVALID_USER` or `INVALID_TOKEN`.
+**Response**: `{"success": true, "status": "SUCCESS"}`, or `422` with `status` `INVALID_TOKEN` (an unknown e-mail
+gets the same answer). Only a caller with the internal key sees `INVALID_USER`. A new password also revokes the
+user's API tokens.
 
 ---
 
@@ -147,7 +176,11 @@ Throttled by `throttle_password`.
 Requires Header: `Authorization: Bearer <access_token>`
 
 ### `GET /api/hashtagcms/user/v1/me`
-Returns the authenticated user's profile data.
+Returns the authenticated user's profile data, as `{"data": {...}}`. `GET user/v1/validate` answers the same, for
+services that check a token.
+
+### `POST /api/hashtagcms/user/v1/logout`
+Revokes the current token. **Response**: `{"message": "Logged out successfully"}`.
 
 ---
 
@@ -165,6 +198,7 @@ Updates the authenticated user's profile information.
     "gender": "Male"
 }
 ```
+`name` and `mobile` are required; `mother_name` and `date_of_birth` are optional too. Throttled by `throttle_profile`.
 **Response**:
 ```json
 {
@@ -188,7 +222,37 @@ Publishes user analytics data (visits/views).
     "pageId": 10
 }
 ```
-**Response**: `{"success": true}`
+**Response**: `{"success": true, "message": "Analytics published"}`. Throttled by `throttle_analytics`.
+
+---
+
+## Forms
+
+### `POST /api/hashtagcms/public/common/v1/contact`
+**Body**: `site` (or `site_id`), `name`, `email`, `comment`, optional `phone`. Throttled by `throttle_contact`.
+
+**Response**: `{"success": true, "message": "Information have been saved successfully."}`; `400` with field errors.
+
+### `POST /api/hashtagcms/public/common/v1/newsletter`
+**Body**: `site` (or `site_id`), `email`. Throttled by `throttle_subscribe`. `common/v1/subscribe` and
+`common/v1/configure` are deprecated aliases.
+
+**Response**: `{"success": true, "message": "Thank you."}`
+
+---
+
+## Private (staff only)
+
+Need `Authorization: Bearer <token>` of a staff user (a `Visitor` gets `403`). Throttled by `throttle_admin`. The
+clear calls are **POST only**; a `GET` answers `405`.
+
+| Endpoint | Does |
+|---|---|
+| `GET private/cache/v1/keys?pattern=*` | Lists cache keys |
+| `POST private/cache/v1/clear-site-config` | Clears a site's config cache (`site` or `x-site`) |
+| `POST private/cache/v1/clear-load-data` | Clears a site's load-data cache (`site` or `x-site`) |
+| `POST private/cache/v1/clear-all` | Clears the whole cache |
+| `POST private/cache/v1/clear-key` | Clears one key (`key`) |
 
 ---
 

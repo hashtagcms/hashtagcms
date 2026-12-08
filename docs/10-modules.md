@@ -372,8 +372,8 @@ View Name: "modules.user-profile"
     'site_id' => 1,
     'platform_id' => 1,
     'microsite_id' => 0,
-    'position' => 1, // Display order
-    'cache_module' => 0, // Enable caching (requires Redis)
+    'hook_id' => 2,       // The theme hook it is placed in
+    'position' => 1,      // Display order
     'publish_status' => 1,
 ]
 ```
@@ -449,19 +449,11 @@ View Name: "modules.user-profile"
 
 ## Advanced Module Features
 
-### Module Caching (future use)
+### Module Caching
 
-Enable caching for better performance (coming soon):
-
-```php
-// In module assignment
-'cache_module' => 1
-```
-
-Clear module cache:
-```bash
-php artisan cache:clear
-```
+There is no per-module cache yet: module data is loaded on each request. What HashtagCMS caches (site config, API
+answers, external API pages) is in [Performance](28-performance.md#1-what-is-cached) and [Caching](38-caching.md).
+For a slow external call, use the **ServiceLater** type so the browser loads it after the page.
 
 ### Module Properties
 Add custom properties to modules using Layout/Module Properties
@@ -526,7 +518,7 @@ Add custom properties to modules using Layout/Module Properties
 
 ### Service Module Timeout
 
-1. Increase timeout in config 'hashtagcms.external_service_timeout'
+1. Increase the timeout: `HASHTAGCMS_EXTERNAL_SERVICE_TIMEOUT` (`hashtagcms.externals.external_service_timeout`, seconds)
 2. Check API availability
 3. Implement caching
 4. Add error handling

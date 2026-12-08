@@ -32,10 +32,16 @@ A user can be assigned to **Site A** but blocked from **Site B**.
 This is controlled in the `site_user` pivot table.
 
 ## Frontend Members vs Backend Authors
-HashtagCMS distinguishes between:
-1.  **Authors/Admins**: People who login to `/admin`.
-2.  **Staff/Customers**: People who register on the frontend website.
-    -   They use the same `users` table.
-    -   Differentiation is usually handled by **Roles** (e.g., Role ID 2 = "Subscriber").
-    -   Frontend registration APIs (`/api/v1/register`) assign the default "Subscriber" role.
-3. **Staff**: Can only be created via the Admin Panel for security reasons. 
+HashtagCMS keeps everyone in the same `users` table and tells them apart by `user_type`:
+1.  **Staff**: people who sign in to `/admin`. Created in **Admin > Authors** (or by the installer, for the first
+    admin). What they can do comes from their role, their module grants and their sites.
+2.  **Visitor**: people who register on the website (`/register`) or through the API
+    (`POST /api/hashtagcms/public/user/v1/register`). They get no role and cannot open `/admin` (`403`) or the private
+    API. A visitor account cannot be turned into staff from the frontend.
+
+## Passwords
+- **Password reset** (`/password/forgot` and the API's `password/forgot`) always gives the same answer, whether or not
+  an account uses the e-mail, so the form does not show who is registered. The link is mailed; if mail is not set up,
+  see `mail_fallback` in the [Configuration Reference](32-config-reference.md).
+- A new password signs the user out of their other sessions and revokes their API tokens.
+- To change a staff password, use **Admin > Authors**; an empty password field there keeps the current one.

@@ -23,6 +23,8 @@ php artisan cms:install            # then open /install for the site details and
 - Runs the packages' own migrations, which may need that data
 - Fires `HashtagCms\Events\HashtagCmsInstalled`, so packages add their admin modules and permissions
 - Publishes assets, frontend views and admin views
+- Makes the `public/storage` link to `storage/app/public`, which serves uploaded images (as `storage:link` does). A
+  link or folder already there is left alone; if the link cannot be made, the install still finishes and says so last
 - Switches `app/Models/User.php` to `HashtagCms\User` when it is Laravel's stock model, and comments out Laravel's
   stock welcome route in `routes/web.php`. Either change is skipped for a customised or read-only file: the install
   still finishes, and the manual step is printed last
@@ -79,7 +81,7 @@ php artisan cms:version
 
 **Output**:
 ```
-HashtagCMS Version: 3.0.1
+Hashtag CMS version: 3.1.4
 ```
 
 ---
@@ -316,15 +318,16 @@ Successfully registered 12 modules.
 
 ### cms:language-install
 
-Install additional language translation data into a HashtagCMS installation by running the relevant seeders for the selected languages.
+Install additional language translation data into a HashtagCMS installation by running the relevant seeders for the selected languages, and add the languages to a site.
 
 **Usage**:
 ```bash
-php artisan cms:language-install {langs?} {--langs=}
+php artisan cms:language-install {langs?} {--langs=} {--site-id=1}
 ```
 
 **Arguments**:
 - `langs` — Comma-separated ISO language codes (e.g. `fr`, `de`, `ar`)
+- `--site-id` — The site to add the languages to (default `1`)
 
 **Example**:
 ```bash
@@ -341,6 +344,7 @@ php artisan cms:language-install fr,de
   - `CategoriesTableSeeder`
   - `PagesTableSeeder`
   - `StaticModuleContentsTableSeeder`
+- Adds each language to the site (`lang_site`) and updates the site's language count
 
 ---
 
@@ -354,6 +358,29 @@ php artisan cms:auth
 ```
 
 **Generated Files**: `app/Http/Controllers/LoginController.php`, `app/Http/Controllers/RegisterController.php`
+
+---
+
+### cms:showInstructions
+
+Prints the steps to finish an install (database settings, `cms:install` or `/install`). Run after `composer require`.
+
+```bash
+php artisan cms:showInstructions
+```
+
+---
+
+### cms:test-adminpanel
+
+Runs the package's admin panel tests. With no option it runs the browser (Dusk) tests on a separate SQLite file;
+`--no-dusk` runs the HTTP tests only. Options: `--filter=`, `--group=` (default `adminpanel`), `--testdox`. See
+[Testing](testing.md).
+
+```bash
+php artisan cms:test-adminpanel --no-dusk
+php artisan cms:test-adminpanel
+```
 
 ---
 
@@ -475,7 +502,7 @@ php artisan vendor:publish --tag=hashtagcms.config
 php artisan vendor:publish --tag=hashtagcms.views.frontend
 ```
 
-**Publishes**: `resources/views/vendor/hashtagcms/fe/`
+**Publishes**: `resources/views/vendor/hashtagcms/fe/` and the translations in `resources/lang/vendor/hashtagcms/`
 
 **Contents**:
 - Theme templates
@@ -488,16 +515,12 @@ php artisan vendor:publish --tag=hashtagcms.views.frontend
 #### Publish Admin Views
 
 ```bash
-php artisan vendor:publish --tag=hashtagcms.views.admincommon
+php artisan vendor:publish --tag=hashtagcms.views.admin        # every admin view
+php artisan vendor:publish --tag=hashtagcms.views.admincommon  # only the shared parts
 ```
 
-**Publishes**: `resources/views/vendor/hashtagcms/be/`
-
-**Contents**:
-- Admin panel views
-- Form templates
-- List views
-- Dashboard components
+**Publishes**: `hashtagcms.views.admin` copies `resources/views/vendor/hashtagcms/be/`; `hashtagcms.views.admincommon`
+copies only `be/modern/common/` and `be/modern/index.blade.php` (the layout, listing and form templates).
 
 ---
 
@@ -548,20 +571,12 @@ Publishes everything at once.
 ### Fresh Installation
 
 ```bash
-# 1. Install HashtagCMS
-php artisan cms:install
-
-# 2. Publish assets
-php artisan vendor:publish --tag=hashtagcms.assets
-
-# 3. Create storage link
-php artisan storage:link
-
-# 4. Clear caches
-php artisan cache:clear
-php artisan config:clear
-php artisan view:clear
+# Tables, data, assets, storage link and your admin, in one step
+php artisan cms:install --admin-email=you@example.com
 ```
+
+`cms:install` publishes the assets and makes the storage link itself. To start over on an installed site, run it
+again and answer `y` (this deletes all data).
 
 ---
 
@@ -590,11 +605,9 @@ php artisan cms:model MyModel
 # Export current data
 php artisan cms:exportdata
 
-# Fresh install
-php artisan migrate:fresh
-
-# Seed data
-php artisan db:seed --class=HashtagCms\\Database\\Seeds\\HashtagCmsDatabaseSeeder
+# Fresh install (core migrations, seed and package migrations, in the right order;
+# a plain migrate:fresh + db:seed misses the package migrations)
+php artisan cms:install --admin-email=you@example.com
 
 # Import backed up data
 php artisan cms:importdata
@@ -603,6 +616,9 @@ php artisan cms:importdata
 ---
 
 ### Update Workflow
+
+Read the **Upgrading** notes of each version in the [changelog](../changelog.md) first (3.1.4, for example, moves
+old uploads to the public disk).
 
 ```bash
 # 1. Backup data
@@ -614,8 +630,12 @@ composer update hashtagcms/hashtagcms
 # 3. Run migrations
 php artisan migrate
 
-# 4. Publish new assets
+# 4. Publish new assets, and bump the asset version so browsers fetch them
 php artisan vendor:publish --tag=hashtagcms.assets --force
+php artisan cms:version-bump
+
+# 4b. A package added since the install: its migrations and admin modules
+php artisan cms:packages-register
 
 # 5. Clear caches
 php artisan cache:clear

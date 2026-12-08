@@ -4,10 +4,16 @@ HashtagCMS supports loading configuration and data from an External API source, 
 
 ## Overview
 
-The External API loading system relies on a secure handshake between the **Client** (the site requesting data) and the **Server** (the central CMS API). This is managed via:
+The **Client** (the site requesting data) reads the public API of the **Server** (the central CMS). It names each
+site by its **Site Context**, a unique identifier for each site (e.g., `web`, `app`, `blog`). The public endpoints
+need no secret.
 
-1.  **Site Context**: A unique identifier for each site (e.g., `web`, `app`, `blog`).
-2.  **API Secret**: A secure key shared between the Client and the Server, specific to the Site Context.
+The Server's `HASHTAGCMS_API_INTERNAL_KEY` is for frontends that send it as `X-Htcms-Internal-Key` (the Java
+edition does in api mode): the rate limits then count the visitors' IPs (from `X-Forwarded-For`) instead of the
+frontend's own. The Laravel Client does not send it.
+
+The quickest setup is `php artisan cms:setup-standalone` on the Client: it publishes the views and assets, asks for the
+Server's URL and writes `HASHTAGCMS_ENABLE_EXTERNAL_API=true` and `HASHTAGCMS_EXTERNAL_API_BASE_URL` to `.env`.
 
 To enable and configure External API loading, you must update your `config/hashtagcms.php` file on the **Client**. These settings are nested under the `externals` array:
 
@@ -45,10 +51,11 @@ In `config/hashtagcms.php`, the `domains` array maps the **Hostname** to a **Con
 
 ## How It Works
 
-When `HashtagCMS` initializes (via `BaseInfo` middleware), it checks if `HASHTAG_CMS_ENABLE_EXTERNAL_API` is `true`.
+When `HashtagCMS` resolves a request (`SiteConfigResolver` in the frontend pipeline), it checks if `HASHTAGCMS_ENABLE_EXTERNAL_API` is `true`.
 
 ### 1. Context Resolution
-The system determines the current **Site Context** based on the request domain (using the `domains` config).
+The system determines the current **Site Context** based on the request domain (using the `domains` config, since
+this frontend has no `sites` table of its own).
 *   Example: Request to `www.mysite.com` -> Context: `web`.
 
 ### 2. API Request

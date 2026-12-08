@@ -8,14 +8,14 @@ HashtagCMS is a powerful, flexible Content Management System built on Laravel th
 
 ### Is HashtagCMS free?
 
-Yes, the core HashtagCMS is free and open-source under the MIT license. Extended features like MongoDB support, SSO login, and Figma integration require a paid license.
+Yes, the core HashtagCMS is free and open-source under the MIT license. MongoDB support, SSO login and the Figma integration come with the separate `hashtagcms-extended` package.
 
 ### What are the system requirements?
 
 - Laravel 13+
-- PHP 8.3+
-- MySQL 5.7+ / MariaDB 10.3+ / MongoDB (Extended)
-- Node.js 16+ (for asset compilation)
+- PHP 8.3+ (8.4+ for the `create-app` starter kit)
+- MySQL 5.7+, MariaDB 10.3+, PostgreSQL or SQLite (MongoDB with the Extended package)
+- Node.js 16+ (only to rebuild assets)
 
 ### Can I use HashtagCMS for commercial projects?
 
@@ -64,18 +64,27 @@ Temporarily change the cache driver to `file` in your `.env` file:
 ```env
 CACHE_STORE=file
 ```
-After running migrations (`php artisan migrate`), you can switch it back to `database` if desired.
+After the install, you can switch it back to `database` if desired. (The browser installer already uses the `file`
+session driver until the tables exist.)
+
+### "Installation in progress" when I open /install
+
+Only the first browser that opened `/install` can finish it. If that browser is closed or on another machine, run
+`php artisan cms:install-unlock`, then open `/install` again. An unused claim also lapses after 30 minutes
+(`HTCMS_INSTALLER_CLAIM_MINUTES`). You can also finish from the terminal:
+`php artisan cms:install --admin-email=you@example.com`.
 
 ### How do I reset the admin password?
 
-Use Laravel Tinker:
+Sign in as another admin and change it in **Admin > Authors**, or use **Forgot password** on `/login` (it needs
+working mail). Or use Laravel Tinker:
 ```bash
 php artisan tinker
 ```
 
 Then run:
 ```php
-$user = \App\Models\User::where('email', 'you@example.com') // the admin e-mail you chose at install->first();
+$user = \App\Models\User::where('email', 'you@example.com')->first(); // the admin e-mail you chose at install
 $user->password = bcrypt('new_password');
 $user->save();
 ```
@@ -95,16 +104,16 @@ Yes, but ensure your hosting meets the system requirements. You may need to conf
 
 ### How many module types are available?
 
-Six module types:
+Seven module types:
 1. **Static**: Content from CMS database
 2. **Query**: Custom database queries
 3. **Service**: External API calls
 4. **Custom**: Custom logic
 5. **QueryService**: Combination of query and service
 6. **UrlService**: Dynamic service calls
-7. **ServiceLater**: Similar to Custom module but it return service url to the view
+7. **ServiceLater**: Gives the view the service URL, so the browser loads the data after the page
 
-See [Modules Guide](10-modules.md) for details.
+See [Module Types](35-module-types.md) for details.
 
 ### Can I create custom module types?
 
@@ -112,19 +121,21 @@ Yes, you can extend the module system by creating custom module loaders. See [Cu
 
 ### How do I add a new language?
 
-1. Go to **Admin → Language**
-2. Click **Add New Language**
-3. Fill in language details (name, code, locale)
-4. Assign the language to your site
+1. Add the language to the site in **Admin > Sites > Site Settings > Languages** (the languages list is under
+   **Admin > Localization > Language**), or run `php artisan cms:language-install fr --site-id=1`
+2. The new language starts with a copy of the existing content; translate it in each record's language tab
+
+See the guide [A blog in two languages](guides/multi-language-blog.md).
 
 ### How do I create a multi-site setup?
 
-1. Create a new site in **Admin → Site**
-2. Configure domain mapping in `config/hashtagcms.php`
-3. Set up API secrets for each site
-4. Create site-specific content
+1. Create a new site in **Admin > Sites** with its own **Domain** (a request finds its site by domain)
+2. Point the domain at the same app; use the `domains` map in `config/hashtagcms.php` only for extra domains
+3. Copy the first site's setup with the Site Cloner, or add categories, modules and content
 
-See [Multi-Site Guide](05-multisite.md).
+See the guide [A second site on its own domain](guides/second-site.md) and the
+
+[Multi-Site Guide](05-multisite.md).
 
 ---
 
@@ -191,32 +202,31 @@ resources/views/vendor/hashtagcms/
 
 ### How do I upload images?
 
-1. Go to **Admin → Gallery**
+1. Go to **Admin → Galleries**
 2. Click **Upload**
 3. Select images
 4. Add tags and descriptions
 
 ### What image formats are supported?
 
-APNG, AVIF, GIF, JPG, JPEG, PNG, SVG, WebP, BMP, ICO, TIFF
+JPG, JPEG, PNG, GIF, WebP, AVIF, BMP, ICO and TIFF (plus video, audio, PDF, office and font files). SVG is refused
+by default, because an SVG can carry script; see [Media](12-media.md#allowed-file-types).
 
 ### How do I create a blog?
 
 1. Create a "Blog" category
 2. Assign a theme to the category
 3. Create a blog list module
-4. Create blog posts in **Admin → Page**
+4. Create blog posts in **Admin > Blogs**
 
 ### Can I schedule posts for future publication?
 
-Yes, set the `publish_date` field when creating a page.
+Yes. Set **Publish At** (and optionally **Expire At**) on the page or category. See [Content Scheduling](39-content-scheduling.md).
 
 ### How do I add a contact form?
 
-1. Create a custom module
-2. Use the Contact model
-3. Create a form view
-4. Process submissions in a controller
+The default theme has a contact module, and the API has `POST /api/hashtagcms/public/common/v1/contact`
+(`name`, `email`, `comment`). Submissions show under **Admin > Contacts**. For your own form, post to that endpoint.
 
 ---
 
@@ -224,18 +234,21 @@ Yes, set the `publish_date` field when creating a page.
 
 ### How do I create user roles?
 
-1. Go to **Admin → Role**
-2. Click **Add New Role**
-3. Set role name and description
-4. Assign permissions in **Admin → Rolesright**
+1. Go to **Admin > Roles** and add the role
+2. Tick its permissions in **Admin > Roles Rights**
+3. Give users the role, and grant them modules (optionally read-only) in **Admin > Authors > Permissions**
+
+See [Users & Permissions](16-users-permissions.md).
 
 ### Can users have different permissions per site?
 
-Yes, permissions can be site-specific through the role system.
+A user is limited to the sites assigned to them (`site_user`); within those sites, their role and module grants
+apply. A super-admin has every site.
 
 ### How do I restrict access to specific content?
 
-Use middleware and permissions in your routes and controllers.
+Tick **Required Login** on a category (members only), or add middleware with `additional_middleware` in
+`config/hashtagcms.php`.
 
 ---
 
@@ -243,10 +256,8 @@ Use middleware and permissions in your routes and controllers.
 
 ### How do I enable caching?
 
-1. Set `cache_module` to 1 in module assignments
-2. Use Laravel's cache system
-3. Enable route caching: `php artisan route:cache`
-4. Enable config caching: `php artisan config:cache`
+Caching is on by default (`HASHTAGCMS_ENABLE_CACHE`, `HASHTAGCMS_API_CACHE_ENABLED`). Use Redis as the cache store,
+and run `php artisan config:cache` and `php artisan route:cache` in production. See [Caching](38-caching.md).
 
 ### My site is slow. How can I optimize it?
 
@@ -274,7 +285,8 @@ php artisan view:clear
 
 ### Can I use PostgreSQL instead of MySQL?
 
-The core system is designed for MySQL/MariaDB. PostgreSQL support would require modifications.
+Yes. MySQL, MariaDB, PostgreSQL and SQLite all work: set `DB_CONNECTION` to `mysql`, `mariadb`, `pgsql` or
+`sqlite`. SQLite needs no database server and suits a demo or a small site.
 
 ### How do I backup my data?
 
@@ -306,9 +318,7 @@ Yes. Everything in this repository is open source (MIT), with no limit on users 
 
 ### How do I get MongoDB, SSO or the Figma integration?
 
-They come with the separate `hashtagcms-extended` package, which needs an activation key from
-[hashtagcms.org](https://www.hashtagcms.org). Install it and set its key as its own guide describes
-(`HASHTAGCMS_PRO_LICENSE_KEY`). See the [Feature Guide](18-feature-guide.md).
+They come with the separate `hashtagcms-extended` package; install it and follow its own README. See the [Feature Guide](18-feature-guide.md).
 
 ---
 
@@ -323,8 +333,8 @@ They come with the separate `hashtagcms-extended` package, which needs an activa
 
 ### Assets (CSS/JS) are not loading
 
-1. Run `php artisan storage:link`
-2. Publish assets: `php artisan vendor:publish --tag=hashtagcms.assets`
+1. Publish assets: `php artisan vendor:publish --tag=hashtagcms.assets`
+2. For uploaded images that answer 403, run `php artisan storage:link`
 3. Check `APP_URL` in `.env`
 4. Clear browser cache
 
@@ -344,8 +354,8 @@ They come with the separate `hashtagcms-extended` package, which needs an activa
 
 ### API returns 401 Unauthorized
 
-1. Check API secret is correct
-2. For protected endpoints, include Bearer token
+1. For protected endpoints (`/user/...`, `/private/...`), include the Bearer token from login
+2. Send `Accept: application/json`, so a missing token answers JSON 401 instead of a redirect
 3. Verify token hasn't expired
 4. Check CORS configuration
 
@@ -367,7 +377,8 @@ php artisan cms:model MyModel
 
 ### Can I extend the admin panel?
 
-Yes, create controllers in `app/Http/Controllers/Admin/` and they'll be automatically loaded.
+Yes. Run `php artisan cms:module` to create an admin module (controller, model, views and its menu entry). See
+[Backend Development](24-backend-dev.md) and [Creating a Package](44-creating-a-package.md).
 
 ### How do I add custom routes?
 
@@ -403,13 +414,16 @@ See [Deployment Guide](27-deployment.md).
 
 ### Can I use HashtagCMS with Docker?
 
-Yes, you can containerize HashtagCMS. Create a Dockerfile based on Laravel requirements.
+Yes. The [create-app](https://github.com/hashtagcms/create-app) starter kit comes with a Docker setup
+(`./cms build`). See [Installation](02-installation.md).
 
 ---
 
 ## Migration & Updates
 
 ### How do I update HashtagCMS?
+
+Read the **Upgrading** notes in the [changelog](../changelog.md) for each version you skip, then:
 
 ```bash
 # Backup data first
@@ -421,8 +435,9 @@ composer update hashtagcms/hashtagcms
 # Run migrations
 php artisan migrate
 
-# Publish new assets
+# Publish new assets and bump their version
 php artisan vendor:publish --tag=hashtagcms.assets --force
+php artisan cms:version-bump
 
 # Clear caches
 php artisan cache:clear

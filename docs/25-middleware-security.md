@@ -22,10 +22,14 @@ Resolves the current Admin module from the URL and enforces early RBAC rejection
 - Fails closed (`403`) for non-admin requests targeting unregistered admin controllers (except explicitly permitted utility controllers like `ajax` and `dashboard`, which enforce their own checks).
 
 ### `EnsureNotInstalled`
-Protects all `/install*` routes using the database flag `site_props.site_installed`:
-- Allows installer steps only when tables do not exist yet or `site_installed != 1`.
+Protects all `/install*` routes. "Installed" is decided by `HashtagCms\Core\Installer\InstallState`:
+`site_props.site_installed = 1`, or, when that row is missing on a database that already has a site, the installer's
+marker file (`storage/app/hashtagcms-installed`, written on every finished install) or an admin (user 1) who is no
+longer the seeded placeholder. So deleting the `site_installed` prop never reopens the installer, and system props
+such as `site_installed` cannot be deleted in the admin.
+- Allows installer steps only while the CMS is not installed.
 - Automatically switches `SESSION_DRIVER=database` to `file` during installation so CSRF works before `sessions` is migrated.
-- Once `site_installed = 1`, redirects `GET /install` to `/` and returns `403 Forbidden` for all other installer endpoints (`/install/status`, `/install/migrate`, `/install/seed`, `/install/publish`, `/install/save`).
+- Once installed, redirects `GET /install` to `/` and returns `403 Forbidden` for all other installer endpoints (`/install/status`, `/install/migrate`, `/install/seed`, `/install/publish`, `/install/save`).
 
 ### `EnsureInstallClaim`
 Runs after `EnsureNotInstalled` on the installer routes (not on `/install/installer.js`), so only the browser that opened the installer first can finish it:
@@ -37,8 +41,14 @@ Runs after `EnsureNotInstalled` on the installer routes (not on `/install/instal
 Protects private API routes (such as `/api/hashtagcms/private/cache/v1/*`) in addition to `auth:sanctum`:
 - Rejects `Visitor` tokens and non-admin users with `403 Forbidden`.
 
+### `SingleValueParams` and `TrustInternalForwardedFor`
+Run on the public API. `SingleValueParams` answers `400` JSON when a parameter such as `site` or `lang` is sent as an
+array. `TrustInternalForwardedFor` believes `X-Forwarded-For` only from a caller that sends the internal key (below).
+
 ### `Etag` (`etag`)
-Provides HTTP `ETag` / `304 Not Modified` support for `GET`/`HEAD` API responses (`HashtagCms\Core\Middleware\Api\Etag`).
+Provides HTTP `ETag` / `304 Not Modified` support for `GET`/`HEAD` responses (`HashtagCms\Core\Middleware\Api\Etag`).
+It is registered as the `etag` alias but not applied to the HashtagCMS routes; add it to your own routes, or to
+`additional_middleware` in `config/hashtagcms.php`, if you want it.
 
 ---
 
@@ -51,10 +61,31 @@ Provides HTTP `ETag` / `304 Not Modified` support for `GET`/`HEAD` API responses
 - **Token Revocation**: `POST /api/hashtagcms/user/v1/logout` revokes the caller's current Sanctum access token.
 - **Rate Limiting**: Configurable via `config/hashtagcmsapi.php` (`throttle_login`, `throttle_register`, `throttle_profile`, `throttle_contact`, `throttle_comment`, `throttle_password`, `throttle_analytics`, `throttle_admin`). A trusted frontend that sends `HASHTAGCMS_API_INTERNAL_KEY` as `X-Htcms-Internal-Key` has its `X-Forwarded-For` believed, so the throttles count its visitors; nobody else's is.
 
+## Passwords and sign-out
+- **Neutral reset answers**: the frontend reset form and `POST /api/hashtagcms/public/user/v1/password/forgot` give
+  the same answer for every e-mail, and a reset with an unknown e-mail gets the bad-token answer, so neither shows
+  which e-mails are registered. Only a caller with the internal key is told.
+- A password reset revokes the user's API tokens and signs out their other sessions.
+- **Logout is POST only** (`POST /logout`). `GET /logout` shows a sign-out button, so a link or an image on another
+  site cannot sign anyone out.
+
+## Admin changes need POST
+Admin actions that change data (save, delete, publish, approve, sort, cache clearing, `translateNow`,
+`category/insertCategory` and the like) accept `POST` only. A refused write answers `403`.
+
+## Uploads
+Admin uploads accept only image, video, audio, PDF and office files (no SVG), by extension, and are stored under a
+random name. Change the list with `HASHTAGCMS_UPLOAD_ALLOWED_EXTENSIONS`; see [Media](12-media.md).
+
+## Sites
+A user granted some sites can manage only those: site settings, cloning, categories and the site list answer `403`
+for any other site. A super-admin has every site.
+
 ## CSRF
 Standard Laravel CSRF protection is active for Web and Installer routes.
 - **API Requests**: Use stateless Sanctum Bearer tokens (`Authorization: Bearer <token>`), bypassing CSRF.
 
 ## XSS & Sanitization
-The helper `sanitize()` is available to clean user input (removes `script` tags).
+The helper `sanitize()` is available to clean user input (removes `script` tags). Contact, comment and newsletter
+values from the public forms and the API are stored as plain text (tags and script blocks removed).
 Rich Text content (WYSIWYG) is stored as raw HTML, so outputting it requires `{!! $content !!}` — ensure you trust your content editors.

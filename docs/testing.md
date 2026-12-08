@@ -5,11 +5,14 @@ HashtagCMS ships with a built-in test runner that handles all setup and prerequi
 ## Quick Start
 
 ```bash
-# Run Unit + Feature tests (SQLite — safe, MySQL never touched)
-php artisan cms:test-adminpanel
+# Every unit and feature test of the package, on SQLite (your real database is never touched)
+php artisan test vendor/hashtagcms/hashtagcms/tests/Unit vendor/hashtagcms/hashtagcms/tests/Feature
 
-# Run Browser tests with screenshots (MySQL + Chrome)
-php artisan cms:test-adminpanel --dusk
+# The admin panel HTTP tests only (group "adminpanel")
+php artisan cms:test-adminpanel --no-dusk
+
+# Browser tests with screenshots (Chrome, on a separate SQLite file)
+php artisan cms:test-adminpanel
 ```
 
 ---
@@ -18,10 +21,12 @@ php artisan cms:test-adminpanel --dusk
 
 | Test Type | Database | Runner | What it tests |
 |-----------|----------|--------|---------------|
-| Unit / Feature | **SQLite** (auto-created) | `cms:test-adminpanel` | Helpers, controllers, RBAC, API, installation |
-| Browser (Dusk) | **MySQL** (your .env DB) | `cms:test-adminpanel --dusk` | Admin panel UI, screenshots, visual regression |
+| Unit / Feature | **SQLite** (forced by the TestCase) | `php artisan test ...tests/Unit ...tests/Feature` | Helpers, controllers, RBAC, API, installer, security |
+| Admin HTTP | **SQLite** | `cms:test-adminpanel --no-dusk` | Every admin page over HTTP (group `adminpanel`) |
+| Browser (Dusk) | **SQLite**, from `.env.dusk.local` | `cms:test-adminpanel` (the default) | Admin panel UI in Chrome, screenshots |
 
-> **MySQL is never touched** by Unit/Feature tests. The TestCase forces SQLite before the app boots, so `DatabaseMigrations` always runs `migrate:fresh` on SQLite — never on your real database.
+> **Your database is never touched.** The feature TestCase forces SQLite before the app boots, and the browser runner
+> refuses to start unless `.env.dusk.local` names a SQLite file that is not your app's database.
 
 ---
 
@@ -79,96 +84,41 @@ php artisan dusk:chrome-driver
 ## Running Unit & Feature Tests
 
 ```bash
-# Run all CMS tests
-php artisan cms:test-adminpanel
+# All of them
+php artisan test vendor/hashtagcms/hashtagcms/tests/Unit vendor/hashtagcms/hashtagcms/tests/Feature
 
-# Filter by test name
-php artisan cms:test-adminpanel --filter=test_admin_role
+# One test or class
+php artisan test vendor/hashtagcms/hashtagcms/tests/Feature --filter=InstallClaimTest
 
-# Show as checklist
-php artisan cms:test-adminpanel --testdox
+# The admin panel HTTP tests, through the CMS runner
+php artisan cms:test-adminpanel --no-dusk --testdox
 ```
 
-The command checks prerequisites before running:
-
-```
-  ┌──────────────────────────────────────────────────────────┐
-  │          #CMS Admin Panel Test Runner                    │
-  │                                                          │
-  │  Mode: Unit / Feature — SQLite                           │
-  └──────────────────────────────────────────────────────────┘
-
-  Prerequisite Check
-  ──────────────────
-  ✓ Package tests found
-  ✓ phpunit.xml configured
-  ✓ Autoload namespace configured
-
-  All prerequisites met. Running tests on SQLite...
-  (MySQL is NEVER touched by these tests)
-```
-
-If anything is missing, you get clear instructions on how to fix it.
+`cms:test-adminpanel --no-dusk` runs `php artisan test vendor/hashtagcms/hashtagcms --group=adminpanel` (change the
+group with `--group=`, narrow it with `--filter=`).
 
 ---
 
 ## Running Browser (Dusk) Tests
 
-Browser tests use **your MySQL database** from `.env`. They open a real Chrome browser, log in, navigate every admin page, and take screenshots.
+`php artisan cms:test-adminpanel` (with no `--no-dusk`) opens a real Chrome, signs in, visits every admin page and
+takes screenshots. Before it starts it:
 
-### Prerequisites
-
-The `--dusk` flag checks everything for you:
-
-```bash
-php artisan cms:test-adminpanel --dusk
-```
-
-```
-  Prerequisite Check
-  ──────────────────
-  ✓ Server running at http://localhost:8000
-  ✓ Database: mysql (my_database)
-  ✓ CMS tables exist
-  ✓ CMS is installed
-  ✓ Staff user exists
-  ✓ Laravel Dusk installed
-  ✓ Browser tests found
-
-  All prerequisites met. Starting Dusk browser tests...
-```
-
-If any check fails, you get clear instructions:
-
-```
-  ✘ Server is NOT running at http://localhost:8000
-    Start it with: php artisan serve --host=localhost --port=8000
-
-  ✘ CMS is not installed (site_installed != 1)
-    Install first: php artisan cms:install
-    Or visit /install in your browser.
-
-  ✘ Prerequisites not met. Please fix the issues above and try again.
-```
-
-### What to do before running browser tests
-
-1. **MySQL** must be running with CMS installed:
-   ```bash
-   php artisan migrate
-   php artisan db:seed --class="HashtagCms\Database\Seeds\HashtagCmsDatabaseSeeder"
-   php artisan cms:install
+1. Checks that the app answers at `APP_URL` (start it with `php artisan serve` first).
+2. Needs `.env.dusk.local`, with `DB_CONNECTION=sqlite` and a `DB_DATABASE` file of its own. It refuses MySQL,
+   PostgreSQL and SQL Server, and a file that is also your app's database. A good one:
+   ```env
+   APP_ENV=testing
+   DB_CONNECTION=sqlite
+   DB_DATABASE=/absolute/path/to/dusk.sqlite
+   CACHE_STORE=array
+   SESSION_DRIVER=file
+   QUEUE_CONNECTION=sync
    ```
+3. Copies `APP_URL` into it, creates (or, if you agree, wipes) the SQLite file, runs `migrate:fresh` and the seed on it,
+   restarts the server on that environment, then runs `php artisan dusk vendor/hashtagcms/hashtagcms/tests/Browser`.
 
-2. **Web server** must be running:
-   ```bash
-   php artisan serve
-   ```
-
-3. Then run:
-   ```bash
-   php artisan cms:test-adminpanel --dusk
-   ```
+`--filter=` narrows the Dusk run. Laravel Dusk and ChromeDriver must be installed (step 4 above).
 
 ### Screenshot Report
 
@@ -185,17 +135,11 @@ Open it in your browser to see side-by-side screenshots of every admin controlle
 
 ```
 tests/
-├── Unit/
-│   └── HelperTest.php              # Helper function tests (SQLite)
-├── Feature/
-│   ├── AdminPanelBrowserTest.php   # Admin HTTP tests (SQLite)
-│   ├── AdminRbacTest.php           # RBAC permission tests (SQLite)
-│   ├── CommandTest.php             # Artisan command tests (SQLite)
-│   ├── ExtensiveTest.php           # Full installation flow (SQLite)
-│   ├── FrontendTest.php            # Frontend route tests (SQLite)
-│   └── InstallationTest.php        # Installer tests (SQLite)
+├── Unit/          # Helpers, asset versions (SQLite)
+├── Feature/       # Admin, RBAC, API, installer, security, multi-site... (SQLite)
+├── Fixtures/      # Sample packages used by the install-order tests
 └── Browser/
-    └── AdminPanelDuskTest.php      # Visual admin tests (MySQL + Chrome)
+    └── AdminPanelDuskTest.php      # Visual admin tests (Chrome, .env.dusk.local SQLite)
 ```
 
 ### Base classes
@@ -203,12 +147,11 @@ tests/
 | Class | Extends | Database | Purpose |
 |-------|---------|----------|---------|
 | `HashtagCms\Testing\TestCase` | `Tests\TestCase` | SQLite (forced) | Unit/Feature tests |
-| `HashtagCms\Testing\DuskTestCase` | `Laravel\Dusk\TestCase` | MySQL (from .env) | Browser tests |
+| `HashtagCms\Testing\DuskTestCase` | `Laravel\Dusk\TestCase` | the `.env.dusk.local` SQLite | Browser tests |
 
-### How MySQL is protected
+### How your database is protected
 
 1. `TestCase::ensureSqliteConnection()` runs **before** `parent::setUp()`, setting `DB_CONNECTION=sqlite` via `putenv()`, `$_ENV`, and `$_SERVER`
-2. This happens before Laravel boots, so `DatabaseMigrations` never sees MySQL
+2. This happens before Laravel boots, so `DatabaseMigrations` never sees your real database
 3. If `phpunit.xml` doesn't set SQLite, the TestCase auto-creates a temp SQLite file as a safety net
-4. `DuskTestCase` skips all of this — it uses your `.env` database directly (read-only, no migrations)
-5. `DuskTestCase::assertDuskPrerequisites()` verifies the database is ready before running any test
+4. The browser runner works only on the SQLite file in `.env.dusk.local`, and stops if that file is your app's database

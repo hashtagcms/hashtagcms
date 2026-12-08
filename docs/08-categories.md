@@ -21,8 +21,22 @@ A Category acts as a container for:
 -   **Required Login?**: Restrict access to logged in users (e.g., "Members Only" section).
 
 
+## Dynamic Pattern (URL parameters)
+A category's **Dynamic Pattern** (`link_rewrite_pattern`) lets one category answer URLs with extra parts. For a
+category `news` with the pattern `{year}/{slug?}`:
+
+| URL | Result |
+|---|---|
+| `/news` | the category, with no variables set |
+| `/news/2026` | `:year` = `2026` |
+| `/news/2026/new-office` | `:year` = `2026`, `:slug` = `new-office` |
+| `/news/2026/new-office/extra` | `404`: more parts than the pattern has placeholders |
+
+A `?` marks a placeholder as optional; only too many parts is refused. The values become context variables, named with a colon (`:year`, `:slug`),
+that a **Query** module's SQL can use, for example `... where link_rewrite = :slug`. A pattern made only of optional
+placeholders takes any number of parts, joined with `/` into one value.
+
 ## API Response
-When fetching a category via API (`/load-data`), you get:
--   `category`: Metadata (id, name, link_rewrite).
--   `modules`: Array of assigned modules for the current platform.
--   `meta`: SEO tags defined for this category.
+`/load-data` (see [API & Headless](13-api-headless.md#3-load-page-data)) returns the category under `meta.category`
+(`id`, `name`, `title`, `linkRewrite`, `linkRewritePattern`, `requiredLogin`, the meta tags and more), the page under
+`meta.page`, and the modules placed for the current platform under `meta.theme.hooks[].modules`.

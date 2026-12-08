@@ -118,7 +118,7 @@ sequenceDiagram
     participant DL as ServiceLoader
     participant DB as Database
 
-    App->>API: GET /api/v1/load-data?site=web&category=home
+    App->>API: GET /api/hashtagcms/public/sites/v1/load-data?site=web&lang=en&platform=web&category=home
     
     rect rgb(240, 255, 240)
         note right of API: API Response Caching

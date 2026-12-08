@@ -3,9 +3,22 @@
 HashtagCMS includes a Gallery/Media Manager for handling file uploads.
 
 ## Storage Location
-By default, files are stored in `storage/app/public/media` and symlinked to `public/media`.
-- **Config**: Check `config/hashtagcms.php` under `media` key.
+By default, admin uploads are saved on Laravel's `public` disk, in `storage/app/public/media`, and served at
+`/storage/media/...` through the `public/storage` link to `storage/app/public`. Both installers make that link
+(`php artisan storage:link`); if the server does not allow it, the install still finishes and its last step tells
+you to run the command, or to create the link by hand.
+
+- **Disk**: `HASHTAGCMS_MEDIA_DISK` (`hashtagcmsadmin.media.disk`) names the disk uploads go to. Empty means the app's
+  default disk, except that Laravel's private `local` disk is replaced by `public`, since uploads must be reachable
+  at `/storage/media`. Set it to `s3` (or any disk in `config/filesystems.php`) to keep uploads elsewhere.
+- **Folder**: `hashtagcmsadmin.media.upload_path` (`media`).
+- **Public path**: `media_path` in `config/hashtagcmsadmin.php` and `config/hashtagcms.php` (`/storage/media`).
 - **CDN**: You can change the `http_path` to point to an S3 bucket or CloudFront URL if you offload media.
+
+### Upgrading from 3.1.3 or earlier
+On Laravel 11 and later, the default `local` disk is private (`storage/app/private`), so images uploaded before 3.1.4
+sit in `storage/app/private/media` and answer 403. Move that folder to `storage/app/public/media`, and run
+`php artisan storage:link` if `public/storage` does not exist yet. New installs need neither step.
 
 ## The Gallery Concept
 Instead of just "uploading an image to a post", HashtagCMS uses **Galleries**.
@@ -37,4 +50,4 @@ The default list matches the Java edition:
 To change it, set `HASHTAGCMS_UPLOAD_ALLOWED_EXTENSIONS=jpg,png,webp` (or `media.allowed_extensions` in `config/hashtagcmsadmin.php`). SVG is left out on purpose: an SVG can carry script that runs on your domain. Add it only if you trust everyone who can upload.
 
 ## Image Resizing
-HashtagCMS does not currently enforce strict image resizing on upload (to preserve quality), but it is recommended to use an image processing service (like Cloudinary or a custom Intervention Image middleware) if you need dynamic thumbnails on the frontend.
+HashtagCMS does not resize images or make thumbnails on upload (to preserve quality), but it is recommended to use an image processing service (like Cloudinary or a custom Intervention Image middleware) if you need dynamic thumbnails on the frontend.

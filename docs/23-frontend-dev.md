@@ -20,12 +20,18 @@ Route::get('/checkout', [CheckoutController::class, 'index']);
 
 ## Asset Management
 We recommend using **Webpack**.
-The `hashtagcms/fe` folder structure supports separate CSS/JS per theme.
--   `public/assets/hashtagcms/fe/basic/css/app.css`
--   `public/assets/hashtagcms/fe/dark/css/app.css`
+The `hashtagcms/fe` folder structure supports separate CSS/JS per theme. The bundled theme is `modern`:
+-   `public/assets/hashtagcms/fe/modern/css/...`
+-   `public/assets/hashtagcms/fe/<your-theme>/js/...`
+
+Link them with `htcms_get_css_resource()`, `htcms_get_js_resource()` and `htcms_get_image_resource()`, which add the
+`?v=` asset version (`FE_RESOURCE_VERSION`). After a release, run `php artisan cms:version-bump --fe` so browsers fetch
+the new files.
 
 ## Frontend Helpers
 Use the helpers provided in [Chapter 31](31-helper-functions.md) specifically:
 -   `htcms_get_header_menu()`
--   `htcms_get_module('alias')`
--   `htcms_get_site_info()`
+-   `htcms_get_site_info()`, `htcms_get_lang_info()`, `htcms_get_category_info()`, `htcms_get_page_info()`
+-   `htcms_get_body_content()`, `htcms_get_all_meta_tags()`
+
+A module's data reaches its own Blade view as `$data`; see [Modules](10-modules.md).
