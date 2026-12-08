@@ -65,7 +65,9 @@ Admin uploads use the `media` keys of `config/hashtagcmsadmin.php`, below.
 ---
 
 ### `domains` Array
-Maps Domain Names (Host) to Site Contexts.
+Maps Domain Names (Host) to Site Contexts, so one install serves many sites and one site can answer on several hosts.
+A site's own Domain is tried first; the port and a leading `www.` don't count in either. In external API mode the
+map is the only lookup, so every host the frontend serves must be in it.
 ```php
 'domains' => [
     'localhost' => 'hashtagcms',

@@ -4,6 +4,7 @@ namespace HashtagCms\Core\Main;
 
 use HashtagCms\Core\Utils\InfoKeys;
 use HashtagCms\Core\Utils\LayoutKeys;
+use HashtagCms\Core\Utils\SiteHosts;
 use HashtagCms\Models\Category;
 use HashtagCms\Models\Lang;
 use HashtagCms\Models\Platform;
@@ -78,9 +79,37 @@ class InfoLoader
             if ($siteInfo !== null) {
                 return $siteInfo;
             }
+            // The same domain with another port, scheme or a leading "www." (www.example.com:8080 for example.com).
+            $host = SiteHosts::normalize($domain !== '' ? $domain : $fullDomain);
+            if ($host !== '') {
+                $id = Site::query()->orderBy('id')->get(['id', 'domain'])
+                    ->first(fn ($s) => SiteHosts::normalize($s->domain) === $host)?->id;
+                if ($id !== null) {
+                    return Site::with(['platform', 'language'])->find($id);
+                }
+            }
         }
 
-        return $context === '' ? null : Site::where('context', '=', $context)->with(['platform', 'language'])->first();
+        if ($context !== '') {
+            $siteInfo = Site::where('context', '=', $context)->with(['platform', 'language'])->first();
+            if ($siteInfo !== null) {
+                return $siteInfo;
+            }
+        }
+
+        // One site only: serve it, with a warning (once an hour per host), rather than a 404.
+        if (Site::query()->count() === 1) {
+            $only = Site::with(['platform', 'language'])->first();
+            $name = $domain !== '' ? $domain : $fullDomain;
+            if (cache()->add('htcms_only_site_warned_'.md5($name), 1, 3600)) {
+                logger()->warning("No site has the domain '$name'; serving the only site ({$only->context}). Set the "
+                    ."site's domain, or map the host in config('hashtagcms.domains').");
+            }
+
+            return $only;
+        }
+
+        return null;
     }
 
     /**

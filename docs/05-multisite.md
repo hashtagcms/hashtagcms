@@ -7,7 +7,11 @@ HashtagCMS is designed from the ground up to be a true multi-tenant system. You 
 ### Site Context
 The system identifies the "current site" by checking the incoming **Domain Name**.
 - If a user visits `example.com`, the system looks up the `sites` table for that domain (with or without a port).
-- If no site has it, the `domains` map in `config/hashtagcms.php` is tried, then `CONTEXT` from `.env`.
+- Then the same domain ignoring the scheme, the port and a leading `www.` (`www.example.com:8080` finds `example.com`).
+- If no site has it, the `domains` map in `config/hashtagcms.php` is tried (also ignoring port and `www.`), then
+  `CONTEXT` from `.env`.
+- If the install has only one site, an unknown domain gets that site, with a warning in the log.
+- Otherwise the page answers 404 "No site matches this domain (host)".
 - It sets the global `site_id` to that record's ID.
 - All subsequent database queries are automatically filtered by `where site_id = ?`.
 

@@ -79,6 +79,7 @@ return [
      * Think of it as a virtual host. 
      * For example if you have a site with context 'htcms' and you want to run it on dev.hashtagcms.com
      * then you need to add it here as 'dev.hashtagcms.com' => 'htcms'.
+     * A site's own Domain is tried first; the port and a leading "www." don't count here or there.
      */
     'domains' => [
         'dev.hashtagcms.com' => env('CONTEXT', 'hashtagcms'),

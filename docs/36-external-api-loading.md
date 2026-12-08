@@ -68,8 +68,8 @@ The configuration or data returned by the API is processed and used to render th
 
 ## Troubleshooting
 
-### Error: "Site Not Found"
-*   **Cause**: The current site context (determined by the domain) does not exist in the database or domain mapping.
+### Error: "No site matches this domain"
+*   **Cause**: The request's host is not in the domain mapping (the port and a leading `www.` don't count).
 *   **Fix**: Ensure domain is correctly mapped in `config/hashtagcms.php` under `domains`.
 
 ### Data Not Updating

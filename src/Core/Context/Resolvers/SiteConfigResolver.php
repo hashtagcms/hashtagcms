@@ -9,6 +9,7 @@ use HashtagCms\Core\Main\InfoLoader;
 use HashtagCms\Core\Main\LayoutManager;
 use HashtagCms\Core\Utils\LayoutKeys;
 use HashtagCms\Core\Utils\RedisCacheManager;
+use HashtagCms\Core\Utils\SiteHosts;
 use Illuminate\Support\Facades\Cache;
 use HashtagCms\Core\Utils\CacheKeys;
 use Closure;
@@ -43,15 +44,15 @@ class SiteConfigResolver implements ContextResolver
         $domain = $request->getHost();
         $fullDomain = htcms_get_domain_path();
         
-        // Fetch context from config
-        $domainList = config('hashtagcms.domains');
-        $siteContext = $domainList[$domain] ?? '';
+        // Fetch context from config ('dev.example.com' => 'context'; port and a leading "www." don't count)
+        $siteContext = SiteHosts::contextFor((array) config('hashtagcms.domains'), $domain);
 
         if ($isExternal) {
             // External API Logic
             if (empty($siteContext)) {
-                logger()->error('Unable to find context and domain mapping in config.');
-                abort(500, 'Unable to find context and domain mapping in config.');
+                logger()->error("No site matches the domain '$domain': add it to config('hashtagcms.domains').");
+
+                return self::noSiteResponse($domain);
             }
             $configData = $this->loadConfig($siteContext, null, null, true);
             
@@ -75,8 +76,9 @@ class SiteConfigResolver implements ContextResolver
             $siteDataInfo = $this->infoLoader->geSiteInfoByContextAndDomain($siteContext, $domain, $fullDomain);
             
             if ($siteDataInfo == null) {
-                logger()->error("was trying to load infoLoader->geSiteInfoByContextAndDomain($siteContext, $domain, $fullDomain)");
-                abort(404, 'Site not found.');
+                logger()->error("No site matches the domain '$domain' (tried infoLoader->geSiteInfoByContextAndDomain($siteContext, $domain, $fullDomain))");
+
+                return self::noSiteResponse($domain);
             }
             
             $siteContext = $siteDataInfo->context;
@@ -125,6 +127,21 @@ class SiteConfigResolver implements ContextResolver
         }
 
         return $next($context);
+    }
+
+    /**
+     * No site matches the request's domain (and the install has several sites): a clear page instead of a bare 404.
+     */
+    public static function noSiteResponse(string $host)
+    {
+        $h = e($host);
+        $html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>No site matches this domain</title>'
+            .'<meta name="robots" content="noindex"></head><body style="font-family:sans-serif;margin:3rem">'
+            ."<h1>No site matches this domain ($h)</h1>"
+            ."<p>Set a site's domain to this address in the admin panel, map the domain to a site context in "
+            ."<code>config/hashtagcms.php</code> ('domains'), or set <code>CONTEXT</code>.</p></body></html>";
+
+        return response($html, 404)->header('Content-Type', 'text/html; charset=UTF-8');
     }
 
     /** ?clear_cache is honoured in debug mode and for a signed-in user who is not a Visitor. */

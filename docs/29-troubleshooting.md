@@ -41,8 +41,10 @@ reads that relation, eager load it (`with('relation')`). To silence it while you
 `HASHTAGCMS_LAZY_LOADING_ACTION=log`. See [Performance](28-performance.md#lazy-loading-guard).
 
 ### "404 on API" or "Site Not Found"
--   **Site Domain**: A page request finds its site by the site's **Domain** (Admin > Sites), then by the `domains` map in
-    `config/hashtagcms.php`, then by `CONTEXT`. Check that `APP_URL` and the site's Domain match the address you open.
+-   **Site Domain**: A page request finds its site by the site's **Domain** (Admin > Sites; port and a leading `www.`
+    don't count), then by the `domains` map in `config/hashtagcms.php`, then by `CONTEXT`; an install with one site
+    always serves it. "No site matches this domain (host)" means none of these matched: set the site's Domain, or map
+    the host in `domains`.
 -   **API**: API calls name the site with `site` or `x-site` (its context), and `load-data` also needs `lang`,
     `platform` and `category`.
 
