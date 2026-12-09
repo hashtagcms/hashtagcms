@@ -16,8 +16,8 @@ class SmartJobDispatcher
 {
     /**
      * Dispatch a job intelligently
-     * - Uses queue if configured (redis, database, sqs, etc.)
-     * - Falls back to sync buffer if queue is 'sync' or not configured
+     * - Uses the queue when RunMode says so (a real queue with a worker running, and not "now")
+     * - Otherwise runs it right now through the sync buffer
      */
     public static function dispatch(string $jobClass, array $parameters, ?string $jobId = null): array
     {
@@ -30,8 +30,8 @@ class SmartJobDispatcher
             'queue_connection' => $queueConnection
         ]);
 
-        // Check if real queue is configured
-        if (self::isRealQueueConfigured($queueConnection)) {
+        // A real queue with a worker running (or the admin chose "now", see RunMode): queue it, else run it now.
+        if (RunMode::resolve()['mode'] === RunMode::QUEUE) {
             return self::dispatchToQueue($jobClass, $parameters, $jobId);
         } else {
             return self::dispatchToSyncBuffer($jobClass, $parameters, $jobId);
@@ -110,6 +110,23 @@ class SmartJobDispatcher
         int $userId,
         ?string $jobId = null
     ): array {
+        $jobId = $jobId ?? uniqid('clone_', true);
+        // Until a worker picks the job up nothing else writes its status, so the admin's polling would get 404:
+        // record it as queued first (the worker's "started" replaces it).
+        cache()->put(
+            RedisCacheManager::getInternalPrefix() . CacheKeys::CLONE_JOB . "_{$jobId}",
+            [
+                'job_id' => $jobId,
+                'source_site_id' => $sourceSiteId,
+                'target_site_id' => $targetSiteId,
+                'status' => 'queued',
+                'progress' => 0,
+                'current_step' => 'Waiting for a queue worker',
+                'updated_at' => now()->toIso8601String(),
+            ],
+            now()->addDays(1)
+        );
+
         return self::dispatch(
             CloneSiteJob::class,
             [

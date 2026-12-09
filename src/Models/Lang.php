@@ -87,9 +87,20 @@ class Lang extends AdminBaseModel
     {
 
         if ($isQueue) {
-            event(new CopyLangData($sourceLangId, $targetLangId, $tables));
+            // On the queue only when it can run it (a real queue with a worker running, and the admin did not
+            // choose "now", see RunMode); otherwise copy right now and say why.
+            $run = \HashtagCms\Queue\RunMode::resolve();
+            if ($run['mode'] === \HashtagCms\Queue\RunMode::QUEUE) {
+                event(new CopyLangData($sourceLangId, $targetLangId, $tables));
 
-            return [['table' => 'Queue', 'status' => 1, 'message' => 'Process has been added in the queue.']];
+                return [['table' => 'Queue', 'status' => 1, 'message' => 'The copy runs in the background on the queue (a worker is running).']];
+            }
+            $results = $this->copyLangData($sourceLangId, $targetLangId, $tables, false);
+            if ($run['reason'] !== null && $run['chosen'] !== \HashtagCms\Queue\RunMode::NOW) {
+                array_unshift($results, ['table' => 'Queue', 'status' => 1, 'message' => $run['reason']]);
+            }
+
+            return $results;
         }
 
         $data = [];
@@ -116,10 +127,15 @@ class Lang extends AdminBaseModel
                 }
 
                 // Insert in chunks: one statement per table can pass SQLite's or PostgreSQL's bound-parameter limit.
-                $status = 1;
-                foreach (array_chunk($insertData, 100) as $chunk) {
-                    $status = DB::table($table)->insert($chunk) ? $status : 0;
-                }
+                // One transaction per table: a failed copy leaves no half-copied table, so a queue retry redoes it.
+                $status = DB::transaction(function () use ($table, $insertData) {
+                    $status = 1;
+                    foreach (array_chunk($insertData, 100) as $chunk) {
+                        $status = DB::table($table)->insert($chunk) ? $status : 0;
+                    }
+
+                    return $status;
+                });
                 $msg = ($status == 0) ? 'There is some error while copying content.' : "$table has been copied.";
             } else {
                 $status = 0;

@@ -149,6 +149,34 @@ class AuditV7SecurityTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_a_super_admin_edits_their_own_account_but_the_last_one_stays_super_admin(): void
+    {
+        $super = AuthUser::find(1);
+        $superRole = Role::where('name', 'super-admin')->first();
+        $editorRole = Role::where('name', 'editor')->first();
+        $this->assertSame(StaffRules::RANK_SUPER, StaffRules::userRank($super));
+        DB::table('role_user')->where('user_id', '<>', $super->id)->where('role_id', $superRole->id)->delete();
+
+        // own sites and module permissions: yes
+        $this->as($super)->post($this->url('author/store'), [
+            'name' => $super->name, 'email' => $super->email, 'user_type' => 'Staff', 'actionPerformed' => 'edit', 'id' => $super->id,
+            'sites' => [Site::first()->id, $this->otherSiteId], 'updateSites' => 1,
+        ])->assertOk()->assertDontSee('You cannot change your own');
+        $this->assertSame(2, $super->fresh()->sites()->count());
+        $this->assertNull(StaffRules::modulePermissionsDenied($super, $super));
+
+        // the last super admin can't drop the role or become a visitor
+        $this->assertStringStartsWith('You are the only super admin', (string) StaffRules::userSaveDenied($super, $super, [$editorRole->id], null));
+        $this->assertStringStartsWith('You are the only super admin', (string) StaffRules::userSaveDenied($super, $super, null, null, 'Visitor'));
+        $this->assertNull(StaffRules::userSaveDenied($super, $super, [$superRole->id, $editorRole->id], null));
+
+        // with a second super admin, they can
+        $other = AuthUser::create(['name' => 'Second super', 'email' => 'super2@test.com', 'password' => bcrypt('password'), 'user_type' => 'Staff']);
+        $other->roles()->attach($superRole);
+        $this->assertNull(StaffRules::userSaveDenied($super, $super, [$editorRole->id], null));
+        $this->assertSame('You cannot delete your own account.', StaffRules::userDeleteDenied($super, $super));
+    }
+
     public function test_only_a_super_admin_creates_or_renames_admin_roles(): void
     {
         $admin = $this->siteOneAdmin();

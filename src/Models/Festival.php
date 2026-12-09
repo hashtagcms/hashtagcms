@@ -20,6 +20,12 @@ class Festival extends AdminBaseModel
 
         parent::boot();
         static::addGlobalScope(new SiteScope);
+
+        // The site config (and so the frontend) carries the festivals showing today: any add, edit,
+        // publish toggle or delete must drop the cached config, or the old festival keeps showing.
+        $clearSiteConfig = static fn (Festival $festival) => Site::clearConfigCache($festival->site_id);
+        static::saved($clearSiteConfig);
+        static::deleted($clearSiteConfig);
     }
 
     /**

@@ -4,9 +4,21 @@ namespace HashtagCms\Listeners;
 
 use HashtagCms\Events\CopyLangData;
 use HashtagCms\Models\Lang;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\InteractsWithQueue;
 
-class ProcessLangCopy
+/**
+ * Copies language content on the queue, so adding a language or using the Translator never holds the request.
+ * A table that already has rows for the target language is skipped, so a retry finishes only what is left.
+ */
+class ProcessLangCopy implements ShouldQueue
 {
+    use InteractsWithQueue;
+
+    public int $tries = 3;
+
+    public int $timeout = 3600;
+
 
 
     /**

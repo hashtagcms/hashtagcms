@@ -73,6 +73,7 @@ HashtagCMS reuses a few everyday words with a precise meaning. These are the one
 16. [Users & Permissions](16-users-permissions.md)
 40. [Permissions Architecture](40-permissions-architecture.md) - How admin checks work
 47. [Adding Your Own Permission](47-adding-your-own-permission.md) - `#[AdminAction]`, `can()`, `@can`
+48. [Events and Webhooks](48-events-and-webhooks.md) - `CmsDataChanged` on every admin save; signed webhooks
 25. [Middleware & Security](25-middleware-security.md)
 
 ### Data

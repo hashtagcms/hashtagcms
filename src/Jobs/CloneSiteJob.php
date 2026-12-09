@@ -50,7 +50,8 @@ class CloneSiteJob implements ShouldQueue
         ?string $jobId = null
     ) {
         $this->jobId = $jobId ?? uniqid('clone_', true);
-        $this->onQueue('site-cloner'); // Use dedicated queue
+        // The default queue unless set otherwise, so a plain `php artisan queue:work` runs clones too.
+        $this->onQueue(config('hashtagcms.site_cloner_queue') ?: 'default');
     }
 
     /**
@@ -117,7 +118,13 @@ class CloneSiteJob implements ShouldQueue
         // none, so every step was refused and the clone came out empty: act as the user who asked for it.
         $previous = Auth::user();
         if ($previous === null && $this->userId > 0) {
-            Auth::onceUsingId($this->userId);
+            // setUser works on every guard; onceUsingId exists only on the session guard (a worker whose default
+            // guard is a token/request guard failed with "onceUsingId does not exist").
+            $provider = Auth::createUserProvider(config('auth.guards.web.provider', 'users'));
+            $user = $provider?->retrieveById($this->userId);
+            if ($user !== null) {
+                Auth::setUser($user);
+            }
         }
         try {
             $allResults = $clonerService->clone($this->sourceSiteId, $this->targetSiteId);

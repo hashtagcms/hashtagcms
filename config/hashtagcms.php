@@ -141,6 +141,33 @@ return [
         'allowed_hosts' => env('HASHTAGCMS_SERVICE_ALLOWED_HOSTS', ''),
         'block_private' => env('HASHTAGCMS_SERVICE_BLOCK_PRIVATE', false),
     ],
+    /*
+     * Data change events: HashtagCms\Events\CmsDataChanged fires after every admin create, update, delete, publish,
+     * unpublish and sort. Webhooks POST it as JSON, signed with the secret (X-HashtagCMS-Signature: sha256=<hex HMAC
+     * of the body>), through the queue with 3 tries. resources / actions: blank = all. One webhook from env:
+     */
+    'events' => [
+        'webhooks' => array_values(array_filter([
+            [
+                'url' => env('HASHTAGCMS_WEBHOOK_URL'),
+                'resources' => env('HASHTAGCMS_WEBHOOK_RESOURCES', ''),
+                'actions' => env('HASHTAGCMS_WEBHOOK_ACTIONS', ''),
+                'secret' => env('HASHTAGCMS_WEBHOOK_SECRET'),
+            ],
+        ], fn ($hook) => ! empty($hook['url']))),
+        'webhook_timeout' => env('HASHTAGCMS_WEBHOOK_TIMEOUT', 5),
+    ],
+    /**
+     * Queue for site clones started from Site Cloner (with a real QUEUE_CONNECTION such as database or redis).
+     * With QUEUE_CONNECTION=sync the clone runs during the request.
+     */
+    'site_cloner_queue' => env('HASHTAGCMS_SITE_CLONER_QUEUE', 'default'),
+    /**
+     * How Site Cloner and the language copy run: auto (default: in the background when QUEUE_CONNECTION is a real
+     * queue AND a queue worker is running, otherwise right now), queue (same check, the admin's stated preference)
+     * or now (always in the request). Each admin can change it on those screens.
+     */
+    'copy_run_mode' => env('HASHTAGCMS_COPY_RUN_MODE', 'auto'),
     /** Internal Cache */
     'enable_cache' => env('HASHTAGCMS_ENABLE_CACHE', true),
     // Namespace isolates all cache keys per project on a shared Redis server.

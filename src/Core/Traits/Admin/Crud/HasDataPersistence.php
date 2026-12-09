@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use HashtagCms\Core\Helpers\Message;
+use HashtagCms\Events\CmsDataChanged;
 use HashtagCms\Models\QueryLogger;
 use HashtagCms\Models\Site;
 
@@ -130,6 +131,7 @@ trait HasDataPersistence
     {
         $savedDataModel = $data['saveData']['model'];
         $resource = ($where != null && $where > 0) ? $savedDataModel::find($where) : null;
+        $oldValues = $resource?->getAttributes();
 
         //Better to be safe
         if (!$this->checkPolicy('edit', $resource)) {
@@ -182,7 +184,37 @@ trait HasDataPersistence
 
         DB::commit();
 
+        // Data change event (CmsDataChanged), after the commit. publish() sets cmsEventAction.
+        try {
+            $isInsert = ($where == null || $where <= 0);
+            $eventData = is_array($savedData) ? $savedData : [];
+            if (! empty($langData)) {
+                $eventData['lang'] = $langData;
+            }
+            $action = $this->cmsEventAction ?? ($isInsert ? CmsDataChanged::CREATED : CmsDataChanged::UPDATED);
+            $this->cmsEventAction = null;
+            CmsDataChanged::fireAdmin($action, $this->cmsEventResource(), $isInsert ? ($rData['id'] ?? null) : $where,
+                $eventData, $isInsert ? null : CmsDataChanged::changedBefore($oldValues, is_array($savedData) ? $savedData : []),
+                $resource ?? (is_string($savedDataModel) ? new $savedDataModel() : $savedDataModel));
+        } catch (\Throwable $e) {
+            info('CmsDataChanged: '.$e->getMessage());
+        }
+
         return $rData;
+    }
+
+    /** One-shot action for the next save's CmsDataChanged (publish() sets published / unpublished). */
+    protected ?string $cmsEventAction = null;
+
+    /** The resource name in CmsDataChanged: the admin module (controller_name), e.g. "city". */
+    protected function cmsEventResource(): string
+    {
+        $name = request()->module_info->controller_name ?? null;
+        if (! empty($name)) {
+            return (string) $name;
+        }
+
+        return Str::kebab(Str::replaceLast('Controller', '', class_basename(static::class)));
     }
 
     /**

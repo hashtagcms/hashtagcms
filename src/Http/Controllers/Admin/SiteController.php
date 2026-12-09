@@ -31,10 +31,12 @@ use HashtagCms\Models\StaticModuleContent;
 use HashtagCms\Models\StaticModuleContentLang;
 use HashtagCms\Models\Theme;
 use HashtagCms\Models\Zone;
-use HashtagCms\Services\SiteCloner\SiteClonerService;
 
 class SiteController extends BaseAdminController
 {
+    // site/cloneSiteAsync + site/getCloneStatus/{jobId}: the Site Cloner screen clones on the queue.
+    use AsyncSiteCloning;
+
     protected $dataFields = ['id', 'name', 'lang.title as title', 'domain', 'context'];
 
     protected $dataSource = Site::class;
@@ -908,6 +910,7 @@ class SiteController extends BaseAdminController
         $viewData['siteInfo'] = Site::with('lang')->get();
         $viewData['backURL'] = $this->getBackURL();
 
+        $viewData['runMode'] = \HashtagCms\Queue\RunMode::info();
         return $this->viewNow('site.site-clone', $viewData);
     }
 
@@ -932,34 +935,45 @@ class SiteController extends BaseAdminController
         // Get site IDs from request if not provided
         if (empty($source_site_id)) {
             $data = request()->all();
-            $source_site_id = $data['sourceSiteId'];
-            $target_site_id = $data['tagetSiteId'];
+            $source_site_id = $data['sourceSiteId'] ?? null;
+            $target_site_id = $data['tagetSiteId'] ?? null;
         }
-        // Cloning reads one site and overwrites another, so the user must manage both.
-        if ($denied = $this->siteAccessDenied($source_site_id, $target_site_id)) {
-            return $denied;
+        // The Site Cloner screen calls this. The clone goes through cloneSiteAsync (checks, then the queue):
+        // with a real queue (database, redis, ...) a worker does it and this answers at once; with
+        // QUEUE_CONNECTION=sync it has run by the time cloneSiteAsync returns. Either way the answer is the
+        // list of {success, message} rows the screen already shows.
+        $started = $this->cloneSiteAsync($source_site_id, $target_site_id);
+        if (!($started instanceof \Illuminate\Http\JsonResponse) || $started->getStatusCode() !== 202) {
+            return $started; // access, validation or queue error, with its message
+        }
+        $info = $started->getData(true);
+        $jobId = $info['job_id'];
+
+        if (($info['dispatch_method'] ?? '') === 'queue') {
+            return [[
+                'success' => true,
+                'component' => 'queue',
+                'job_id' => $jobId,
+                'message' => "Cloning has started in the background (job {$jobId}). A queue worker copies the site; "
+                    . "check the target site's settings in a few minutes. Status: " . ($info['polling_url'] ?? ''),
+            ]];
         }
 
-        try {
-            // Use the SiteClonerService to handle the cloning
-            $clonerService = app(SiteClonerService::class);
-            $results = $clonerService->clone((int) $source_site_id, (int) $target_site_id);
-
-            return $results;
-        } catch (\InvalidArgumentException $e) {
-            $errorData = [
-                'status' => 400,
-                'title' => 'Alert',
-                'message' => $e->getMessage()
-            ];
-            return response()->json($errorData, $errorData['status']);
-        } catch (\Exception $e) {
-            $errorData = [
+        $status = \HashtagCms\Queue\SmartJobDispatcher::getJobStatus($jobId) ?? [];
+        $reason = \HashtagCms\Queue\RunMode::resolve()['reason'];
+        if (($status['status'] ?? '') === 'failed') {
+            return response()->json([
                 'status' => 500,
                 'title' => 'Error',
-                'message' => 'Failed to clone site: ' . $e->getMessage()
-            ];
-            return response()->json($errorData, $errorData['status']);
+                'message' => 'Failed to clone site: ' . ($status['error'] ?? 'unknown error'),
+            ], 500);
         }
+
+        $results = $status['results'] ?? [];
+        if ($reason !== null && \HashtagCms\Queue\RunMode::chosen() !== \HashtagCms\Queue\RunMode::NOW) {
+            array_unshift($results, ['success' => true, 'component' => 'queue', 'message' => $reason]);
+        }
+
+        return $results;
     }
 }

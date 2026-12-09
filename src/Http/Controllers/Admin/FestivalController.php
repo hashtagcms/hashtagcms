@@ -76,10 +76,10 @@ class FestivalController extends BaseAdminController
 
         $image = $this->upload($module_name, request()->file('image'));
 
-        if ($data['lottie_deleted'] != '0') {
+        if (($data['lottie_deleted'] ?? '0') != '0') {
             $saveData['lottie'] = '';
         }
-        if ($data['image_deleted'] != '0') {
+        if (($data['image_deleted'] ?? '0') != '0') {
             $saveData['image'] = '';
         }
 
@@ -93,22 +93,26 @@ class FestivalController extends BaseAdminController
             $saveData['lottie'] = $lottie;
         }
 
-        $saveData['body_css'] = $data['body_css'];
+        $saveData['body_css'] = $data['body_css'] ?? null;
         $saveData['start_date'] = $data['start_date'];
         $saveData['end_date'] = $data['end_date'];
         $saveData['publish_status'] = $data['publish_status'] ?? 0;
         $saveData['site_id'] = $data['site_id'];
 
         $saveData['name'] = $data['name'];
-        $saveData['extra'] = $data['extra'];
-        $saveData['width'] = $data['width'];
-        $saveData['height'] = $data['height'];
-        $saveData['background'] = $data['background'];
+        $saveData['extra'] = $data['extra'] ?? null;
+        $saveData['width'] = $data['width'] ?? null;
+        $saveData['height'] = $data['height'] ?? null;
+        $saveData['background'] = $data['background'] ?? null;
         $saveData['hide_on_complete'] = $data['hide_on_complete'] ?? 0;
-        $saveData['top'] = $data['top'];
-        $saveData['left'] = $data['left'];
+        $saveData['top'] = $data['top'] ?? null;
+        $saveData['position_css'] = ($data['position_css'] ?? '') !== '' ? $data['position_css'] : 'absolute';
+        if (isset($data['speed']) && $data['speed'] !== '') {
+            $saveData['speed'] = $data['speed'];
+        }
+        $saveData['left'] = $data['left'] ?? null;
         $saveData['z_index'] = $data['z_index'] ?? 9999999;
-        $saveData['play_mode'] = $data['play_mode'];
+        $saveData['play_mode'] = $data['play_mode'] ?? null;
         $saveData['direction'] = $data['direction'] ?? 1;
         $saveData['autoplay'] = $data['autoplay'] ?? 0;
         $saveData['loop'] = $data['loop'] ?? 0;
@@ -199,6 +203,7 @@ class FestivalController extends BaseAdminController
             return ['isSaved' => false, 'error' => true, 'message' => $exception->getMessage()];
         }
 
+        $this->fireSorted(request()->input('data', request()->all()));
         return ['isSaved' => true, 'indexUpdated' => $affected, 'affected' => $affected];
     }
 }

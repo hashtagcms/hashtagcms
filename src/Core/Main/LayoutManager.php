@@ -942,7 +942,7 @@ class LayoutManager extends Results
             ? $festivals[0] 
             : $festivals;
 
-        if ($firstFestival != null && isset($firstFestival['image'])) {
+        if ($firstFestival != null && !empty($firstFestival['image'])) {
             return "background-image: url('".htcms_get_media($firstFestival['image'])."')";
         }
 

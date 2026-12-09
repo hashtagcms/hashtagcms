@@ -35,11 +35,13 @@ A role has the rank of its name in the same way: the super admin roles 3, `admin
 | Change module permissions | anyone else | staff on their sites | visitors only |
 | Create, edit, delete a role | any, but see below | staff roles only | none |
 | Their own name, e-mail, password | yes | yes | yes |
-| Their own roles, sites, user type, module permissions | no | no | no |
+| Their own roles, sites, user type, module permissions | yes, but see below | no | no |
 | Delete their own account | no | no | no |
 
 So an admin can never become a super admin, or make someone else an admin: only a super admin gives the admin roles.
-Nobody can change their own roles or delete themselves, so the last super admin can never lock everyone out. The
+A super admin may change their own roles, sites, user type and module permissions. The last super admin cannot
+remove their own super admin role or Staff type (make someone else a super admin first), so the panel never
+locks everyone out. Nobody can delete their own account. The
 super admin roles cannot be deleted or renamed, not even by a super admin.
 
 A person who also works on a site you do not manage is out of your reach: ask a super admin. These rules only narrow

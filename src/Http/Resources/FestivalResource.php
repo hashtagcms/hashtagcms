@@ -25,10 +25,10 @@ class FestivalResource extends JsonResource
                 'background' => $this->background,
                 'speed' => $this->speed,
                 'mode' => $this->play_mode,
-                'autoplay' => ($this->autoplay) === 1,
-                'loop' => $this->loop === 1,
-                'controls' => $this->controls === 1,
-                'hover' => ($this->hover) === 1,
+                'autoplay' => self::isOn($this->autoplay),
+                'loop' => self::isOn($this->loop),
+                'controls' => self::isOn($this->controls),
+                'hover' => self::isOn($this->hover),
                 'direction' => $this->direction,
 
             ],
@@ -40,11 +40,19 @@ class FestivalResource extends JsonResource
                 'left' => $this->left,
                 'zIndex' => $this->z_index,
             ],
-            'lottieHideOnComplete' => $this->hide_on_complete === 1,
+            'lottieHideOnComplete' => self::isOn($this->hide_on_complete),
             'startDate' => $this->start_date,
             'endDate' => $this->end_date,
             'position' => $this->position,
             'extra' => $this->extra,
         ];
+    }
+
+    /**
+     * A flag column read as a boolean: MySQL and SQLite give 1/0 (or "1"/"0"), PostgreSQL gives true/false.
+     */
+    private static function isOn($value): bool
+    {
+        return (int) $value === 1;
     }
 }

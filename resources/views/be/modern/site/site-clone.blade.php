@@ -14,6 +14,7 @@
     <div class="mt-8">
         <site-cloner
                 data-all-sites="{{json_encode($siteInfo)}}"
+                data-run-mode="{{json_encode($runMode ?? null)}}"
         >
         </site-cloner>
     </div>

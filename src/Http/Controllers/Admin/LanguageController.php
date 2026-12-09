@@ -85,9 +85,12 @@ class LanguageController extends BaseAdminController
             //Add default language in all tables based on new id
             if ($savedData['id']) {
                 try {
-                    $sourceLang = Lang::withoutGlobalScopes()->first();
-                    $tables = Lang::getOnlyLangTables();
-                    (new Lang())->copyLangData($sourceLang->id, $savedData['id'], $tables, true);
+                    // Copy from the site's default language (the one the content is written in),
+                    // else from the first language. Runs on the queue (ProcessLangCopy).
+                    $sourceLangId = self::copySourceLangId(htcms_get_siteId_for_admin(), $savedData['id']);
+                    if ($sourceLangId !== null) {
+                        (new Lang())->copyLangData($sourceLangId, $savedData['id'], Lang::getOnlyLangTables(), true);
+                    }
                 } catch (\Exception $e) {
                     logger()->error("Error adding language to queue: " . $e->getMessage());
                 }
@@ -111,6 +114,21 @@ class LanguageController extends BaseAdminController
     }
 
     /**
+     * The language a new language's content is copied from: the site's default language when it exists,
+     * otherwise the first language. Null when there is nothing else to copy from.
+     */
+    public static function copySourceLangId(mixed $siteId, mixed $newLangId): ?int
+    {
+        $langs = Lang::withoutGlobalScopes()->where('id', '!=', $newLangId);
+        $siteLangId = $siteId ? \Illuminate\Support\Facades\DB::table('sites')->where('id', $siteId)->value('lang_id') : null;
+        $id = ($siteLangId && (clone $langs)->where('id', $siteLangId)->exists())
+            ? $siteLangId
+            : (clone $langs)->orderBy('id')->value('id');
+
+        return $id === null ? null : (int) $id;
+    }
+
+    /**
      * Translate UI
      *
      * @param  int  $id
@@ -127,6 +145,7 @@ class LanguageController extends BaseAdminController
         $viewData['backUrl'] = $this->getBackURL();
         $viewData['langTables'] = Lang::getAllLangTables();
         $viewData['actionPerformed'] = 'translation';
+        $viewData['runMode'] = \HashtagCms\Queue\RunMode::info();
         $viewData['id'] = $id;
 
         return $this->viewNow('language.translator', $viewData);

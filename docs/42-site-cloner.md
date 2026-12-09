@@ -43,7 +43,7 @@ The service executes the following sequence:
 ## ⚠️ Important Considerations
 - **Validation**: The source and target sites must be different.
 - **Data Isolation**: This service clones *configurations* and *structural assignments*. Content within specific modules (like Static Module text) is handled based on its global/site-specific scope settings.
-- **Async Support**: For large sites, the cloner supports asynchronous execution via Laravel Jobs to prevent timeouts.
+- **Runs on the queue**: the Site Cloner screen starts the clone with `site/cloneSiteAsync` and shows its progress by polling `site/getCloneStatus/{jobId}`. With a real queue (`QUEUE_CONNECTION=database`, `redis`, ...) the clone is a `CloneSiteJob` that a worker runs (`php artisan queue:work`; it uses the default queue, or `HASHTAGCMS_SITE_CLONER_QUEUE`), so a large site never times out the request. With `QUEUE_CONNECTION=sync`, or when no queue worker is running (seen through a heartbeat each `queue:work` loop writes to the cache), it runs during the request and the screen says why. Under the copy button the admin chooses Automatic (default), In the background or Right now; the default comes from `HASHTAGCMS_COPY_RUN_MODE` (`auto`, `queue`, `now`). The language copy follows the same rule. `site/cloneSite` still clones in the request for scripts that call it.
 
 ## Next Steps
 - [Multisite Management](./05-multisite.md)

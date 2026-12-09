@@ -18,6 +18,7 @@
             <language-copier
                     data-languages="{{json_encode($languages)}}"
                     data-language-tables="{{json_encode($langTables)}}"
+                    data-run-mode="{{json_encode($runMode ?? null)}}"
             ></language-copier>
 
         </div>

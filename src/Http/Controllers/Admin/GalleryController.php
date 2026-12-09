@@ -272,6 +272,7 @@ class GalleryController extends BaseAdminController
             return ['isSaved' => false, 'error' => true, 'message' => $exception->getMessage()];
         }
 
+        $this->fireSorted(request()->input('data', request()->all()));
         return ['isSaved' => true, 'indexUpdated' => $affected, 'affected' => $affected];
     }
     /**

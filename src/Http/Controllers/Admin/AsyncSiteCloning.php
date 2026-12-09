@@ -102,10 +102,11 @@ trait AsyncSiteCloning
                     'name' => $targetSite->name,
                     'domain' => $targetSite->domain
                 ],
-                'polling_url' => route('admin.site.clone.status', ['jobId' => $jobId]),
+                // There is no named route for this (route() threw, so every async clone answered 500): use the admin path.
+                'polling_url' => htcms_admin_path('site/getCloneStatus/' . $jobId),
                 'estimated_time' => '5-10 minutes',
                 'note' => $dispatchResult['method'] === 'sync_buffer'
-                    ? 'Queue not configured - using sync buffer. For better performance, configure Redis or database queue.'
+                    ? (\HashtagCms\Queue\RunMode::resolve()['reason'] ?? 'Ran right now, as chosen.')
                     : 'Job queued successfully'
             ], 202);
 

@@ -429,6 +429,7 @@ class CategoryController extends BaseAdminController
             return ['error' => true, 'message' => $exception->getMessage()];
         }
 
+        $this->fireSorted(request()->input('data', request()->all()));
         return ['isSaved' => $affected];
     }
 

@@ -78,6 +78,20 @@ class HashtagCmsServiceProvider extends ServiceProvider
 
         Event::listen(UserVisit::class, RecordUserVisit::class);
         Event::listen(CopyLangData::class, ProcessLangCopy::class);
+        // Queue worker heartbeat: the copy screens use the queue only while a worker is running (RunMode).
+        Event::listen(\Illuminate\Queue\Events\Looping::class, fn ($e) => \HashtagCms\Queue\RunMode::recordHeartbeat($e->connectionName));
+        Event::listen(\Illuminate\Queue\Events\JobProcessing::class, fn ($e) => \HashtagCms\Queue\RunMode::recordHeartbeat($e->connectionName));
+        // Site Cloner progress: these keep the job status that site/getCloneStatus answers (they were never registered,
+        // so a queued clone stayed "queued" forever).
+        Event::listen(\HashtagCms\Events\SiteCloner\SiteCloningStarted::class, \HashtagCms\Listeners\SiteCloner\HandleSiteCloningStarted::class);
+        Event::listen(\HashtagCms\Events\SiteCloner\SiteCloningProgress::class, \HashtagCms\Listeners\SiteCloner\HandleSiteCloningProgress::class);
+        Event::listen(\HashtagCms\Events\SiteCloner\SiteCloningCompleted::class, \HashtagCms\Listeners\SiteCloner\HandleSiteCloningCompleted::class);
+        Event::listen(\HashtagCms\Events\SiteCloner\SiteCloningFailed::class, \HashtagCms\Listeners\SiteCloner\HandleSiteCloningFailed::class);
+
+        // Data change webhooks: only when at least one is configured.
+        if (! empty(config('hashtagcms.events.webhooks'))) {
+            Event::listen(\HashtagCms\Events\CmsDataChanged::class, \HashtagCms\Listeners\SendCmsWebhooks::class);
+        }
 
         // External log export (Graylog / Last9 / ...). Disabled by default;
         // only registers a listener when CMS_LOG_EXPORT_ENABLED=true so

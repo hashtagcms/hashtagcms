@@ -14,9 +14,11 @@ use Illuminate\Support\Facades\DB;
  * Ranks: 3 super admin (role super-admin or super-duper-admin), 2 admin (role admin), 1 staff (any other role, or
  * user type Staff), 0 everyone else (visitors). A role's rank is 3, 2 or 1 by the same names.
  *
- *  - A super admin manages everyone and every role, but nobody may delete their own account or change their own
- *    roles, sites or module permissions (so the last super admin can never lock everyone out), and the super admin
+ *  - A super admin manages everyone and every role, themselves included: they may change their own roles, sites,
+ *    user type and module permissions. The one exception keeps the panel reachable: the last super admin cannot
+ *    give up their own super admin role or Staff type. Nobody may delete their own account, and the super admin
  *    roles can be neither deleted nor renamed.
+ *  - Everyone else may not change their own roles, sites, user type or module permissions.
  *  - Anyone else may manage a person only when that person's rank, before and after the change, is below their
  *    own, and every site of that person is a site they manage. They may give only roles ranked below their own,
  *    and only sites they manage.
@@ -82,17 +84,21 @@ final class StaffRules
      */
     public static function userSaveDenied(Model $actor, ?Model $target, ?array $roleIds, ?array $siteIds, ?string $userType = null): ?string
     {
+        $actorRank = self::userRank($actor);
         $self = $target !== null && (int) $target->id === (int) $actor->id;
         if ($self) {
+            $typeChanges = $userType !== null && $userType !== $target->user_type;
+            if ($actorRank === self::RANK_SUPER) {
+                return self::lastSuperAdminDenied($actor, $roleIds, $typeChanges ? $userType : $target->user_type);
+            }
             // Your own name, e-mail and password, yes; your own roles, sites and type, no.
-            if ($roleIds !== null || $siteIds !== null || ($userType !== null && $userType !== $target->user_type)) {
+            if ($roleIds !== null || $siteIds !== null || $typeChanges) {
                 return 'You cannot change your own roles, sites or user type.';
             }
 
             return null;
         }
 
-        $actorRank = self::userRank($actor);
         if ($actorRank === self::RANK_SUPER) {
             return null;
         }
@@ -140,15 +146,37 @@ final class StaffRules
     /** Why $actor may not change $target's module permissions, or null when allowed. */
     public static function modulePermissionsDenied(Model $actor, Model $target): ?string
     {
-        if ((int) $target->id === (int) $actor->id) {
-            return 'You cannot change your own permissions.';
-        }
         $actorRank = self::userRank($actor);
         if ($actorRank === self::RANK_SUPER) {
             return null;
         }
+        if ((int) $target->id === (int) $actor->id) {
+            return 'You cannot change your own permissions.';
+        }
 
         return self::manageDenied($actor, $actorRank, $target);
+    }
+
+    /**
+     * A super admin editing their own account: refused only when they are the last super admin and the change would
+     * take away their super admin role or their Staff type, which would leave nobody able to run the panel.
+     */
+    private static function lastSuperAdminDenied(Model $actor, ?array $roleIds, ?string $newType): ?string
+    {
+        $keepsSuperRole = $roleIds === null
+            || self::rankOfRoles(Role::whereIn('id', $roleIds)->pluck('name')->all()) === self::RANK_SUPER;
+        $staysStaff = $newType === null || $newType === 'Staff';
+        if ($keepsSuperRole && $staysStaff) {
+            return null;
+        }
+        $others = $actor::query()
+            ->where('id', '<>', $actor->id)
+            ->where('user_type', 'Staff')
+            ->whereHas('roles', fn ($q) => $q->whereIn(DB::raw('LOWER(name)'), self::SUPER_ROLES))
+            ->exists();
+
+        return $others ? null
+            : 'You are the only super admin, so you cannot remove your own super admin role or Staff type. Make someone else a super admin first.';
     }
 
     /** Why $actor may not create (when $existing is null) or save this role under $newName, or null when allowed. */

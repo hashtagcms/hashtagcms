@@ -3,6 +3,7 @@
 namespace HashtagCms\Core\Traits\Admin\Crud;
 
 use HashtagCms\Core\Helpers\Message;
+use HashtagCms\Events\CmsDataChanged;
 use HashtagCms\Models\QueryLogger;
 
 /**
@@ -146,6 +147,12 @@ trait HasCrudOperations
      * @param int $id
      * @return string JSON response
      */
+    /** Fires a "sorted" CmsDataChanged for this module, with the posted order as data.order. */
+    protected function fireSorted(mixed $order): void
+    {
+        CmsDataChanged::fireAdmin(CmsDataChanged::SORTED, $this->cmsEventResource(), null, ['order' => $order], null);
+    }
+
     public function destroy($id)
     {
         if (! $this->moduleAllows('delete')) {
@@ -165,7 +172,11 @@ trait HasCrudOperations
 
         QueryLogger::enableQueryLog();
 
+        $before = $source->getAttributes();
         $isDeleted = $source->delete();
+        if ($isDeleted) {
+            CmsDataChanged::fireAdmin(CmsDataChanged::DELETED, $this->cmsEventResource(), $id, null, $before, $source);
+        }
         $array = ['id' => $id, 'success' => $isDeleted, 'source' => $source];
         if (! $isDeleted) {
             // A model can refuse its own delete (a deleting listener returned false), e.g. a system site property.
@@ -231,6 +242,7 @@ trait HasCrudOperations
         $saveData['publish_status'] = $status;
 
         $arrSaveData = ['model' => $this->dataSource, 'data' => $saveData];
+        $this->cmsEventAction = $status == 1 ? CmsDataChanged::PUBLISHED : CmsDataChanged::UNPUBLISHED;
         $savedData = $this->saveData($arrSaveData, $where);
 
         $rData = [

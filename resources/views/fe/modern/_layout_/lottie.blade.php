@@ -1,7 +1,9 @@
 @php
     $lottieObj = app('HashtagCmsLayoutManager')->getFestivalObject();
+    // Only festivals with a Lottie file get a player: an image-only festival just themes the body.
+    $lottieObj = is_array($lottieObj) ? array_values(array_filter($lottieObj, fn ($f) => !empty($f['lottie']))) : [];
 
-    $hasLottie = is_array($lottieObj) && sizeof($lottieObj) >= 1;
+    $hasLottie = sizeof($lottieObj) >= 1;
 @endphp
 <script>
     let LottieHandler = {
@@ -23,27 +25,27 @@
         @php
             $attributes = '';
             $styles = '';
-            //loop controls autoplay
+            //loop controls autoplay: a true flag is a bare attribute, false is left out
             foreach ($lottieO['lottieAttributes'] as $key => $value) {
-                //$value = is_bool($value) ? ($value ? 'true' : 'false') : $value;
                 if (is_bool($value)) {
-                    $attributes .= ($value === true) ? $key ." " : "";
-                } else {
-                    $attributes .= "$key=$value ";
+                    $attributes .= ($value === true) ? e($key).' ' : '';
+                } elseif ($value !== null && $value !== '') {
+                    $attributes .= e($key).'="'.e($value).'" ';
                 }
-
             }
-            //loop through lottieStyles
-             foreach ($lottieO['lottieStyles'] as $key => $value) {
-                $value = is_bool($value) ? ($value ? 'true' : 'false') : $value;
-                $styles .= $key.':'.$value.';';
+            //loop through lottieStyles (zIndex is the CSS z-index)
+            foreach ($lottieO['lottieStyles'] as $key => $value) {
+                if ($value === null || $value === '') {
+                    continue;
+                }
+                $cssKey = strtolower(preg_replace('/([a-z])([A-Z])/', '$1-$2', $key));
+                $styles .= $cssKey.':'.$value.';';
             }
-            $styles = "style=$styles";
-             $lottiePlayer = "lottiePlayer_".$lottieO['id'];
+            $lottiePlayer = "lottiePlayer_".$lottieO['id'];
         @endphp
         <dotlottie-player id="{{$lottiePlayer}}" src="{{htcms_get_media($lottieO['lottie'])}}"
-                {{$attributes}}
-                {{$styles}}></dotlottie-player>
+                {!! $attributes !!}
+                style="{{$styles}}"></dotlottie-player>
         <script>
             LottieHandler.hideOnComplete("{!! $lottiePlayer !!}", {!! json_encode($lottieO) !!});
         </script>

@@ -262,7 +262,7 @@ QUEUE_CONNECTION=redis
 ### 2. Run Queue Worker (1 minute)
 
 ```bash
-php artisan queue:work --queue=site-cloner
+php artisan queue:work   # clones use the default queue; set HASHTAGCMS_SITE_CLONER_QUEUE to give them their own
 ```
 
 ### 3. Use Async Endpoint (1 minute)
