@@ -38,16 +38,6 @@
                 csrfToken: "{{ csrf_token() }}",
                 adminConfig: htcmsAdminConfig
             };            
-
-            /** deprecated */
-            window.Laravel = {
-                ...(window.Laravel || {}),
-                csrfToken: "{{ csrf_token() }}",
-                adminConfig: htcmsAdminConfig,
-                htcmsAdminConfig: function (key) {
-                    return (window.Laravel.adminConfig && window.Laravel.adminConfig[key]) ? window.Laravel.adminConfig[key] : null;
-                }
-            };
         })();
     </script>
     @stack('links')
@@ -82,7 +72,7 @@
         @include(htcms_admin_get_view_path('common.components'))
     </div>
 
-    <form id="logout-form" action="{{ route('logout') }}" method="POST" class="hidden">
+    <form id="logout-form" action="{{ route('admin.logout') }}" method="POST" class="hidden">
         {{ csrf_field() }}
     </form>
     

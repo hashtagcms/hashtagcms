@@ -4,6 +4,7 @@ namespace HashtagCms\Core\Main;
 
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\View;
+use HashtagCms\Core\Utils\CanonicalUrl;
 use HashtagCms\Core\Utils\LayoutKeys;
 use Mockery\Exception;
 use HashtagCms\Core\Utils\CacheKeys;
@@ -289,30 +290,94 @@ class LayoutManager extends Results
     public function getMetaContent(): string
     {
 
-        $metaCanonical = $this->infoLoader->getMetaCanonical();
         $metaDescription = $this->infoLoader->getMetaDescription();
         $metaKewords = $this->infoLoader->getMetaKeywords();
         $metaRobots = $this->infoLoader->getMetaRobots();
         $favIcon = $this->infoLoader->getFavIcon();
+        $attr = fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8', false);
 
         $metas = '';
         if ($favIcon != null) {
-            $metas .= "<link rel='shortcut icon' href='$favIcon'>";
+            $metas .= "<link rel='shortcut icon' href='{$attr($favIcon)}'>";
         }
         if ($metaDescription != null) {
-            $metas .= "<meta name='description' content='$metaDescription'> ";
+            $metas .= "<meta name='description' content='{$attr($metaDescription)}'> ";
         }
         if ($metaKewords != null) {
-            $metas .= "<meta name='keywords' content='$metaKewords'> ";
+            $metas .= "<meta name='keywords' content='{$attr($metaKewords)}'> ";
         }
         if ($metaRobots != null) {
-            $metas .= "<meta name='robots' content='$metaRobots'> ";
+            $metas .= "<meta name='robots' content='{$attr($metaRobots)}'> ";
         }
-        if ($metaCanonical != null) {
-            $metas .= "<link rel='canonical' href='$metaCanonical'> ";
+        $canonical = $this->getCanonicalUrl();
+        if ($canonical !== '') {
+            $metas .= "<link rel='canonical' href='{$attr($canonical)}'> ";
+        }
+        foreach ($this->getAlternateLinks() as $link) {
+            $metas .= "<link rel='alternate' hreflang='{$attr($link['lang'])}' href='{$attr($link['href'])}'> ";
         }
 
         return $metas;
+    }
+
+    /**
+     * The URL builder for this request's site (null before the site config is loaded).
+     */
+    public function getCanonicalBuilder(): ?CanonicalUrl
+    {
+        $config = $this->infoLoader->getConfigData();
+
+        return (is_array($config) && ! empty($config)) ? CanonicalUrl::fromConfig($config, request()) : null;
+    }
+
+    /**
+     * This page's canonical URL. The canonical URL set in the admin for the category or page wins (a path such as
+     * "/blog" gets the site's base); otherwise it is built: no default language or platform in it, ?page only above 1.
+     */
+    public function getCanonicalUrl(): string
+    {
+        $override = trim((string) $this->infoLoader->getMetaCanonical());
+        $builder = $this->getCanonicalBuilder();
+        if ($override !== '') {
+            if (preg_match('#^[a-z][a-z0-9+.-]*://#i', $override) || $builder === null) {
+                return $override;
+            }
+
+            return $builder->base().'/'.ltrim($override, '/');
+        }
+        if ($builder === null) {
+            return '';
+        }
+
+        return $builder->url(
+            (string) $this->infoLoader->getInfoKeeper(LayoutKeys::LANG_ISO_CODE),
+            (string) $this->infoLoader->getInfoKeeper(LayoutKeys::PLATFORM_LINKREWRITE),
+            (string) $this->infoLoader->getInfoKeeper(LayoutKeys::CATEGORY_NAME),
+            request()->query('page')
+        );
+    }
+
+    /**
+     * hreflang links for this page: one per language of the site plus x-default; none for a one-language site, and
+     * none when the page has its own canonical URL set in the admin. Off with HASHTAGCMS_HREFLANG=false.
+     *
+     * @return array<int, array{lang: string, href: string}>
+     */
+    public function getAlternateLinks(): array
+    {
+        if (! config('hashtagcms.seo.hreflang', true) || trim((string) $this->infoLoader->getMetaCanonical()) !== '') {
+            return [];
+        }
+        $builder = $this->getCanonicalBuilder();
+        if ($builder === null) {
+            return [];
+        }
+
+        return $builder->alternates(
+            (string) $this->infoLoader->getInfoKeeper(LayoutKeys::PLATFORM_LINKREWRITE),
+            (string) $this->infoLoader->getInfoKeeper(LayoutKeys::CATEGORY_NAME),
+            request()->query('page')
+        );
     }
 
     /**
@@ -473,6 +538,10 @@ class LayoutManager extends Results
         }
         $css_close = config('hashtagcms.redirect_with_message_design.css_error_close_button');
         $error_close_text = config('hashtagcms.redirect_with_message_design.error_close_text');
+
+        // The message is text (it can come from the request, e.g. common/test?message=): escape it, like Java does.
+        $message = is_scalar($message) ? e((string) $message) : '';
+        $css = e((string) $css);
 
         $finalMsg = '';
         if (! empty($message)) {
@@ -1038,6 +1107,6 @@ class LayoutManager extends Results
     public function getBodyCss():string {
         $css = $this->getFestivalCss();
         $theme = $this->getThemeObj();
-        return (string)$css." ".$theme['bodyClass'];
+        return trim((string) $css.' '.(string) ($theme['bodyClass'] ?? ''));
     }
 }

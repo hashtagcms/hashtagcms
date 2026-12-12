@@ -3,7 +3,7 @@
 HashtagCMS treats language as a first-class citizen. Almost every primary database table (Categories, Pages, Sites) has a corresponding `_langs` table (e.g., `category_langs`).
 
 ## Supported Features
-- **URL Prefixes**: `/en/about`, `/es/about-us`.
+- **URL Prefixes**: the site's default language and platform have none (`/about`); any other language keeps the language and platform (`/es/web/about`). `/en/web/about` answers a 301 to `/about`. Pages carry hreflang links, and `/sitemap.xml` lists each language. See [SEO: Canonical URLs, hreflang and the Sitemap](49-seo-canonical-urls-and-sitemap.md).
 - **Domain-based Language**: `es.example.com` (requires custom routing config).
 - **RTL Support**: Built-in flags for Right-To-Left languages (Arabic, Hebrew).
 

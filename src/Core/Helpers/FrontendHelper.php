@@ -140,17 +140,21 @@ if (!function_exists('htcms_get_domain_path')) {
 if (!function_exists('htcms_get_path')) {
 
     /**
-     * Get path
+     * A link to a page of this site in the current language and platform. The default language and platform are
+     * left out of it (/blog), any other keeps both (/hi/web/blog): the same address the canonical link names.
      */
     function htcms_get_path(string $path): string
     {
         $layoutManager = app('HashtagCmsLayoutManager');
+        $builder = $layoutManager->getCanonicalBuilder();
+        $lang = (string) htcms_get_lang_info('isoCode');
+        $platform = (string) htcms_get_platform_info('linkRewrite');
+
+        if ($builder !== null && $lang !== '' && $platform !== '') {
+            return htcms_get_domain_path(htcms_join_path($builder->prefix($lang, $platform, $path), $path));
+        }
 
         if ($layoutManager->hasLangOrPlatformInUrl()) {
-            $lang = htcms_get_lang_info('isoCode');
-            $platform = htcms_get_platform_info('linkRewrite');
-            info("htcms_get_path: $lang/$platform/$path");
-
             return htcms_get_domain_path($lang . '/' . $platform . '/' . $path);
         }
 
@@ -160,14 +164,46 @@ if (!function_exists('htcms_get_path')) {
 }
 if (!function_exists('htcms_get_language_url')) {
     /**
-     * Get language switcher URL
+     * Language switcher URL: this page (or $path) in another language, at its canonical address (the default
+     * language has no /{lang}/{platform} prefix).
      */
     function htcms_get_language_url(string $isoCode, ?string $path = null): string
     {
-        $platform = htcms_get_platform_info('linkRewrite');
+        $platform = (string) htcms_get_platform_info('linkRewrite');
+        $builder = app('HashtagCmsLayoutManager')->getCanonicalBuilder();
+        if ($path === null && $builder !== null && $platform !== '') {
+            // The page being viewed (blog/my-post, not just blog), so the switcher keeps the visitor on it.
+            $current = (string) app('HashtagCmsInfoLoader')->getInfoKeeper(\HashtagCms\Core\Utils\LayoutKeys::CATEGORY_NAME);
+            if ($current !== '') {
+                return htcms_get_domain_path($builder->path($isoCode, $platform, $current));
+            }
+        }
         $path = $path ?? htcms_get_category_info('linkRewrite') ?? '/';
+        if ($builder !== null && $platform !== '') {
+            return htcms_get_domain_path(htcms_join_path($builder->prefix($isoCode, $platform, $path), $path));
+        }
 
         return htcms_get_domain_path($isoCode . '/' . $platform . '/' . $path);
+    }
+}
+
+if (!function_exists('htcms_join_path')) {
+    /** "hi/web" + "/blog/" -> "hi/web/blog"; "" + "/" -> "/" (no trailing slash, which would be redirected). */
+    function htcms_join_path(string ...$parts): string
+    {
+        $parts = array_filter(array_map(fn ($p) => trim($p, '/'), $parts), fn ($p) => $p !== '');
+
+        return empty($parts) ? '/' : implode('/', $parts);
+    }
+}
+
+if (!function_exists('htcms_get_canonical_url')) {
+    /**
+     * This page's canonical URL (what the canonical link in the head names).
+     */
+    function htcms_get_canonical_url(): string
+    {
+        return app('HashtagCmsLayoutManager')->getCanonicalUrl();
     }
 }
 

@@ -113,6 +113,14 @@ class HashtagCmsServiceProvider extends ServiceProvider
         $router = $this->app->make(Router::class);
         $router->aliasMiddleware('cmsInterceptor', BeMiddleware::class);
         $router->aliasMiddleware('cmsModuleInfo', CmsModuleInfo::class);
+        // Guests on admin pages go to {admin}/login: run before Laravel's own auth check, which sends them to /login.
+        $kernel = $this->app->make(\Illuminate\Contracts\Http\Kernel::class);
+        if (method_exists($kernel, 'addToMiddlewarePriorityBefore')) {
+            $kernel->addToMiddlewarePriorityBefore(
+                \Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class,
+                \HashtagCms\Core\Middleware\Admin\RedirectGuestToAdminLogin::class
+            );
+        }
 
         //Middleware for Frontend
         $router->aliasMiddleware('interceptor', FeMiddleware::class);

@@ -107,12 +107,12 @@ class CloneSiteJob implements ShouldQueue
      */
     protected function cloneWithProgress(SiteClonerService $clonerService): array
     {
-        $results = [];
-        $totalSteps = 4; // Number of main steps
-        $currentStep = 0;
-
-        // We'll modify the service to accept a progress callback
-        // For now, we'll just execute and track
+        $total = count(SiteClonerService::STAGES);
+        // Each step reports as soon as it has finished, so the Site Cloner screen can show it while the rest runs.
+        $onStep = function (string $key, int $index, string $label, array $stepResults) use ($total) {
+            $ok = !in_array(false, array_map(fn ($r) => (bool) ($r['success'] ?? true), $stepResults), true);
+            event(new SiteCloningProgress($this->jobId, $key, $label, $index, $total, $ok, ['results' => $stepResults]));
+        };
 
         // The cloner saves through the admin's Site Settings code, which checks the signed-in user. A queue worker has
         // none, so every step was refused and the clone came out empty: act as the user who asked for it.
@@ -127,44 +127,11 @@ class CloneSiteJob implements ShouldQueue
             }
         }
         try {
-            $allResults = $clonerService->clone($this->sourceSiteId, $this->targetSiteId);
+            $results = $clonerService->clone($this->sourceSiteId, $this->targetSiteId, $onStep);
         } finally {
             if ($previous === null) {
                 Auth::forgetUser();
             }
-        }
-
-        // Group results by component to track progress
-        $stepGroups = [
-            'pivot_relations' => ['platform', 'hook', 'language', 'zone', 'country', 'currency'],
-            'settings' => ['modules', 'staticmodules', 'themes', 'categories', 'siteproperties', 'moduleproperties'],
-            'site_defaults' => ['site_defaults'],
-            'module_copy' => ['module_site_copy']
-        ];
-
-        foreach ($allResults as $result) {
-            $component = $result['component'] ?? 'unknown';
-
-            // Determine which step this belongs to
-            foreach ($stepGroups as $stepName => $components) {
-                if (in_array($component, $components)) {
-                    $currentStep++;
-
-                    event(new SiteCloningProgress(
-                        $this->jobId,
-                        $stepName,
-                        $result['message'] ?? 'Processing...',
-                        $currentStep,
-                        count($allResults),
-                        (bool) ($result['success'] ?? true),
-                        $result
-                    ));
-
-                    break;
-                }
-            }
-
-            $results[] = $result;
         }
 
         return $results;

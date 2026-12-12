@@ -39,6 +39,7 @@ use Symfony\Component\HttpFoundation\Response;
 use HashtagCms\Events\PageLoaded;
 use HashtagCms\Core\Utils\RedisCacheManager;
 use HashtagCms\Core\Utils\CacheKeys;
+use HashtagCms\Core\Utils\CanonicalUrl;
 
 
 class DataLoader
@@ -413,6 +414,10 @@ class DataLoader
             'theme' => $themeInfo,
             'props' => $propsInfo,
         ];
+        // The page's canonical URL and its hreflang alternates, built the same way as the server-rendered head.
+        $canonical = $this->canonicalFor($siteData, $langData->iso_code, $platformData->link_rewrite, $category, $htmlMetaData['html']['head']['meta']['metaCanonical'] ?? null);
+        $data['meta']['canonicalUrl'] = $canonical['canonicalUrl'];
+        $data['meta']['alternates'] = $canonical['alternates'];
 
         //Setting it back otherwise it will affect admin panel too.
         htcms_set_siteId_for_admin($oldSiteId);
@@ -710,7 +715,7 @@ class DataLoader
 
         $theme_dir = $themeData->directory;
 
-        $neg = '<meta name="generator" content="#CMS (https://www.hashtagcms.org/)">';
+        $neg = '<meta name="generator" content="HashtagCMS (https://www.hashtagcms.org/)">';
 
         $categoryHeaderContent = $this->parseStringForPath($categoryData->siteWise->header_content, $theme_dir);
         $categoryFooterContent = $this->parseStringForPath($categoryData->siteWise->footer_content, $theme_dir);
@@ -806,6 +811,39 @@ class DataLoader
         $data['page'] = $pageInfo;
 
         return $data;
+    }
+
+    /**
+     * Canonical URL and hreflang alternates for a page, as the load-data API returns them (meta.canonicalUrl,
+     * meta.alternates [{lang, href}]). A canonical URL set in the admin wins, and then there are no alternates.
+     *
+     * @return array{canonicalUrl: string, alternates: array<int, array{lang: string, href: string}>}
+     */
+    public function canonicalFor(Site $siteData, string $lang, string $platform, string $pagePath, ?string $override = null): array
+    {
+        $langs = $siteData->language()->orderBy('langs.id')->pluck('langs.iso_code')->all();
+        $platforms = $siteData->platform()->pluck('platforms.link_rewrite')->all();
+        $defaultLang = (string) Lang::where('id', $siteData->lang_id)->value('iso_code');
+        $defaultPlatform = (string) Platform::where('id', $siteData->platform_id)->value('link_rewrite');
+        $defaultCategory = (string) Category::withoutGlobalScopes()->where('id', $siteData->category_id)->value('link_rewrite');
+        $canonicalBase = SiteProp::where('site_id', $siteData->id)->where('name', CanonicalUrl::BASE_PROP)
+            ->orderByRaw('CASE WHEN platform_id = ? THEN 0 ELSE 1 END', [$siteData->platform_id])->value('value');
+
+        $builder = new CanonicalUrl(
+            CanonicalUrl::baseFor($siteData->domain, $canonicalBase, request()),
+            $defaultLang, $defaultPlatform, $langs, $platforms, $defaultCategory
+        );
+        $override = trim((string) $override);
+        if ($override !== '') {
+            $url = preg_match('#^[a-z][a-z0-9+.-]*://#i', $override) ? $override : $builder->base().'/'.ltrim($override, '/');
+
+            return ['canonicalUrl' => $url, 'alternates' => []];
+        }
+
+        return [
+            'canonicalUrl' => $builder->url($lang, $platform, $pagePath),
+            'alternates' => config('hashtagcms.seo.hreflang', true) ? $builder->alternates($platform, $pagePath) : [],
+        ];
     }
 
     /**

@@ -28,7 +28,7 @@
                             </div>
                             <div>
                                 <h4 class="font-bold text-slate-900 text-sm">{{ htcms_trans('hashtagcms::messages.email_us') }}</h4>
-                                <p class="text-slate-500 text-sm mt-1">hello@oceantheme.example</p>
+                                <p class="text-slate-500 text-sm mt-1">hello@hashtagcms.org</p>
                             </div>
                         </div>
                     </div>

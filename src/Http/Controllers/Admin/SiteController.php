@@ -3,6 +3,7 @@
 namespace HashtagCms\Http\Controllers\Admin;
 
 use HashtagCms\Core\Scopes\SiteScope;
+use HashtagCms\Core\Policies\RequiredRecords;
 
 use HashtagCms\Core\Attributes\ChangesData;
 
@@ -510,6 +511,10 @@ class SiteController extends BaseAdminController
                             : 'It is the site\'s default ' . ($source === Theme::class ? 'theme' : 'category') . '.'];
                         continue;
                     }
+                    if (($required = RequiredRecords::deleteDenied($row)) !== null) {
+                        $skipped[] = ['id' => $row->id, 'reason' => $required];
+                        continue;
+                    }
                     if ($row->forceDelete()) {
                         $deleted[] = $row;
                     }
@@ -954,8 +959,10 @@ class SiteController extends BaseAdminController
                 'success' => true,
                 'component' => 'queue',
                 'job_id' => $jobId,
-                'message' => "Cloning has started in the background (job {$jobId}). A queue worker copies the site; "
-                    . "check the target site's settings in a few minutes. Status: " . ($info['polling_url'] ?? ''),
+                // The screen follows the job at polling_url and shows one bar per step.
+                'polling_url' => $info['polling_url'] ?? null,
+                'stages' => \HashtagCms\Services\SiteCloner\SiteClonerService::stages('queued', 0),
+                'message' => "Copying in the background (job {$jobId}). You can leave this page; the copy goes on.",
             ]];
         }
 

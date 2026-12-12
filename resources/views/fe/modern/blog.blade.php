@@ -4,7 +4,7 @@
             <div class="flex flex-col md:flex-row">
                 <!-- Thumbnail -->
                 <div class="md:w-1/3 relative overflow-hidden">
-                    <a href="single-post.html" class="block h-full">
+                    <a href="{{htcms_get_path('blog')}}" class="block h-full">
                         <img src="%{resource_path}%/img/blog/standard/blog_post_1.jpg" class="w-full h-full object-cover transform transition-transform duration-700 group-hover:scale-110" alt="Blog Post">
                         <div class="absolute inset-0 bg-ocean-navy/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                     </a>
@@ -18,7 +18,7 @@
                     </div>
                     
                     <h2 class="text-2xl lg:text-3xl font-extrabold text-ocean-navy mb-4 group-hover:text-ocean-blue transition-colors">
-                        <a href="single-post.html">{{ htcms_trans('hashtagcms::messages.blog_title_placeholder') }}</a>
+                        <a href="{{htcms_get_path('blog')}}">{{ htcms_trans('hashtagcms::messages.blog_title_placeholder') }}</a>
                     </h2>
                     
                     <div class="flex items-center text-ocean-navy/40 text-sm font-medium mb-6">
@@ -31,7 +31,7 @@
                     </p>
 
                     <div>
-                        <a href="single-post.html" class="inline-flex items-center font-bold text-ocean-blue hover:text-ocean-navy transition-colors space-x-2 group/btn">
+                        <a href="{{htcms_get_path('blog')}}" class="inline-flex items-center font-bold text-ocean-blue hover:text-ocean-navy transition-colors space-x-2 group/btn">
                             <span>{{ htcms_trans('hashtagcms::messages.read_deeply') }}</span>
                             <i class="fa fa-arrow-right transform transition-transform group-hover/btn:translate-x-1"></i>
                         </a>

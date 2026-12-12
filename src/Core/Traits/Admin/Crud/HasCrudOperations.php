@@ -3,6 +3,7 @@
 namespace HashtagCms\Core\Traits\Admin\Crud;
 
 use HashtagCms\Core\Helpers\Message;
+use HashtagCms\Core\Policies\RequiredRecords;
 use HashtagCms\Events\CmsDataChanged;
 use HashtagCms\Models\QueryLogger;
 
@@ -168,6 +169,11 @@ trait HasCrudOperations
 
         if (!$this->checkPolicy('delete', $source)) {
             return json_encode(['id' => $id, 'success' => 0, 'message' => Message::getDeleteError()]);
+        }
+
+        // Records HashtagCMS can't run without (record 1, a site's defaults, hooks/themes in use, core admin modules).
+        if (($required = RequiredRecords::deleteDenied($source)) !== null) {
+            return json_encode(['id' => $id, 'success' => 0, 'message' => ['status' => 403, 'title' => 'Not deleted', 'message' => $required]]);
         }
 
         QueryLogger::enableQueryLog();

@@ -89,6 +89,7 @@ Configuration for Headless mode and External API loading.
 | `external_api_base_url` | string | `APP_URL` | Base URL for remote HashtagCMS API. |
 | `config_api` | string | URL | Endpoint for site configuration. |
 | `data_api` | string | URL | Endpoint for loading page data. |
+| `sitemap_api` | string | URL | Endpoint for the sitemap data (`sites/v1/sitemap`), used for `/sitemap.xml` in external API mode. |
 | `login_api` | string | URL | Endpoint for external user login. |
 | `logout_api` | string | URL | Endpoint for user logout. |
 | `user_me_api` | string | URL | Endpoint for user data. |
@@ -99,11 +100,23 @@ Configuration for Headless mode and External API loading.
 
 Each endpoint has its own env var (`HASHTAGCMS_CONFIG_API`, `HASHTAGCMS_DATA_API`, `HASHTAGCMS_LOGIN_API`,
 `HASHTAGCMS_LOGOUT_API`, `HASHTAGCMS_USER_ME_API`, `HASHTAGCMS_USER_PROFILE_UPDATE_API`, `HASHTAGCMS_PUBLISH_API`,
-`HASHTAGCMS_CONTACT_API`, `HASHTAGCMS_SUBSCRIBE_API`); left out, it is built from `HASHTAGCMS_EXTERNAL_API_BASE_URL`.
+`HASHTAGCMS_CONTACT_API`, `HASHTAGCMS_SUBSCRIBE_API`, `HASHTAGCMS_SITEMAP_API`); left out, it is built from `HASHTAGCMS_EXTERNAL_API_BASE_URL`.
 The three numbers are `HASHTAGCMS_EXTERNAL_SERVICE_TIMEOUT`, `HASHTAGCMS_EXTERNAL_CONFIG_CACHE_TTL` and
 `HASHTAGCMS_EXTERNAL_DATA_CACHE_TTL`.
 
 ---
+
+### `seo` Array
+One address per page, hreflang and the sitemap. See [SEO: Canonical URLs, hreflang and the Sitemap](49-seo-canonical-urls-and-sitemap.md).
+
+| Key | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `redirect_default_prefix` | bool | `true` | 301 `/en/web/x`, `/web/x`, `/hi/x` and a trailing slash to the canonical address (`HASHTAGCMS_REDIRECT_DEFAULT_PREFIX`). GET and HEAD frontend requests only. |
+| `hreflang` | bool | `true` | hreflang + x-default links in the page head, load-data `meta.alternates` and the sitemap (`HASHTAGCMS_HREFLANG`). |
+| `sitemap` | bool | `true` | Serve `/sitemap.xml` (`HASHTAGCMS_SITEMAP`). |
+| `sitemap_cache_ttl` | int | `60` | Minutes the frontend keeps the sitemap data; `0` builds it on every request (`HASHTAGCMS_SITEMAP_CACHE_TTL`). |
+
+The site prop `canonical_base` (for example `https://www.example.com`) fixes the base of every canonical URL.
 
 ### `service_urls` Array
 Service modules (a module's `data_handler` URL) are called by the server, so these calls are checked first, and so is
@@ -151,7 +164,7 @@ Backend configuration.
 | `theme` | `hashtagcms::be.modern` | Admin panel theme (the theme picked in the session, `modern` by default). |
 | `theme_assets` | `assets/hashtagcms/be/modern` | Public folder of the theme's assets. |
 | `resource_dir` | `be/modern` | Resource directory relative to assets. |
-| `base_path` | `/admin` | URL prefix for admin routes. |
+| `base_path` | `HASHTAGCMS_ADMIN_BASE_PATH`, default `/admin` | Where the admin panel lives, e.g. `HASHTAGCMS_ADMIN_BASE_PATH=/cms-admin`. Routes, links, the sign-in page and the guest redirect all follow it; `/admin` then answers 404. Run `php artisan config:clear` after changing it. |
 | `version` | `BE_RESOURCE_VERSION` | Admin asset version added as `?v=`. Bump it with `php artisan cms:version-bump --be`. |
 | `app_url` | `ADMIN_APP_URL`, else `APP_URL` | The admin's own address, when it differs from the site's. |
 | `media_path` | `/storage/media` | Public path of admin uploads. |
@@ -196,6 +209,7 @@ Backend configuration.
 | `cache_load_data_ttl` | int | `14400` | TTL (seconds) for `sites/v1/load-data` cache (`HASHTAGCMS_CACHE_LOAD_DATA_TTL`). |
 | `cache_load_data_mobile_ttl` | int | `14400` | TTL (seconds) for `sites/v1/load-data-mobile` cache (`HASHTAGCMS_CACHE_LOAD_DATA_MOBILE_TTL`). |
 | `cache_load_config_ttl` | int | `14400` | TTL (seconds) for `configs/v1/site-configs` cache (`HASHTAGCMS_CACHE_LOAD_CONFIG_TTL`). |
+| `cache_sitemap_ttl` | int | `3600` | TTL (seconds) for `sites/v1/sitemap` cache (`HASHTAGCMS_CACHE_SITEMAP_TTL`). |
 | `cache_header_include` | array | `x-api-secret`, `x-site`, `x-lang`, `x-platform`, `x-category`, `x-microsite` | Request headers that are part of the API cache key (`HASHTAGCMS_CACHE_HEADER_INCLUDE`). |
 | `throttle_login` | string | `throttle:10,1` | Rate limit for `public/user/v1/login`. |
 | `throttle_register` | string | `throttle:5,1` | Rate limit for `public/user/v1/register`. |

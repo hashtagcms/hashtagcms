@@ -128,12 +128,27 @@ class SiteCloneQueueTest extends TestCase
             ->assertOk()->json();
         $this->assertCount(1, $rows);
         $this->assertTrue($rows[0]['success']);
-        $this->assertStringContainsString('started in the background', $rows[0]['message']);
+        $this->assertStringContainsString('in the background', $rows[0]['message']);
         $this->assertSame(1, DB::table('jobs')->count());
+        // The screen follows polling_url and draws one bar per step.
+        $this->assertNotEmpty($rows[0]['polling_url']);
+        $this->assertSame(['waiting', 'waiting', 'waiting', 'waiting'], array_column($rows[0]['stages'], 'state'));
+        $queued = $this->asSuper()->getJson($rows[0]['polling_url'])->assertOk()->json();
+        $this->assertSame('queued', $queued['state']);
+        $this->assertSame(0, $queued['done_steps']);
 
         $this->app['auth']->forgetGuards();
         $this->artisan('queue:work', ['--once' => true, '--stop-when-empty' => true]);
-        $this->assertSame('completed', $this->asSuper()->getJson($this->url('site/getCloneStatus/'.$rows[0]['job_id']))->json('status'));
+        $done = $this->asSuper()->getJson($this->url('site/getCloneStatus/'.$rows[0]['job_id']))->json();
+        $this->assertSame('completed', $done['status']);
+        $this->assertSame('completed', $done['state']);
+        $this->assertSame(['done', 'done', 'done', 'done'], array_column($done['stages'], 'state'));
+        $this->assertNotEmpty($done['results']);
+        // Step by step: each step lists its own rows, and the step history is kept.
+        $this->assertNotEmpty($done['stages'][0]['results']);
+        $this->assertSame('platform', $done['stages'][0]['results'][0]['component']);
+        $this->assertSame(count($done['stages'][0]['results']), $done['stages'][0]['ok'] + $done['stages'][0]['failed']);
+        $this->assertArrayHasKey('steps', $done);
         $this->assertGreaterThan(0, DB::table('category_site')->where('site_id', $target)->count());
     }
 
@@ -192,5 +207,35 @@ class SiteCloneQueueTest extends TestCase
         $this->asSuper()->get($this->url('language/translator'))->assertOk()
             ->assertSee('data-run-mode=', false)->assertSee('&quot;worker_running&quot;:false', false);
         $this->asSuper()->get($this->url('site/copysite'))->assertOk()->assertSee('data-run-mode=', false);
+    }
+
+    public function test_each_step_reports_as_it_finishes_and_the_bars_follow(): void
+    {
+        $target = $this->secondSite();
+        $seen = [];
+        $this->asSuper();
+        app(\HashtagCms\Services\SiteCloner\SiteClonerService::class)->clone(Site::first()->id, $target,
+            function (string $key, int $index) use (&$seen) {
+                $seen[] = [$key, $index];
+            });
+        $this->assertSame(array_keys(\HashtagCms\Services\SiteCloner\SiteClonerService::STAGES), array_column($seen, 0));
+        $this->assertSame([1, 2, 3, 4], array_column($seen, 1));
+
+        $status = \HashtagCms\Http\Controllers\Admin\SiteController::withStages(['status' => 'in_progress', 'step_number' => 2]);
+        $this->assertSame('running', $status['state']);
+        $this->assertSame(['done', 'done', 'running', 'waiting'], array_column($status['stages'], 'state'));
+        $failed = \HashtagCms\Http\Controllers\Admin\SiteController::withStages(['status' => 'failed', 'step_number' => 1, 'error' => 'boom']);
+        $this->assertSame(['done', 'failed', 'waiting', 'waiting'], array_column($failed['stages'], 'state'));
+        $this->assertSame('boom', $failed['stages'][1]['message']);
+
+        // While running, the finished steps' rows come from the step history.
+        $partial = \HashtagCms\Http\Controllers\Admin\SiteController::withStages(['status' => 'in_progress', 'step_number' => 1,
+            'steps' => [['step' => 'attach_pivot_relations', 'data' => ['results' => [
+                ['component' => 'platform', 'success' => true, 'message' => 'Platform copied'],
+                ['component' => 'hook', 'success' => false, 'message' => 'Unable to copy hook'],
+            ]]]]]);
+        $this->assertSame(1, $partial['stages'][0]['ok']);
+        $this->assertSame(1, $partial['stages'][0]['failed']);
+        $this->assertSame([], $partial['stages'][1]['results']);
     }
 }

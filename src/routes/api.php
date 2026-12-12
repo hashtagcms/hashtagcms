@@ -57,6 +57,11 @@ Route::middleware(['api', TrustInternalForwardedFor::class, SingleValueParams::c
     Route::get('sites/v1/load-data', [ServiceController::class, 'loadData']);
 
     /**
+     * Sitemap data (what /sitemap.xml lists), for a frontend on the external API
+     */
+    Route::get('sites/v1/sitemap', [ServiceController::class, 'sitemap']);
+
+    /**
      * Load data for mobile
      */
     Route::get('sites/v1/load-data-mobile', [ServiceController::class, 'loadDataMobile']);

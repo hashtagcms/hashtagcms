@@ -121,6 +121,7 @@ return [
         'external_api_base_url' => env('HASHTAGCMS_EXTERNAL_API_BASE_URL', env('APP_URL')),
         'config_api' => env('HASHTAGCMS_CONFIG_API', env('HASHTAGCMS_EXTERNAL_API_BASE_URL') . '/api/hashtagcms/public/configs/v1/site-configs'),
         'data_api' => env('HASHTAGCMS_DATA_API', env('HASHTAGCMS_EXTERNAL_API_BASE_URL') . '/api/hashtagcms/public/sites/v1/load-data'),
+        'sitemap_api' => env('HASHTAGCMS_SITEMAP_API', env('HASHTAGCMS_EXTERNAL_API_BASE_URL') . '/api/hashtagcms/public/sites/v1/sitemap'),
         'login_api' => env('HASHTAGCMS_LOGIN_API', env('HASHTAGCMS_EXTERNAL_API_BASE_URL') . '/api/hashtagcms/public/user/v1/login'),
         'logout_api' => env('HASHTAGCMS_LOGOUT_API', env('HASHTAGCMS_EXTERNAL_API_BASE_URL') . '/api/hashtagcms/user/v1/logout'),
         'user_me_api' => env('HASHTAGCMS_USER_ME_API', env('HASHTAGCMS_EXTERNAL_API_BASE_URL') . '/api/hashtagcms/user/v1/me'),
@@ -168,6 +169,24 @@ return [
      * or now (always in the request). Each admin can change it on those screens.
      */
     'copy_run_mode' => env('HASHTAGCMS_COPY_RUN_MODE', 'auto'),
+    /**
+     * SEO: one address per page. The default language and platform are left out of URLs (/blog, not /en/web/blog);
+     * any other language or platform keeps both (/hi/web/blog). Every page gets a canonical link and, on a site with
+     * more than one language, hreflang links (one per language plus x-default). The load-data API returns the same
+     * as meta.canonicalUrl and meta.alternates. A canonical URL set on a category or page in the admin wins.
+     * redirect_default_prefix: 301 any other spelling of a page's prefix (/en/web/blog, /web/blog, /hi/blog) and a
+     * trailing slash to the canonical address (GET and HEAD frontend requests only).
+     * The base of the URLs is the request's own host when it is the site's Domain, else the site's Domain; a site
+     * prop named canonical_base (https://www.example.com) pins it, for example for a headless frontend elsewhere.
+     * sitemap: serve /sitemap.xml, listing the same canonical URLs (with hreflang alternates). sitemap_cache_ttl:
+     * minutes the frontend keeps the sitemap data (0 = build it on every request).
+     */
+    'seo' => [
+        'redirect_default_prefix' => env('HASHTAGCMS_REDIRECT_DEFAULT_PREFIX', true),
+        'hreflang' => env('HASHTAGCMS_HREFLANG', true),
+        'sitemap' => env('HASHTAGCMS_SITEMAP', true),
+        'sitemap_cache_ttl' => env('HASHTAGCMS_SITEMAP_CACHE_TTL', 60),
+    ],
     /** Internal Cache */
     'enable_cache' => env('HASHTAGCMS_ENABLE_CACHE', true),
     // Namespace isolates all cache keys per project on a shared Redis server.

@@ -28,6 +28,9 @@
     --color-amber-700: oklch(55.5% 0.163 48.998);
     --color-amber-800: oklch(47.3% 0.137 46.201);
     --color-amber-900: oklch(41.4% 0.112 45.904);
+    --color-yellow-50: oklch(98.7% 0.026 102.212);
+    --color-yellow-300: oklch(90.5% 0.182 98.111);
+    --color-yellow-800: oklch(47.6% 0.114 61.907);
     --color-green-50: oklch(98.2% 0.018 155.826);
     --color-green-100: oklch(96.2% 0.044 156.743);
     --color-green-200: oklch(92.5% 0.084 155.995);
@@ -544,6 +547,9 @@
     @media (width >= 96rem) {
       max-width: 96rem;
     }
+  }
+  .m-0 {
+    margin: calc(var(--spacing) * 0);
   }
   .-mx-4 {
     margin-inline: calc(var(--spacing) * -4);
@@ -1848,6 +1854,9 @@
       border-color: color-mix(in oklab, var(--color-white) 10%, transparent);
     }
   }
+  .border-yellow-300 {
+    border-color: var(--color-yellow-300);
+  }
   .border-t-transparent {
     border-top-color: transparent;
   }
@@ -2232,6 +2241,9 @@
       background-color: color-mix(in oklab, var(--color-white) 95%, transparent);
     }
   }
+  .bg-yellow-50 {
+    background-color: var(--color-yellow-50);
+  }
   .bg-gradient-to-b {
     --tw-gradient-position: to bottom in oklab;
     background-image: linear-gradient(var(--tw-gradient-stops));
@@ -2483,9 +2495,6 @@
   }
   .text-center {
     text-align: center;
-  }
-  .text-justify {
-    text-align: justify;
   }
   .text-left {
     text-align: left;
@@ -2778,6 +2787,9 @@
   .text-green-600 {
     color: var(--color-green-600);
   }
+  .text-green-700 {
+    color: var(--color-green-700);
+  }
   .text-indigo-300 {
     color: var(--color-indigo-300);
   }
@@ -2906,6 +2918,9 @@
     @supports (color: color-mix(in lab, red, red)) {
       color: color-mix(in oklab, var(--color-white) 80%, transparent);
     }
+  }
+  .text-yellow-800 {
+    color: var(--color-yellow-800);
   }
   .capitalize {
     text-transform: capitalize;
@@ -5938,12 +5953,12 @@
 }
 
 
-.is-dragging-active .js_delete_from_hook[data-v-1d8c65cd],
-.is-dragging-active .js_delete[data-v-1d8c65cd] {
+.is-dragging-active .js_delete_from_hook[data-v-13cbbc18],
+.is-dragging-active .js_delete[data-v-13cbbc18] {
     pointer-events: none !important;
     opacity: 0.3;
 }
-.module-drop-eager[data-v-1d8c65cd] {
+.module-drop-eager[data-v-13cbbc18] {
     outline: 2px dashed #6366f1 !important;
     outline-offset: -2px;
     background-color: rgba(99, 102, 241, 0.03);

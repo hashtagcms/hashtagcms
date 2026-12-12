@@ -13,8 +13,9 @@ return [
     'cmsInfo' => [
         'defaultPage' => 'dashboard',
         'site_label' => '#CMS - Admin',
-        'base_path' => '/admin',
-        'version' => env('BE_RESOURCE_VERSION', '071220261430'),
+        // Where the admin panel lives (default /admin). Set HASHTAGCMS_ADMIN_BASE_PATH=/cms-admin to move it.
+        'base_path' => '/' . trim((string) env('HASHTAGCMS_ADMIN_BASE_PATH', 'admin'), '/'),
+        'version' => env('BE_RESOURCE_VERSION', '101220261300'),
         'theme' => "hashtagcms::be.$activeTheme",
         'theme_assets' => "assets/hashtagcms/be/$activeTheme",
         'app_url' => env('ADMIN_APP_URL', env('APP_URL')),

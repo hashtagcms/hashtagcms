@@ -59,6 +59,7 @@ HashtagCMS reuses a few everyday words with a precise meaning. These are the one
 30. [API Reference](30-api-reference.md) - Every endpoint
 36. [External API Loading](36-external-api-loading.md) - A frontend that reads another install's API
 37. [Zero-Database Authentication](37-zero-db-auth.md) - Sign-in through the API
+49. [SEO: Canonical URLs, hreflang and the Sitemap](49-seo-canonical-urls-and-sitemap.md) - One address per page, 301s, `/sitemap.xml`
 
 ### Extending
 14. [Custom Modules](14-custom-modules.md)

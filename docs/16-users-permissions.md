@@ -73,9 +73,32 @@ HashtagCMS keeps everyone in the same `users` table and tells them apart by `use
     (`POST /api/hashtagcms/public/user/v1/register`). They get no role and cannot open `/admin` (`403`) or the private
     API. A visitor account cannot be turned into staff from the frontend.
 
+## Admin sign-in
+Staff sign in at `{admin}/login` (default `/admin/login`; the prefix is `hashtagcmsadmin.cmsInfo.base_path`). A guest
+who opens any admin page is sent there with `?redirect=` and comes back to that page after signing in (only a path on
+the same site is followed); an AJAX or JSON call gets `401` instead. Only `Staff` accounts can sign in there, with 5
+tries a minute per e-mail and address. **Forgot password?** (`{admin}/password/forgot`) mails a reset link to
+`{admin}/password/reset/{token}` for Staff only, with the same answer for every e-mail. Sign out posts to
+`{admin}/logout`. The page is `resources/views/be/modern/auth/index.blade.php`; publish the admin views to change it.
+
 ## Passwords
 - **Password reset** (`/password/forgot` and the API's `password/forgot`) always gives the same answer, whether or not
   an account uses the e-mail, so the form does not show who is registered. The link is mailed; if mail is not set up,
   see `mail_fallback` in the [Configuration Reference](32-config-reference.md).
 - A new password signs the user out of their other sessions and revokes their API tokens.
 - To change a staff password, use **Admin > Authors**; an empty password field there keeps the current one.
+
+## Records that can't be deleted
+
+Some records hold HashtagCMS together, so the admin refuses to delete them and says why (same rules in the PHP and Java editions). This applies to the module's delete button and to Site Settings' "Remove selected".
+
+| What | Why |
+|------|-----|
+| Site 1, user 1, language 1, platform 1 | The installer, the `cms` commands and the fallbacks use them. |
+| A site's default language, platform, theme and category | The site can't render without them. Choose another default for the site first. |
+| A theme that a category still uses | Give those categories another theme first. |
+| A hook that a module placement or a theme's skeleton still uses | Remove it from those first. |
+| The core admin modules (Dashboard, Sites, CMS Modules, Authors, Roles, Roles Rights) and the menus that hold them | Without them you could lock yourself out of the admin. |
+| The site property `site_installed` | It keeps the installer closed. |
+
+The "keep at least N records" rule (`minResults`) still applies on top of this. Editing these records is not affected.

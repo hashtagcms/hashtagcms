@@ -231,7 +231,34 @@ class ServiceController extends ApiBaseController
 
         return $result;
     }
-    /**
+        /**
+     * The site's sitemap as data (see SitemapLoader): which pages, on which platform, in which languages, and the
+     * defaults a frontend needs to build each address with CanonicalUrl. The frontend's /sitemap.xml uses it when it
+     * runs on the external API.
+     *
+     * @queryParam $site site context
+     */
+    public function sitemap(Request $request): array|JsonResponse
+    {
+        $context = $request->query('site') ?? $request->header('x-site');
+        if (empty($context)) {
+            return response()->json(['message' => 'Site context is missing.', 'status' => Response::HTTP_BAD_REQUEST], Response::HTTP_BAD_REQUEST);
+        }
+        try {
+            $site = Site::where('context', $context)->first();
+            if ($site === null) {
+                return response()->json(['message' => 'Site not found.', 'status' => Response::HTTP_NOT_FOUND], Response::HTTP_NOT_FOUND);
+            }
+            $key = RedisCacheManager::generateKey(RedisCacheManager::getApiPrefix() . CacheKeys::SITEMAP, [$context]);
+
+            return RedisCacheManager::remember($key, fn () => (new \HashtagCms\Core\Main\SitemapLoader())->load($site),
+                $this->getCacheTTL('cache_sitemap_ttl', 3600));
+        } catch (\Throwable $exception) {
+            return $this->errorResponse($exception);
+        }
+    }
+
+/**
      * Get Latest Blogs
      * @param Request $request
      * @return array|string|\Illuminate\Http\JsonResponse

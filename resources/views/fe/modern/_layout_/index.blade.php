@@ -15,7 +15,7 @@
     <title>{!! $layoutManager->getTitle() !!}</title>
     @php
         $lottieFile = $layoutManager->getViewThemeFolder() . "._layout_.lottie";
-        $bodyCss = $layoutManager->getFestivalCss();
+        $bodyCss = $layoutManager->getBodyCss(); // the festival class, then the theme's Body Class
         $bodyBackground = "";
         if (!empty($layoutManager->getBodyBackgroundImage())) {
             $bodyBackground = $layoutManager->getBodyBackgroundImage() . ";background-repeat: no-repeat;background-attachment: fixed;background-position: center;";
@@ -23,12 +23,10 @@
     @endphp
 
     <script>
-        window.Laravel = {!! json_encode([
-    'csrfToken' => csrf_token()
-]) !!};
         let _siteProps_ = <?php echo htcms_get_site_props(true); ?>;
-        window.Laravel.configData = {};
-        window.Laravel.configData.media = <?php echo json_encode(config('hashtagcms.media')) ?>;
+        // Read by the web SDK (HashtagCms.AppConfig: media URLs). The CSRF token is in the csrf-token meta tag.
+        window.HashtagCms = window.HashtagCms || {};
+        window.HashtagCms.configData = {media: <?php echo json_encode(config('hashtagcms.media')) ?>};
     </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
         integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw=="

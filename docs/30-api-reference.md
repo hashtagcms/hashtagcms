@@ -46,8 +46,27 @@ A missing value answers `400` (`Lang is missing` and so on); an unknown one `404
     "meta": {
         "site": {...}, "platform": {...}, "lang": {...}, "category": {...}, "page": {...},
         "theme": { "hooks": [ { "alias": "HOOK_HEADER", "modules": [...] } ] },
-        "props": [...]
+        "props": [...],
+        "canonicalUrl": "https://www.example.com/example",
+        "alternates": [ { "lang": "en", "href": "https://www.example.com/example" }, { "lang": "x-default", "href": "..." } ]
     }
+}
+```
+
+`meta.canonicalUrl` is the page's one address (the default language and platform left out), and `meta.alternates` its
+hreflang links (empty with one language, or when the page has its own Meta Canonical). See
+[SEO: Canonical URLs, hreflang and the Sitemap](49-seo-canonical-urls-and-sitemap.md).
+
+### `GET /api/hashtagcms/public/sites/v1/sitemap`
+What the site's `/sitemap.xml` lists, as data. **Parameters**: `site` (or `x-site`). `400` without it, `404` for an
+unknown site. Cached for `cache_sitemap_ttl` seconds.
+
+```json
+{
+    "domain": "www.example.com", "canonicalBase": null,
+    "defaultLang": "en", "defaultPlatform": "web", "defaultCategory": "/",
+    "langs": ["en", "hi"], "platforms": ["web"],
+    "urls": [ { "platform": "web", "path": "blog/hello-world", "langs": ["en", "hi"], "lastmod": "2026-12-09" } ]
 }
 ```
 

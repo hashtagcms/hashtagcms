@@ -22,10 +22,12 @@
                             {{$title}}
                         </h1>
                         <div class="flex items-center gap-6 text-slate-400 text-sm font-medium">
+                            @if(!empty($data['created_at']))
                             <span class="flex items-center gap-2">
                                 <i class="fa fa-calendar-o"></i>
-                                <span>{{getFormattedDate($data['created_at'] ?? now())}}</span>
+                                <span>{{getFormattedDate($data['created_at'])}}</span>
                             </span>
+                            @endif
                             @if(!empty($data['author']))
                                 <span class="flex items-center gap-2">
                                     <i class="fa fa-user-circle-o"></i>

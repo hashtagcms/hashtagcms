@@ -18,6 +18,7 @@ use HashtagCms\Core\Context\RequestContext;
 use HashtagCms\Core\Context\Resolvers\LanguageResolver;
 use HashtagCms\Core\Context\Resolvers\PlatformResolver;
 use HashtagCms\Core\Context\Resolvers\RouteResolver;
+use HashtagCms\Core\Context\Resolvers\CanonicalRedirectResolver;
 
 trait BaseInfo
 {
@@ -78,6 +79,7 @@ trait BaseInfo
                 SiteConfigResolver::class,
                 LanguageResolver::class,
                 PlatformResolver::class,
+                CanonicalRedirectResolver::class,
                 RouteResolver::class,
             ])
             ->via('resolve')

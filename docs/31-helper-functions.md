@@ -15,7 +15,14 @@ Get full URL for a resource (uses `MEDIA_URL` from env).
 Get full URL including domain for a given path.
 
 #### `htcms_get_path(string $path): string`
-Get language/platform aware path.
+A link to `$path` in the current language and platform, by the canonical rule: no prefix in the site's default
+language and platform, `/hi/web/...` otherwise (see docs/49).
+
+#### `htcms_get_canonical_url(): string`
+The current page's canonical URL (the admin's Meta Canonical when set).
+
+#### `htcms_join_path(string ...$parts): string`
+Joins path parts with single slashes and no trailing slash.
 
 #### `htcms_get_js_resource(string $path): string`
 Get path for JS file in current theme.
@@ -105,7 +112,9 @@ Get human readable date (e.g. "2 hours ago").
 The frontend asset version (`FE_RESOURCE_VERSION`), or `''` when none is set.
 
 #### `htcms_get_language_url(string $isoCode, ?string $path = null): string`
-The current page's address in another language, for a language switcher.
+The current page's address in another language, for a language switcher (its canonical address: no prefix for the
+site's default language and platform). Without `$path` it is the page being viewed: on `/blog/my-post` it gives
+`/hi/web/blog/my-post`. With `$path`, that path in the other language.
 
 #### `htcms_get_breadcrumb(): array`
 Breadcrumb of the current category and page.

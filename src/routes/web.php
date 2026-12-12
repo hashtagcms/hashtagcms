@@ -37,6 +37,19 @@ $defaultPage = config('hashtagcmsadmin.cmsInfo.defaultPage', 'dashboard');
 $adminBasePath = config('hashtagcmsadmin.cmsInfo.base_path', 'admin');
 //Register Admin
 Route::prefix($adminBasePath)->group(function () use ($namespace, $appNamespace, $defaultPage) {
+    // The admin's own sign-in page, with forgot and reset password (Staff only), as in the Java edition. Before the
+    // catch-all below, which would otherwise take /admin/login as a module.
+    Route::middleware(['web'])->group(function () {
+        $auth = \HashtagCms\Http\Controllers\AdminAuthController::class;
+        Route::get('login', [$auth, 'login'])->name('admin.login');
+        Route::post('login', [$auth, 'authenticate'])->middleware('throttle:10,1');
+        Route::post('logout', [$auth, 'logout'])->name('admin.logout');
+        Route::get('password/forgot', [$auth, 'forgot'])->name('admin.password.request');
+        Route::post('password/email', [$auth, 'sendLink'])->middleware('throttle:5,1')->name('admin.password.email');
+        Route::get('password/reset/{token}', [$auth, 'resetForm'])->name('admin.password.reset');
+        Route::post('password/reset', [$auth, 'reset'])->middleware('throttle:10,1')->name('admin.password.update');
+    });
+
     Route::get('/heartbeat', function () {
         return response()->json(['status' => 'alive']);
     })->middleware(['web', 'auth:sanctum'])->name('admin.heartbeat');
@@ -157,10 +170,13 @@ Route::prefix($adminBasePath)->group(function () use ($namespace, $appNamespace,
             abort(404);
         }
 
-    })->middleware(['web', 'auth:sanctum', 'cmsModuleInfo', 'cmsInterceptor'])->where('params', HashtagCms::getIgnoredPath());
+    })->middleware(['web', \HashtagCms\Core\Middleware\Admin\RedirectGuestToAdminLogin::class, 'auth:sanctum', 'cmsModuleInfo', 'cmsInterceptor'])->where('params', HashtagCms::getIgnoredPath());
 });
 
 if (HashtagCms::isRoutesEnabled()) {
+
+    // The site's canonical URLs (config hashtagcms.seo.sitemap); before the catch-all so the CMS doesn't take it.
+    Route::get('sitemap.xml', [\HashtagCms\Http\Controllers\SitemapController::class, 'index']);
 
     Route::match(['get', 'post', 'delete'], '{all?}', function (Request $request, $all = '/') {
         

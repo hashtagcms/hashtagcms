@@ -143,7 +143,7 @@ trait AsyncSiteCloning
                 ], 404);
             }
 
-            return response()->json($status);
+            return response()->json(self::withStages($status));
 
         } catch (\Exception $e) {
             return response()->json([
@@ -151,5 +151,40 @@ trait AsyncSiteCloning
                 'message' => 'Failed to get job status: ' . $e->getMessage()
             ], 500);
         }
+    }
+
+    /**
+     * Adds what the Site Cloner screen draws (same keys as Java): state (queued, running, completed or failed),
+     * done_steps, total_steps and stages, one row per step.
+     */
+    public static function withStages(array $status): array
+    {
+        $state = match ($status['status'] ?? '') {
+            'completed' => 'completed',
+            'failed' => 'failed',
+            'queued' => 'queued',
+            default => 'running',
+        };
+        $done = (int) ($status['step_number'] ?? 0);
+        $total = count(\HashtagCms\Services\SiteCloner\SiteClonerService::STAGES);
+        $status['state'] = $state;
+        $status['done_steps'] = $state === 'completed' ? $total : $done;
+        $status['total_steps'] = $total;
+        // Each step's own rows: all results once done, else what the finished steps reported so far.
+        $results = $status['results'] ?? null;
+        if (!is_array($results)) {
+            $results = [];
+            foreach ($status['steps'] ?? [] as $step) {
+                foreach (($step['data']['results'] ?? []) as $row) {
+                    $results[] = $row;
+                }
+            }
+            foreach ($status['partial_results'] ?? [] as $row) {
+                $results[] = $row;
+            }
+        }
+        $status['stages'] = \HashtagCms\Services\SiteCloner\SiteClonerService::stages($state, $done, $status['error'] ?? null, $results);
+
+        return $status;
     }
 }
