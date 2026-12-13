@@ -16,6 +16,7 @@
         $sub_title = old('sub_title');
         $parent_id = old('parent_id');
         $icon_css = old('icon_css');
+        $menu_group = old('menu_group');
         $list_view_name = old('icon_css', 'listing');
         $edit_view_name = old('icon_css', 'addedit');
 
@@ -88,6 +89,10 @@
                             <div class="space-y-2">
                                 {!! FormHelper::label('icon_css', 'Dashboard Icon (FontAwesome)', array('class' => 'text-sm font-medium text-slate-700 block')) !!}
                                 {!! FormHelper::input('text', 'icon_css', $icon_css , array('class'=>'form-control w-full bg-white border transition-all duration-300 outline-none font-bold text-xs tracking-tight py-3.5 rounded-xl px-4 pl-3 hover:border-gray-300 border-gray-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 text-gray-900', 'placeholder' => 'fa fa-cube')) !!}
+                            </div>
+                            <div class="space-y-2">
+                                {!! FormHelper::label('menu_group', 'Menu Section', array('class' => 'text-sm font-medium text-slate-700 block')) !!}
+                                {!! FormHelper::input('text', 'menu_group', $menu_group , array('class'=>'form-control w-full bg-white border transition-all duration-300 outline-none font-bold text-xs tracking-tight py-3.5 rounded-xl px-4 pl-3 hover:border-gray-300 border-gray-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 text-gray-900', 'placeholder' => 'e.g. HashtagCMS (empty = no heading)', 'maxlength' => '50')) !!}
                             </div>
                         </div>
                     </div>

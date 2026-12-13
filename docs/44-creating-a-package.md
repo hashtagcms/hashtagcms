@@ -212,6 +212,13 @@ Menu entries are rows in `cms_modules`. **Never hardcode ids** — they collide
 with core and other packages. Define modules by slug, reference parents by slug,
 and let the database assign the id.
 
+### Menu section (`menu_group`)
+
+`cms_modules.menu_group` (nullable, 50) is the left menu heading a top-level item is shown under. HashtagCMS's own
+items use `HashtagCMS`. Give your package's top-level row its own group (e.g. `'menu_group' => 'Billing'`) to get its
+own heading, or leave it null to sit with the app's other ungrouped items (a section under a line). Children follow
+their parent. Editable in Settings > CMS Modules ("Menu Section").
+
 ### The registry
 
 ```php

@@ -46,6 +46,7 @@ class CmsmoduleController extends BaseAdminController
             'controller_name' => ['required', 'max:255', Rule::unique('cms_modules')->whereNull('deleted_at')->ignore($request->input('id', 0))],
             'sub_title' => 'required|max:100',
             'icon_css' => 'max:255',
+            'menu_group' => 'nullable|max:50',
             'parent_id' => 'nullable|numeric',
             'position' => 'numeric',
         ];
@@ -66,6 +67,10 @@ class CmsmoduleController extends BaseAdminController
         $saveData['icon_css'] = $data['icon_css'];
         $saveData['list_view_name'] = $data['list_view_name'];
         $saveData['edit_view_name'] = $data['edit_view_name'];
+        // Left menu section heading; empty = none (only touched when the form sends it).
+        if (array_key_exists('menu_group', $data)) {
+            $saveData['menu_group'] = trim((string) $data['menu_group']) === '' ? null : trim((string) $data['menu_group']);
+        }
 
         //date
         $saveData['updated_at'] = htcms_get_current_date();
