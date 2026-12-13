@@ -123,7 +123,7 @@ class InfoLoader
     /**
      * Get Info Keeper
      *
-     * @param  null  $key
+     * @param  string|null  $key
      */
     public function getInfoKeeper($key = null): mixed
     {

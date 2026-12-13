@@ -7,6 +7,10 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use HashtagCms\Events\CopyLangData;
 
+/**
+ * @property int $id
+ * @property string $iso_code
+ */
 class Lang extends AdminBaseModel
 {
     protected $guarded = [];

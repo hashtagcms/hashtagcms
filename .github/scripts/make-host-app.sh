@@ -22,3 +22,7 @@ php -r '$f = "composer.json"; $j = json_decode(file_get_contents($f), true);
   file_put_contents($f, json_encode($j, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");'
 composer dump-autoload --no-interaction
 touch database/dusk.sqlite
+
+# cms:install comments out Laravel's stock welcome route so / reaches HashtagCMS; the tests don't run cms:install,
+# so do the same here (otherwise / answers Laravel's welcome page).
+printf '<?php\n\n// Laravel welcome route removed so / reaches HashtagCMS.\n' > routes/web.php
