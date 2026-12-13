@@ -17,6 +17,7 @@ use HashtagCms\Console\Commands\CmsLanguageInstall;
 use HashtagCms\Console\Commands\CmsValidatorCommand;
 use HashtagCms\Console\Commands\Cmsversion;
 use HashtagCms\Console\Commands\CmsVersionBump;
+use HashtagCms\Console\Commands\CmsUpgradeCheck;
 use HashtagCms\Console\Commands\ImportDatabaseData;
 use HashtagCms\Console\Commands\ExportDatabaseData;
 use HashtagCms\Console\Commands\SetupStandalone;
@@ -387,6 +388,7 @@ class HashtagCmsServiceProvider extends ServiceProvider
                 // Utility commands
             Cmsversion::class,
             CmsVersionBump::class,
+            CmsUpgradeCheck::class,
 
             // Data management commands
             ImportDatabaseData::class,

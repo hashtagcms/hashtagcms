@@ -416,6 +416,9 @@ the core migrations, the seed and then the package migrations in the right order
 
 ## Upgrading
 
+After `composer update`, run `php artisan cms:upgrade-check`: it lists what your app still has to do (migrations,
+admin assets, admin-ui-kit, asset version, storage link), each with the command to run.
+
 Read the **Upgrading** notes of each version in the [changelog](../changelog.md). For 3.1.4: run
 `php artisan migrate`, and on Laravel 11+ move images uploaded earlier from `storage/app/private/media` to
 `storage/app/public/media`.

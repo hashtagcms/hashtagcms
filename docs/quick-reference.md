@@ -58,6 +58,7 @@ php artisan cms:language-install fr,de
 # Version
 php artisan cms:version
 php artisan cms:version-bump              # new ?v= for CSS/JS after a release
+php artisan cms:upgrade-check             # after composer update: what to migrate, copy or bump
 
 # Generate code
 php artisan cms:module                    # interactive admin module wizard

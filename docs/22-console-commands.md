@@ -110,6 +110,31 @@ Restart a long-lived server (Octane, queue workers) afterwards.
 
 ---
 
+#### cms:upgrade-check
+
+Run it after `composer update` brought a new HashtagCMS. It lists what your app still has to do, each with the
+command that does it, and changes nothing:
+
+| Check | Fix it shows |
+| :--- | :--- |
+| HashtagCMS migrations that have not run | `php artisan migrate` |
+| Admin assets: your copy in `public/assets/hashtagcms/be` differs from the package (skipped when your app builds the admin itself) | `cp -R vendor/hashtagcms/hashtagcms/public/assets/be/. public/assets/hashtagcms/be/` |
+| Installer assets (`public/assets/hashtagcms/installer`) | the same copy for `installer` |
+| `@hashtagcms/admin-ui-kit` in your app's `package.json` is older than the package's | `npm install @hashtagcms/admin-ui-kit@<version> && npm run build` |
+| `BE_RESOURCE_VERSION` is older than the package's default, so browsers keep the old admin script | `php artisan cms:version-bump --be` |
+| `public/storage` is missing | `php artisan storage:link` |
+| Admin views you published to `resources/views/vendor/hashtagcms/be` differ from the package | a warning only: they may hold your own edits |
+
+**Usage**:
+```bash
+php artisan cms:upgrade-check          # ✓ / ✗ per check, with the command to run
+php artisan cms:upgrade-check --json   # the same as JSON (for CI)
+```
+
+The exit code is 1 when something must be done (warnings alone don't fail). Hard-reload the admin page afterwards.
+
+---
+
 ## Code Generation
 
 ### cms:module _(Interactive Wizard)_
