@@ -68,7 +68,7 @@
     "postcss": "8.5.34",
     "postcss-loader": "8.2.1",
     "sass": "1.98.0",
-    "sass-loader": "16.0.5",
+    "sass-loader": "17.1.1",
     "tailwindcss": "4.2.1",
     "vue-loader": "17.4.2",
     "vue-style-loader": "4.1.3",
