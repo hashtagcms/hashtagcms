@@ -22,10 +22,10 @@ class SitemapController extends Controller
         if (! config('hashtagcms.seo.sitemap', true)) {
             abort(404);
         }
-        $infoLoader = app()->HashtagCms->infoLoader();
+        $infoLoader = app('HashtagCms')->infoLoader();
         $domain = $request->getHost();
         $context = SiteHosts::contextFor((array) config('hashtagcms.domains'), $domain);
-        $external = app()->HashtagCms->useExternalApi();
+        $external = app('HashtagCms')->useExternalApi();
 
         if ($external) {
             if (empty($context)) {

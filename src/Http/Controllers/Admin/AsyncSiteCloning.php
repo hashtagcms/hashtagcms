@@ -18,7 +18,7 @@ trait AsyncSiteCloning
      * 
      * @param int|null $source_site_id
      * @param int|null $target_site_id
-     * @return \Illuminate\Http\JsonResponse
+     * @return mixed JSON (202 when queued), or the error view / refusal for a non-AJAX request
      */
     #[ChangesData]
     public function cloneSiteAsync($source_site_id = null, $target_site_id = null)

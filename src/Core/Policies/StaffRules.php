@@ -89,7 +89,7 @@ final class StaffRules
         if ($self) {
             $typeChanges = $userType !== null && $userType !== $target->user_type;
             if ($actorRank === self::RANK_SUPER) {
-                return self::lastSuperAdminDenied($actor, $roleIds, $typeChanges ? $userType : $target->user_type);
+                return self::lastSuperAdminDenied($actor, $roleIds, $typeChanges ? $userType : $target->getAttribute('user_type'));
             }
             // Your own name, e-mail and password, yes; your own roles, sites and type, no.
             if ($roleIds !== null || $siteIds !== null || $typeChanges) {
@@ -230,7 +230,7 @@ final class StaffRules
                 : 'You can only manage people ranked below you.';
         }
         $managed = Site::getSupportedSitesForUser((int) $actor->id)->pluck('id')->map(fn ($id) => (int) $id)->all();
-        $theirs = DB::table('site_user')->where('user_id', $target->id)->pluck('site_id')->map(fn ($id) => (int) $id)->all();
+        $theirs = DB::table('site_user')->where('user_id', $target->getKey())->pluck('site_id')->map(fn ($id) => (int) $id)->all();
         if (array_diff($theirs, $managed)) {
             return 'This person also works on sites you do not manage.';
         }

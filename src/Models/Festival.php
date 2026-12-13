@@ -5,6 +5,10 @@ namespace HashtagCms\Models;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use HashtagCms\Core\Scopes\SiteScope;
 
+/**
+ * @property int $id
+ * @property int $site_id
+ */
 class Festival extends AdminBaseModel
 {
     use SoftDeletes;

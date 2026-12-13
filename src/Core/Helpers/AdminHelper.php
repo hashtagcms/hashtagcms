@@ -106,7 +106,7 @@ if (! function_exists('htcms_admin_config')) {
     /**
      * Get Admin Config
      *
-     * @param  null  $key
+     * @param  string|null  $key
      * @param  null  $notCmsInfoObj
      * @return mixed|string
      */

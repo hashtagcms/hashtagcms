@@ -33,7 +33,7 @@ class Site extends AdminBaseModel
 
     /**
      * Clear site config cache
-     * @param null $siteId
+     * @param int|null $siteId
      */
     public static function clearConfigCache($siteId = null)
     {
