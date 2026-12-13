@@ -37,7 +37,7 @@ function makeArrays(themes, resourceDir, targetDir) {
         let current = themes[i];
         let theme = current.theme.source;
         let assets = current.assets;
-
+        
         for (let k in assets) {
             let type = assets[k]["type"];
             let currentKeyNode = assets[k];
@@ -50,10 +50,10 @@ function makeArrays(themes, resourceDir, targetDir) {
                     let sourcePath = "";
                     // Check if source refer to node_modules
                     if (currentKeyNode.source.startsWith('node_modules') || currentKeyNode.source.startsWith('~node_modules')) {
-                        // Resolve as absolute path from project root
-                        // Strip '~' if present
-                        let cleanSource = currentKeyNode.source.replace(/^~/, '');
-                        sourcePath = path.resolve(__dirname, cleanSource);
+                         // Resolve as absolute path from project root
+                         // Strip '~' if present
+                         let cleanSource = currentKeyNode.source.replace(/^~/, '');
+                         sourcePath = path.resolve(__dirname, cleanSource);
                     } else {
                         // Default: Resolve from local resources/assets
                         sourcePath = path.resolve(resourceDir, theme, currentKeyNode.source);
@@ -88,6 +88,24 @@ let themesForFrontend = [
         ]
     }
 ];
+
+// Dynamically merge AI-generated theme manifest if present
+const manifestPath = path.resolve(__dirname, 'config/webpack.themes.json');
+if (fs.existsSync(manifestPath)) {
+    try {
+        const extraThemes = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+        if (Array.isArray(extraThemes)) {
+            extraThemes.forEach(t => {
+                if (!themesForFrontend.some(existing => existing.theme.source === t.theme.source)) {
+                    themesForFrontend.push(t);
+                }
+            });
+        }
+    } catch (e) {
+        console.warn("HashtagCms: Error reading config/webpack.themes.json", e);
+    }
+}
+
 
 let themesForBackend = [
     {
@@ -161,19 +179,17 @@ module.exports = {
                 use: [
                     MiniCssExtractPlugin.loader,
                     { loader: "css-loader", options: { url: false, importLoaders: 1 } },
-                    {
-                        loader: 'postcss-loader', options: {
-                            postcssOptions: {
-                                plugins: [
-                                    require('@tailwindcss/postcss')({
-                                        content: TAILWIND_CONTENT_PATHS
-                                    }),
-                                    autoprefixer(),
-                                    ...(process.env.NODE_ENV === 'production' ? [cssnano()] : [])
-                                ],
-                            },
-                        }
-                    },
+                    { loader: 'postcss-loader', options: { 
+                        postcssOptions: { 
+                            plugins: [
+                                require('@tailwindcss/postcss')({
+                                    content: TAILWIND_CONTENT_PATHS
+                                }),
+                                autoprefixer(), 
+                                ...(process.env.NODE_ENV === 'production' ? [cssnano()] : [])
+                            ], 
+                        }, 
+                    } },
                 ],
             },
             {
@@ -183,21 +199,19 @@ module.exports = {
                     // Load the CSS, set url = false to prevent following urls to fonts and images.
                     { loader: "css-loader", options: { url: false, importLoaders: 1 } },
                     // Add browser prefixes and minify CSS.
-                    {
-                        loader: 'postcss-loader', options: {
-                            postcssOptions: {
-                                plugins: [
-                                    require('@tailwindcss/postcss')({
-                                        content: TAILWIND_CONTENT_PATHS
-                                    }),
-                                    autoprefixer(),
-                                    ...(process.env.NODE_ENV === 'production' ? [cssnano()] : [])
-                                ],
-                            },
-                        }
-                    },
+                    { loader: 'postcss-loader', options: { 
+                        postcssOptions: { 
+                            plugins: [
+                                require('@tailwindcss/postcss')({
+                                    content: TAILWIND_CONTENT_PATHS
+                                }),
+                                autoprefixer(), 
+                                ...(process.env.NODE_ENV === 'production' ? [cssnano()] : [])
+                            ], 
+                        }, 
+                    } },
                     // Load the SCSS/SASS
-                    {
+                    { 
                         loader: 'sass-loader',
                         options: {
                             sassOptions: {
@@ -211,12 +225,12 @@ module.exports = {
                 test: /\.(png|jpe?g|gif|svg|webp)$/i,
                 type: "asset/resource",
                 generator: {
-                    filename: (pathData) => {
-                        const filepath = pathData.module.resource;
-                        const themeMatch = filepath.match(/[\\/]themes[\\/]([^\\/]+)/);
-                        const themeName = themeMatch ? themeMatch[1] : "common";
-                        return `public/assets/be/${themeName}/img/[name][ext]`;
-                    },
+                  filename: (pathData) => {
+                    const filepath = pathData.module.resource;
+                    const themeMatch = filepath.match(/[\\/]themes[\\/]([^\\/]+)/);
+                    const themeName = themeMatch ? themeMatch[1] : "common";
+                    return `public/assets/be/${themeName}/img/[name][ext]`;
+                  },
                 },
             }
         ]
@@ -259,6 +273,5 @@ module.exports = {
         ]
     },
 };
-
 
 
