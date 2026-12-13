@@ -21,7 +21,7 @@
     },
     "require-dev": {
         "laravel/tinker": "^3.0",
-        "phpunit/phpunit": "^12.5",
+        "phpunit/phpunit": "^13.5",
         "laravel/dusk": "^8.0",
         "fakerphp/faker": "^1.23",
         "mockery/mockery": "^1.6"
