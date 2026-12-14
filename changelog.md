@@ -1,5 +1,11 @@
 # Changelog
 
+#v3.1.5 Changes
+**Upgrading to 3.1.5**
+1. Run `php artisan migrate` (adds the `clear-cache` permission).
+
+- **`clear-cache` permission for the cache API**: the private cache endpoints (`/api/hashtagcms/private/cache/v1/keys`, `clear-all`, `clear-key`, `clear-site-config`, `clear-load-data`) were for admins only. A Staff user whose role has the new `clear-cache` permission can now use them too; admins keep access as before, and visitors still get `403`. The permission is seeded on a new install, and added by a migration on an existing one, given to no role. Same in the Java edition.
+
 #v3.1.4 Changes
 **Upgrading to 3.1.4**
 Run `php artisan cms:upgrade-check` after `composer update`: it lists which of the steps below your app still needs, with the command for each.

@@ -1,6 +1,7 @@
 # Adding Your Own Permission
 
-The admin panel ships with six permissions: `read`, `edit`, `delete`, `approve`, `publish` and `download`.
+The admin panel ships with seven permissions: `read`, `edit`, `delete`, `approve`, `publish`, `download` and
+`clear-cache`.
 You can add your own, such as `export`, `duplicate` or `assign`, without changing any HashtagCMS code.
 This page shows how. The Java edition works the same way; see its `docs/17-admin-permissions.md`.
 
@@ -107,3 +108,10 @@ Download (the listing's CSV export) needs the `download` permission since 3.1.3;
 The seed gives `download` to every role that has `read`, and the migration
 `2026_12_06_000000_add_download_permission` does the same on an installed site, so nobody loses it.
 To stop a role from downloading, untick `download` for it in Roles rights.
+
+## Clearing the cache over the API
+
+`clear-cache` (since 3.1.5) is not an admin-module action: it lets a Staff user who is not an admin call the
+private cache API (`/api/hashtagcms/private/cache/v1/*`, Sanctum token). Admins can always call it. The seed and the
+migration `2026_12_14_000000_add_clear_cache_permission` give it to no role, so nobody gains access until you tick
+`clear-cache` for a role in Roles rights.

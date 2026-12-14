@@ -96,6 +96,9 @@ HashtagCMS provides a dedicated `CacheController` to manage keys via API. This i
 
 **Controller**: `src/Http/Controllers/Api/CacheController.php`
 
+**Who can call them**: a Sanctum token of an admin, or of a Staff user whose role has the `clear-cache` permission
+(`EnsureAdminApiAccess::class.':clear-cache'`); anyone else gets `403`.
+
 ### Endpoints
 
 1.  **List Keys**

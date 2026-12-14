@@ -260,9 +260,10 @@ Publishes user analytics data (visits/views).
 
 ---
 
-## Private (staff only)
+## Private (admins, or Staff with `clear-cache`)
 
-Need `Authorization: Bearer <token>` of a staff user (a `Visitor` gets `403`). Throttled by `throttle_admin`. The
+Need `Authorization: Bearer <token>` of an admin, or of a Staff user whose role has the `clear-cache` permission
+(since 3.1.5, given to no role by default). Anyone else, a `Visitor` included, gets `403`. Throttled by `throttle_admin`. The
 clear calls are **POST only**; a `GET` answers `405`.
 
 | Endpoint | Does |

@@ -132,11 +132,12 @@ Route::middleware(['api', TrustInternalForwardedFor::class, SingleValueParams::c
 /**
  * Private routes (Admin/Staff Sanctum users only; recommended behind VPN)
  */
-Route::middleware(['api', 'auth:sanctum', EnsureAdminApiAccess::class])
+Route::middleware(['api', 'auth:sanctum'])
     ->prefix($prefix . '/private')
     ->group(function () {
 
-        Route::middleware([ApiThrottle::rule('admin', 'throttle:60,1')])->group(function () {
+        // Cache: admins, or Staff whose role has the `clear-cache` permission.
+        Route::middleware([EnsureAdminApiAccess::class.':clear-cache', ApiThrottle::rule('admin', 'throttle:60,1')])->group(function () {
             /**
              * Cache: List Keys
              */

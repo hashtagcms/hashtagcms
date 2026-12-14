@@ -60,11 +60,11 @@ it, in debug mode or for a signed-in staff user. All the keys are in the
 
 HashtagCMS provides specific endpoints to manage the cache programmatically via the `CacheController`.
 
-> **Note**: All cache management endpoints are **protected** by `auth:sanctum` and `EnsureAdminApiAccess`. Only authenticated **Admin/Staff** users can access them (`Visitor` tokens receive `403 Forbidden`). The `clear-*` endpoints accept `POST` only (a `GET` could be fired by an image tag or a link preview).
+> **Note**: All cache management endpoints are **protected** by `auth:sanctum` and `EnsureAdminApiAccess`. Only an admin, or a Staff user whose role has the `clear-cache` permission (since 3.1.5; no role has it by default, tick it in Roles rights) can use them; everyone else, `Visitor` tokens included, receives `403 Forbidden`. The `clear-*` endpoints accept `POST` only (a `GET` could be fired by an image tag or a link preview).
 
 ### Authentication
-**Sanctum Token (Admin/Staff Required)**
-*   `Authorization: Bearer <admin-access-token>`
+**Sanctum Token (admin, or Staff with `clear-cache`)**
+*   `Authorization: Bearer <access-token>`
 
 **Context Validation**
 *   `x-site` (or `site` param): Valid site context key (alphanumeric, `.`, `_`, `-`; wildcards are rejected).

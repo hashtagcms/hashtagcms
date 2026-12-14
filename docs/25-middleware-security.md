@@ -40,6 +40,9 @@ Runs after `EnsureNotInstalled` on the installer routes (not on `/install/instal
 ### `EnsureAdminApiAccess`
 Protects private API routes (such as `/api/hashtagcms/private/cache/v1/*`) in addition to `auth:sanctum`:
 - Rejects `Visitor` tokens and non-admin users with `403 Forbidden`.
+- The cache routes (since 3.1.5) use it as `EnsureAdminApiAccess::class.':clear-cache'`: a Staff user who is not an admin gets
+  through when one of their roles has the `clear-cache` permission (Roles Rights in the admin). No role has it by
+  default.
 
 ### `SingleValueParams` and `TrustInternalForwardedFor`
 Run on the public API. `SingleValueParams` answers `400` JSON when a parameter such as `site` or `lang` is sent as an

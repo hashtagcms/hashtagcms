@@ -35,7 +35,7 @@ No authentication required:
 #### Protected Endpoints
 Require authentication token:
 - User profile (`/api/hashtagcms/user/v1/me`, `profile`, `logout`)
-- Cache management (`/api/hashtagcms/private/cache/v1/*`, staff users only)
+- Cache management (`/api/hashtagcms/private/cache/v1/*`, admins or Staff with the `clear-cache` permission)
 
 ## Available API Endpoints
 
@@ -306,8 +306,7 @@ curl "http://your-domain.com/api/hashtagcms/public/sites/v1/blog/latests?site=ht
 
 ### 10. Cache Management (Private)
 
-The cache endpoints need a **Sanctum token of a staff user** (not a `Visitor`, and an admin when the user model
-has `isAdmin()`); anyone else gets `403`. They are throttled by `throttle_admin`. Run them behind a VPN where you can.
+The cache endpoints need a **Sanctum token** of an admin, or a Staff user whose role has the `clear-cache` permission (since 3.1.5; no role has it by default, tick it in Roles rights); anyone else, a `Visitor` included, gets `403`. They are throttled by `throttle_admin`. Run them behind a VPN where you can.
 
 **Base Path**: `/api/hashtagcms/private/cache/v1/`
 

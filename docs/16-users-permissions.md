@@ -56,6 +56,9 @@ are set in `hashtagcmsadmin.permissions.readonly_actions`.
 
 To add permissions of your own (such as `export`), see [Adding Your Own Permission](47-adding-your-own-permission.md).
 
+The `clear-cache` permission (since 3.1.5) lets a Staff user who is not an admin use the private cache API; no role
+has it by default. See [Clearing the cache over the API](47-adding-your-own-permission.md#clearing-the-cache-over-the-api).
+
 
 ## Managing Users
 1.  **Users** (table `users`): The authentication record.
