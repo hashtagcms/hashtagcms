@@ -62,6 +62,7 @@ HashtagCMS reuses a few everyday words with a precise meaning. These are the one
 49. [SEO: Canonical URLs, hreflang and the Sitemap](49-seo-canonical-urls-and-sitemap.md) - One address per page, 301s, `/sitemap.xml`
 
 ### Extending
+50. [Building on HashtagCMS](50-building-on-hashtagcms.md) - Start here to build a product or an in-house feature: every extension point, one package from start to Packagist, selling and licences
 14. [Custom Modules](14-custom-modules.md)
 15. [Hooks & Events](15-hooks-events.md) - Theme hooks and Laravel events
 44. [Creating a Package](44-creating-a-package.md) - A distributable add-on (admin modules, routes, views, API)

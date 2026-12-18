@@ -212,17 +212,29 @@ Generate a module admin controller.
 
 **Usage**:
 ```bash
-php artisan cms:controller {name} {dataSource} {dataWith?} {dataFields?}
+php artisan cms:controller {name} {dataFields?} {dataSource?} {dataWith?}
 ```
+
+| Argument | Meaning |
+|---|---|
+| `name` | The controller name, e.g. `Country` |
+| `dataFields` | The listing columns, comma separated (`id,name`), or `*` to derive them from the live table |
+| `dataSource` | The model to read from (default: the controller name) |
+| `dataWith` | Relations to load with the listing, or `null` for none |
+
+Leave an optional argument out and the command asks for it (or uses the default when it runs without a terminal).
+The signature also accepts `actionFields` and `bindDataWithAddEdit` after these, but they are not used yet: the
+add/edit dropdown data is generated from the table's `*_id` columns.
 
 **Example**:
 ```bash
-php artisan cms:controller Country Country null '*'
+php artisan cms:controller Country '*' Country null
 ```
 
 When `dataFields` is `*`, all field declarations are auto-derived from the live DB table schema.
 
-**Generated File**: `app/Http/Controllers/Admin/CountryController.php`
+**Generated Files**: `app/Http/Controllers/Admin/CountryController.php` and its form,
+`resources/views/vendor/hashtagcms/be/modern/country/addedit.blade.php`
 
 ---
 
@@ -266,7 +278,8 @@ php artisan cms:validator {name} {validatorName?}
 php artisan cms:validator Country CountryControllerRequest
 ```
 
-**Generated File**: `app/Http/Requests/CountryControllerRequest.php`
+**Generated File**: `app/Http/Requests/Admin/CountryControllerRequest.php` (without `validatorName`, the class is
+`{Name}Request`, e.g. `CountryRequest`)
 
 Rules are derived from column types (e.g. `varchar(65)` → `max:65|string`, `tinyint(1)` → `boolean`, `_id` → `numeric`).
 
