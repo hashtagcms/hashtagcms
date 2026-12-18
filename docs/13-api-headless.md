@@ -164,10 +164,31 @@ curl "http://your-domain.com/api/hashtagcms/public/sites/v1/load-data-mobile?sit
 - `GET /api/hashtagcms/public/service/v1/load-module?name=<module alias>`
 - `GET /api/hashtagcms/public/service/v1/load-hook?name=<hook alias>`
 
-**Parameters**: the load-data parameters, plus `name`.
+**Parameters**: the load-data parameters (`site`, `lang`, `platform`, `category`), plus `name`, plus `format`
+(optional).
 
 **Response**: `{"meta": {...}, "module": {...}}` or `{"meta": {...}, "hook": {...}}`. The `meta` has no theme hooks
 or modules. A missing `name` answers `400`; an alias that is not on the page answers `404`.
+
+**HTML**: add `format=html` to also get `"html"`, the module rendered through its theme view, exactly as the website
+renders it. For a hook, `html` is all of its modules, one after another. Without `format`, or with any other value,
+the answer is the JSON above and nothing else.
+
+```bash
+curl "http://your-domain.com/api/hashtagcms/public/service/v1/load-module?name=MODULE_HEADER&site=htcms&lang=en&platform=web&category=/&format=html"
+```
+
+```json
+{"meta": {...}, "module": {...}, "html": "<header class=\"...\">...</header>"}
+```
+
+What `html` holds:
+- Only the module's own markup. The page layout, the theme's CSS and JS, and anything a view adds with `@push` are
+  not in it, so the page that shows it must load the theme's `app.css` and `app.js` itself.
+- Links are built from the address the API was called on, as the website builds them from its own.
+- A Static module comes back as its stored content.
+- A module whose view fails is left out and logged, as on the website.
+- A form in the module has an empty CSRF token, because the API has no session.
 
 ### 5. User Registration
 

@@ -10,6 +10,8 @@ use HashtagCms\Core\Traits\FeEssential;
 use HashtagCms\Core\Utils\RedisCacheManager;
 use Symfony\Component\HttpFoundation\Response;
 use HashtagCms\Core\Utils\CacheKeys;
+use HashtagCms\Core\Utils\LayoutKeys;
+use Illuminate\Support\ViewErrorBag;
 
 class ServiceController extends ApiBaseController
 {
@@ -26,6 +28,8 @@ class ServiceController extends ApiBaseController
     /**
      * One module of a page: GET service/v1/load-module?site=&lang=&platform=&category=&name=<module alias>.
      * Answers {"meta": ..., "module": {...}} with the module and its data, as load-data-mobile has it.
+     * With format=html the answer also has "html": the module rendered through its theme view, as the website
+     * renders it. Without format (or with any other value) the answer is the JSON alone.
      */
     public function loadModule(Request $request): array|JsonResponse
     {
@@ -33,7 +37,8 @@ class ServiceController extends ApiBaseController
         if ($name === '') {
             return response()->json(['message' => 'Module alias is missing', 'status' => 400], 400);
         }
-        $data = $this->loadDataMobile($request);
+        $wantsHtml = $this->wantsHtml($request);
+        $data = $this->loadPageData($request, $wantsHtml);
         if ($data instanceof JsonResponse) {
             return $data;
         }
@@ -45,7 +50,12 @@ class ServiceController extends ApiBaseController
         foreach ($modules as $module) {
             $module = (array) $module;
             if (($module['alias'] ?? null) === $name) {
-                return ['meta' => $this->metaWithoutTheme($data['meta']), 'module' => $module];
+                $answer = ['meta' => $this->metaWithoutTheme($data['meta']), 'module' => $module];
+                if ($wantsHtml) {
+                    $answer['html'] = $this->renderHtml($data, [$module]);
+                }
+
+                return $answer;
             }
         }
 
@@ -54,6 +64,7 @@ class ServiceController extends ApiBaseController
 
     /**
      * One hook of a page with its modules: GET service/v1/load-hook?site=&lang=&platform=&category=&name=<hook alias>.
+     * With format=html the answer also has "html": the hook's modules rendered in order, as the website renders them.
      */
     public function loadHook(Request $request): array|JsonResponse
     {
@@ -61,18 +72,76 @@ class ServiceController extends ApiBaseController
         if ($name === '') {
             return response()->json(['message' => 'Hook alias is missing', 'status' => 400], 400);
         }
-        $data = $this->loadDataMobile($request);
+        $wantsHtml = $this->wantsHtml($request);
+        $data = $this->loadPageData($request, $wantsHtml);
         if ($data instanceof JsonResponse) {
             return $data;
         }
         foreach ($data['meta']['theme']['hooks'] ?? [] as $hook) {
             $hook = (array) $hook;
             if (($hook['alias'] ?? null) === $name) {
-                return ['meta' => $this->metaWithoutTheme($data['meta']), 'hook' => $hook];
+                $answer = ['meta' => $this->metaWithoutTheme($data['meta']), 'hook' => $hook];
+                if ($wantsHtml) {
+                    $answer['html'] = $this->renderHtml($data, $hook['modules'] ?? []);
+                }
+
+                return $answer;
             }
         }
 
         return response()->json(['message' => 'Could not find the hook alias', 'status' => 404], 404);
+    }
+
+    /** format=html asks load-module and load-hook to add the rendered HTML; anything else keeps the JSON alone. */
+    private function wantsHtml(Request $request): bool
+    {
+        return strtolower((string) $request->input('format', '')) === 'html';
+    }
+
+    /**
+     * Renders modules through the page's theme views, the way the website does: the page data is handed to the
+     * info loader and the layout manager first, so helpers in the views (htcms_get_path, htcms_get_site_info, ...)
+     * see the same site, language, platform and category.
+     */
+    private function renderHtml(array $data, array $modules): string
+    {
+        $infoLoader = app('HashtagCmsInfoLoader');
+        $layoutManager = app('HashtagCmsLayoutManager');
+        $meta = $data['meta'];
+
+        $infoLoader->setLoadDataObjectAndEverything($data);
+        $infoLoader->setInfoKeeper(LayoutKeys::CONTEXT, $meta['site']['context'] ?? null);
+        $infoLoader->setInfoKeeper(LayoutKeys::SITE_ID, $meta['site']['id'] ?? null);
+        if (isset($meta['lang']['id'])) {
+            $infoLoader->setInfoKeeper(LayoutKeys::LANG_ID, $meta['lang']['id']);
+            $infoLoader->setInfoKeeper(LayoutKeys::LANG_ISO_CODE, $meta['lang']['isoCode'] ?? null);
+            $infoLoader->setLanguageId((int) $meta['lang']['id']);
+        }
+        if (isset($meta['platform']['id'])) {
+            $infoLoader->setInfoKeeper(LayoutKeys::PLATFORM_ID, $meta['platform']['id']);
+            $infoLoader->setInfoKeeper(LayoutKeys::PLATFORM_LINKREWRITE, $meta['platform']['linkRewrite'] ?? null);
+        }
+
+        $layoutManager->setFinalObject($data);
+        $layoutManager->setThemePath($meta['theme']['directory']);
+
+        // Views may read $errors, which the web middleware shares and the API does not.
+        if (! array_key_exists('errors', view()->getShared())) {
+            view()->share('errors', new ViewErrorBag());
+        }
+
+        $html = '';
+        foreach ($modules as $module) {
+            $module = (array) $module;
+            try {
+                $html .= (string) $layoutManager->getParsedViewData($module, $infoLoader->getInfoKeeper());
+            } catch (\Throwable $e) {
+                // As on the website, a module that fails to render is left out and logged.
+                logger()->error('API format=html: module ' . ($module['alias'] ?? '?') . ' failed to render: ' . $e->getMessage());
+            }
+        }
+
+        return $html;
     }
 
     /** The page's meta without the theme's hooks and modules, which the answer already narrows to one. */
@@ -199,6 +268,14 @@ class ServiceController extends ApiBaseController
      */
     public function loadDataMobile(Request $request): array|string|JsonResponse
     {
+        return $this->loadPageData($request, false);
+    }
+
+    /**
+     * The page data load-data-mobile answers with. With $keepHtml the "html" part stays in, for format=html.
+     */
+    private function loadPageData(Request $request, bool $keepHtml): array|string|JsonResponse
+    {
 
         $query = $request->all();
         $context = $query['site'] ?? $request->header('x-site');
@@ -227,7 +304,9 @@ class ServiceController extends ApiBaseController
         } catch (\Throwable $exception) {
             return $this->errorResponse($exception);
         }
-        unset($result['html']);
+        if (! $keepHtml) {
+            unset($result['html']);
+        }
 
         return $result;
     }

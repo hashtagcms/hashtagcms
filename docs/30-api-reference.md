@@ -75,10 +75,14 @@ Same as `/load-data`, but excludes the `html` field to reduce payload size.
 
 ### `GET /api/hashtagcms/public/service/v1/load-module` and `load-hook`
 One module, or one hook with its modules, of a page. Same parameters as `load-data`, plus `name` (the module or hook
-alias).
+alias), plus `format` (optional).
 
 **Response**: `{"meta": {...}, "module": {...}}` or `{"meta": {...}, "hook": {...}}`; `400` without `name`, `404`
 when the alias is not on the page.
+
+With `format=html` the answer also has `html`: the module (or each of the hook's modules) rendered through its theme
+view, as the website renders it, without the page layout or the theme's CSS and JS. Without `format`, or with any other
+value, the answer is JSON only. See [Headless API](13-api-headless.md#4a-load-one-module-or-one-hook).
 
 ### `GET /api/hashtagcms/public/sites/v1/blog/latests`
 Fetches a list of the latest blog posts.

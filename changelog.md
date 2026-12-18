@@ -4,6 +4,7 @@
 **Upgrading to 3.1.5**
 1. Run `php artisan migrate` (adds the `clear-cache` permission).
 
+- **load-module and load-hook can answer HTML**: add `format=html` to `/api/hashtagcms/public/service/v1/load-module` or `load-hook` and the answer also has `html`, the module (or the hook's modules) rendered through the theme views as the website renders it. Without `format` the answer is the same JSON as before. Same in the Java edition.
 - **`clear-cache` permission for the cache API**: the private cache endpoints (`/api/hashtagcms/private/cache/v1/keys`, `clear-all`, `clear-key`, `clear-site-config`, `clear-load-data`) were for admins only. A Staff user whose role has the new `clear-cache` permission can now use them too; admins keep access as before, and visitors still get `403`. The permission is seeded on a new install, and added by a migration on an existing one, given to no role. Same in the Java edition.
 
 #v3.1.4 Changes
