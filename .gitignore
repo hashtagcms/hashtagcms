@@ -27,3 +27,6 @@ dump.rdb
 .claude/
 composer.lock
 .antigravityignore
+
+# Local AI tool notes (not part of the project)
+.agent/
