@@ -53,7 +53,7 @@
   },
   "devDependencies": {
     "@babel/core": "7.29.17",
-    "@babel/preset-env": "7.26.9",
+    "@babel/preset-env": "8.1.5",
     "@tailwindcss/postcss": "4.1.18",
     "@vue/compiler-sfc": "3.5.47",
     "autoprefixer": "10.4.24",
