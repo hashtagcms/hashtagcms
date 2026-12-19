@@ -167,24 +167,58 @@ curl "http://your-domain.com/api/hashtagcms/public/sites/v1/load-data-mobile?sit
 **Parameters**: the load-data parameters (`site`, `lang`, `platform`, `category`), plus `name`, plus `format`
 (optional).
 
-**Response**: `{"meta": {...}, "module": {...}}` or `{"meta": {...}, "hook": {...}}`. The `meta` has no theme hooks
-or modules. A missing `name` answers `400`; an alias that is not on the page answers `404`.
+**Response**: only the module, or only the hook with its modules:
 
-**HTML**: add `format=html` to also get `"html"`, the module rendered through its theme view, exactly as the website
-renders it. For a hook, `html` is all of its modules, one after another. Without `format`, or with any other value,
-the answer is the JSON above and nothing else.
+```json
+{"module": {"id": 1, "name": "Header", "alias": "MODULE_HEADER", "viewName": "header", "dataType": "Query",
+            "data": [...], "moduleProps": []}}
+```
+
+```json
+{"hook": {"id": 1, "name": "Header", "alias": "HOOK_HEADER", "direction": "vertical",
+          "modules": [{"id": 1, "name": "Header", "alias": "MODULE_HEADER", ...}]}}
+```
+
+A module has only these seven fields; its query, cache and admin settings are not in the answer. There is no `meta`:
+the caller already knows the site, language, platform and category it asked for (load-data has the page's meta).
+A missing `name` answers `400`; an alias that is not on the page answers `404`.
+
+**HTML**: add `format=html` and the answer is the HTML alone (`Content-Type: text/html`), with no JSON: the module
+rendered through its theme view, exactly as the website renders it. For a hook it is all of its modules, one after
+another. Without `format`, or with any other value, the answer is the JSON above. Errors (`400`, `404`) are JSON
+either way.
 
 ```bash
 curl "http://your-domain.com/api/hashtagcms/public/service/v1/load-module?name=MODULE_HEADER&site=htcms&lang=en&platform=web&category=/&format=html"
 ```
 
-```json
-{"meta": {...}, "module": {...}, "html": "<header class=\"...\">...</header>"}
+```html
+<!-- header-start -->
+<header class="...">...</header>
 ```
 
-What `html` holds:
-- Only the module's own markup. The page layout, the theme's CSS and JS, and anything a view adds with `@push` are
-  not in it, so the page that shows it must load the theme's `app.css` and `app.js` itself.
+**CSS and JS with the HTML**: with `format=html`, add `withCss=true` and/or `withJs=true` to put the theme's and the
+category's stylesheets and scripts around the HTML, so it can be shown on a page that does not load the theme:
+- `withCss`: every `<link rel="stylesheet">` and `<style>` tag of the theme's header and footer content, then the
+  category's, goes before the HTML.
+- `withJs`: every `<script>` tag of the same four places, in the same order, goes after the HTML.
+- Other tags there (such as `<meta>`) are left out. `false`, `0`, `no` and `off` turn a flag off. Without
+  `format=html` the two flags do nothing.
+
+```bash
+curl "http://your-domain.com/api/hashtagcms/public/service/v1/load-module?name=MODULE_HEADER&site=htcms&lang=en&platform=web&category=/&format=html&withCss=true&withJs=true"
+```
+
+```html
+<link rel="stylesheet" href="/assets/hashtagcms/fe/modern/css/app.css" />
+<!-- header-start -->
+<header class="...">...</header>
+<script src="/assets/hashtagcms/fe/modern/js/app.js"></script>
+```
+
+What the HTML holds:
+- Only the module's own markup, plus the stylesheets and scripts asked for with `withCss` and `withJs`. The page
+  layout and anything a view adds with `@push` are not in it.
 - Links are built from the address the API was called on, as the website builds them from its own.
 - A Static module comes back as its stored content.
 - A module whose view fails is left out and logged, as on the website.

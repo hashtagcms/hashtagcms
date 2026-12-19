@@ -457,7 +457,9 @@ Then, in the admin:
    `GET /api/hashtagcms/public/service/v1/load-module?name=NOTICE_BOARD` with the same `site`, `lang`, `platform` and
    `category` as load-data (the module must be placed on that category; before 3.1.4 this endpoint only answered
    "will be available in later version"), or as part of
-   `GET /api/hashtagcms/public/sites/v1/load-data` for the category.
+   `GET /api/hashtagcms/public/sites/v1/load-data` for the category. Add `format=html` to load-module to get the
+   notice board rendered through your view instead of JSON, and `withCss=true&withJs=true` to include the theme's
+   stylesheets and scripts ([Headless API](13-api-headless.md#4a-load-one-module-or-one-hook)).
 
 To show it on another site, copy the module in **Admin > Sites > Site Settings > Modules**.
 

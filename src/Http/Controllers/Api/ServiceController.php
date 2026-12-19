@@ -27,11 +27,11 @@ class ServiceController extends ApiBaseController
 
     /**
      * One module of a page: GET service/v1/load-module?site=&lang=&platform=&category=&name=<module alias>.
-     * Answers {"meta": ..., "module": {...}} with the module and its data, as load-data-mobile has it.
-     * With format=html the answer also has "html": the module rendered through its theme view, as the website
-     * renders it. Without format (or with any other value) the answer is the JSON alone.
+     * Answers {"module": {id, name, alias, viewName, dataType, data, moduleProps}}.
+     * With format=html the answer is the module's HTML alone (text/html), rendered through its theme view as the
+     * website renders it. Without format (or with any other value) the answer is the JSON. Errors are always JSON.
      */
-    public function loadModule(Request $request): array|JsonResponse
+    public function loadModule(Request $request): array|JsonResponse|\Illuminate\Http\Response
     {
         $name = (string) $request->input('name', '');
         if ($name === '') {
@@ -50,12 +50,11 @@ class ServiceController extends ApiBaseController
         foreach ($modules as $module) {
             $module = (array) $module;
             if (($module['alias'] ?? null) === $name) {
-                $answer = ['meta' => $this->metaWithoutTheme($data['meta']), 'module' => $module];
                 if ($wantsHtml) {
-                    $answer['html'] = $this->renderHtml($data, [$module]);
+                    return $this->htmlResponse($this->withAssets($request, $data['meta'], $this->renderHtml($data, [$module])));
                 }
 
-                return $answer;
+                return ['module' => $this->publicModule($module)];
             }
         }
 
@@ -64,9 +63,9 @@ class ServiceController extends ApiBaseController
 
     /**
      * One hook of a page with its modules: GET service/v1/load-hook?site=&lang=&platform=&category=&name=<hook alias>.
-     * With format=html the answer also has "html": the hook's modules rendered in order, as the website renders them.
+     * With format=html the answer is the HTML alone (text/html): the hook's modules rendered in order, as the website renders them.
      */
-    public function loadHook(Request $request): array|JsonResponse
+    public function loadHook(Request $request): array|JsonResponse|\Illuminate\Http\Response
     {
         $name = (string) $request->input('name', '');
         if ($name === '') {
@@ -80,16 +79,59 @@ class ServiceController extends ApiBaseController
         foreach ($data['meta']['theme']['hooks'] ?? [] as $hook) {
             $hook = (array) $hook;
             if (($hook['alias'] ?? null) === $name) {
-                $answer = ['meta' => $this->metaWithoutTheme($data['meta']), 'hook' => $hook];
                 if ($wantsHtml) {
-                    $answer['html'] = $this->renderHtml($data, $hook['modules'] ?? []);
+                    return $this->htmlResponse($this->withAssets($request, $data['meta'], $this->renderHtml($data, $hook['modules'] ?? [])));
                 }
 
-                return $answer;
+                return ['hook' => $this->publicHook($hook)];
             }
         }
 
         return response()->json(['message' => 'Could not find the hook alias', 'status' => 404], 404);
+    }
+
+    /**
+     * withCss and withJs (with format=html): the stylesheets and scripts of the theme's and the category's header and
+     * footer content go around the module HTML, CSS before it and JS after it, so the HTML can be shown on its own.
+     * Only <link rel="stylesheet">, <style> and <script> tags are taken; meta tags and other markup are left out.
+     */
+    private function withAssets(Request $request, array $meta, string $html): string
+    {
+        $sources = [];
+        foreach (['theme', 'category'] as $owner) {
+            foreach (['headerContent', 'footerContent'] as $part) {
+                $sources[] = (string) ($meta[$owner][$part] ?? '');
+            }
+        }
+        $css = $js = '';
+        foreach ($sources as $content) {
+            if ($this->flag($request, 'withCss')) {
+                preg_match_all('~<link\b[^>]*\brel\s*=\s*["\']?stylesheet\b[^>]*>|<style\b[^>]*>.*?</style\s*>~is', $content, $m);
+                $css .= implode("\n", $m[0]) . (empty($m[0]) ? '' : "\n");
+            }
+            if ($this->flag($request, 'withJs')) {
+                preg_match_all('~<script\b[^>]*>.*?</script\s*>~is', $content, $m);
+                $js .= (empty($m[0]) ? '' : "\n") . implode("\n", $m[0]);
+            }
+        }
+
+        return $css . $html . $js;
+    }
+
+    /** The format=html answer: the HTML alone. */
+    private function htmlResponse(string $html): \Illuminate\Http\Response
+    {
+        return response($html, 200)->header('Content-Type', 'text/html; charset=UTF-8');
+    }
+
+    /** A flag parameter is on when given with no value or any value but false, 0, no or off. */
+    private function flag(Request $request, string $name): bool
+    {
+        if (! $request->has($name)) {
+            return false;
+        }
+
+        return ! in_array(strtolower(trim((string) $request->input($name))), ['false', '0', 'no', 'off'], true);
     }
 
     /** format=html asks load-module and load-hook to add the rendered HTML; anything else keeps the JSON alone. */
@@ -144,14 +186,32 @@ class ServiceController extends ApiBaseController
         return $html;
     }
 
-    /** The page's meta without the theme's hooks and modules, which the answer already narrows to one. */
-    private function metaWithoutTheme(array $meta): array
+    /** The module fields load-module and load-hook answer with; the rest (its query, cache and admin settings) stay inside. */
+    private const PUBLIC_MODULE_FIELDS = ['id', 'name', 'alias', 'viewName', 'dataType', 'data', 'moduleProps'];
+
+    /** The hook fields load-hook answers with, its modules trimmed like load-module's. */
+    private const PUBLIC_HOOK_FIELDS = ['id', 'name', 'alias', 'direction', 'modules'];
+
+    private function publicModule(mixed $module): array
     {
-        if (isset($meta['theme']) && is_array($meta['theme'])) {
-            unset($meta['theme']['hooks'], $meta['theme']['modules']);
+        $module = (array) $module;
+        $answer = [];
+        foreach (self::PUBLIC_MODULE_FIELDS as $field) {
+            $answer[$field] = $module[$field] ?? ($field === 'moduleProps' ? [] : null);
         }
 
-        return $meta;
+        return $answer;
+    }
+
+    private function publicHook(array $hook): array
+    {
+        $answer = [];
+        foreach (self::PUBLIC_HOOK_FIELDS as $field) {
+            $answer[$field] = $hook[$field] ?? null;
+        }
+        $answer['modules'] = array_map(fn ($module) => $this->publicModule($module), $hook['modules'] ?? []);
+
+        return $answer;
     }
 
     /**

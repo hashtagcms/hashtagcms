@@ -9,7 +9,7 @@ use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * load-module and load-hook answer JSON; with format=html they also carry "html", the module (or the hook's modules)
+ * load-module and load-hook answer JSON; with format=html they answer the HTML alone: the module (or the hook's modules)
  * rendered through the theme views as the website renders them. The Java edition answers the same.
  */
 class LoadModuleHtmlTest extends TestCase
@@ -51,33 +51,85 @@ class LoadModuleHtmlTest extends TestCase
         [$hook, $module] = $this->firstHookAndModule();
 
         $answer = $this->getJson($this->api . "load-module?name={$module}&{$this->query}")->assertOk()->json();
-        $this->assertSame(['meta', 'module'], array_keys($answer));
+        $this->assertSame(['module'], array_keys($answer));
 
         $answer = $this->getJson($this->api . "load-hook?name={$hook}&{$this->query}")->assertOk()->json();
-        $this->assertSame(['meta', 'hook'], array_keys($answer));
+        $this->assertSame(['hook'], array_keys($answer));
 
         $answer = $this->getJson($this->api . "load-module?name={$module}&{$this->query}&format=json")->assertOk()->json();
         $this->assertArrayNotHasKey('html', $answer);
     }
 
-    public function test_format_html_adds_the_rendered_module_and_keeps_the_json(): void
+    public function test_format_html_answers_the_rendered_module_alone_as_html(): void
     {
-        [, $module] = $this->firstHookAndModule();
+        [$hook, $module] = $this->firstHookAndModule();
 
-        $answer = $this->getJson($this->api . "load-module?name={$module}&{$this->query}&format=html")->assertOk()->json();
-        $this->assertSame($module, $answer['module']['alias']);
-        $this->assertIsString($answer['html']);
-        $this->assertStringContainsString('<', $answer['html']);
-        $this->assertStringNotContainsString('%{cms.', $answer['html'], 'placeholders are resolved');
+        foreach (["load-module?name={$module}", "load-hook?name={$hook}"] as $endpoint) {
+            $response = $this->get($this->api . "{$endpoint}&{$this->query}&format=html")->assertOk();
+            $this->assertStringStartsWith('text/html', $response->headers->get('Content-Type'));
+            $html = $response->getContent();
+            $this->assertStringContainsString('<', $html);
+            $this->assertStringNotContainsString('"module"', $html, 'no JSON around the HTML');
+            $this->assertStringNotContainsString('%{cms.', $html, 'placeholders are resolved');
+        }
     }
 
     public function test_format_html_on_a_hook_renders_each_of_its_modules(): void
     {
         [$hook, $module] = $this->firstHookAndModule();
 
-        $hookHtml = $this->getJson($this->api . "load-hook?name={$hook}&{$this->query}&format=HTML")->assertOk()->json('html');
-        $moduleHtml = $this->getJson($this->api . "load-module?name={$module}&{$this->query}&format=html")->json('html');
+        $hookHtml = $this->getJson($this->api . "load-hook?name={$hook}&{$this->query}&format=HTML")->assertOk()->getContent();
+        $moduleHtml = $this->getJson($this->api . "load-module?name={$module}&{$this->query}&format=html")->getContent();
         $this->assertStringContainsString(trim($moduleHtml), $hookHtml);
+    }
+
+    public function test_only_the_public_module_and_hook_fields_are_answered(): void
+    {
+        [$hook, $module] = $this->firstHookAndModule();
+
+        $answer = $this->getJson($this->api . "load-module?name={$module}&{$this->query}")->assertOk()->json('module');
+        $this->assertSame(['id', 'name', 'alias', 'viewName', 'dataType', 'data', 'moduleProps'], array_keys($answer));
+        $this->assertSame($module, $answer['alias']);
+
+        $answer = $this->getJson($this->api . "load-hook?name={$hook}&{$this->query}")->assertOk()->json('hook');
+        $this->assertSame(['id', 'name', 'alias', 'direction', 'modules'], array_keys($answer));
+        foreach ($answer['modules'] as $m) {
+            $this->assertSame(['id', 'name', 'alias', 'viewName', 'dataType', 'data', 'moduleProps'], array_keys($m));
+        }
+    }
+
+    public function test_with_css_and_with_js_wrap_the_html_in_the_theme_and_category_assets(): void
+    {
+        [, $module] = $this->firstHookAndModule();
+        \Illuminate\Support\Facades\DB::table('themes')->update([
+            'header_content' => '<meta name="x"><link rel="stylesheet" href="/theme.css"><style>.t{}</style>',
+            'footer_content' => '<script src="/theme.js"></script>',
+        ]);
+        \Illuminate\Support\Facades\DB::table('category_site')->update([
+            'header_content' => '<link rel="stylesheet" href="/category.css">',
+            'footer_content' => '<script>var c = 1;</script>',
+        ]);
+        Cache::flush();
+        $url = $this->api . "load-module?name={$module}&{$this->query}&format=html";
+
+        $plain = $this->getJson($url)->assertOk()->getContent();
+        $both = $this->getJson($url . '&withCss=true&withJs=true')->getContent();
+        $this->assertSame(
+            '<link rel="stylesheet" href="/theme.css">' . "\n" . '<style>.t{}</style>' . "\n"
+            . '<link rel="stylesheet" href="/category.css">' . "\n"
+            . $plain
+            . "\n" . '<script src="/theme.js"></script>' . "\n" . '<script>var c = 1;</script>',
+            $both
+        );
+        $this->assertStringNotContainsString('<meta', $both, 'only stylesheets and scripts are taken');
+
+        $cssOnly = $this->getJson($url . '&withCss=true')->getContent();
+        $this->assertStringStartsWith('<link rel="stylesheet" href="/theme.css">', $cssOnly);
+        $this->assertStringNotContainsString('<script', $cssOnly);
+        $this->assertSame($plain, $this->getJson($url . '&withCss=false&withJs=0')->getContent());
+
+        // Without format=html there is no html, whatever withCss and withJs say.
+        $this->assertArrayNotHasKey('html', $this->getJson($this->api . "load-module?name={$module}&{$this->query}&withCss=true&withJs=true")->json());
     }
 
     public function test_errors_are_unchanged_with_format_html(): void

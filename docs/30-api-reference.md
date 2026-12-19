@@ -77,12 +77,14 @@ Same as `/load-data`, but excludes the `html` field to reduce payload size.
 One module, or one hook with its modules, of a page. Same parameters as `load-data`, plus `name` (the module or hook
 alias), plus `format` (optional).
 
-**Response**: `{"meta": {...}, "module": {...}}` or `{"meta": {...}, "hook": {...}}`; `400` without `name`, `404`
-when the alias is not on the page.
+**Response**: `{"module": {...}}` or `{"hook": {...}}`, with no `meta`. A module has `id`, `name`, `alias`,
+`viewName`, `dataType`, `data` and `moduleProps`; a hook has `id`, `name`, `alias`, `direction` and its `modules`.
+`400` without `name`, `404` when the alias is not on the page.
 
-With `format=html` the answer also has `html`: the module (or each of the hook's modules) rendered through its theme
-view, as the website renders it, without the page layout or the theme's CSS and JS. Without `format`, or with any other
-value, the answer is JSON only. See [Headless API](13-api-headless.md#4a-load-one-module-or-one-hook).
+With `format=html` the answer is the HTML alone (`text/html`, no JSON): the module (or each of the hook's modules)
+rendered through its theme view, as the website renders it, without the page layout. Without `format`, or with any
+other value, the answer is JSON. Errors are JSON either way. With `format=html`, `withCss=true` adds the theme's and the category's stylesheets
+(from their header and footer content) before the HTML, and `withJs=true` their scripts after it. See [Headless API](13-api-headless.md#4a-load-one-module-or-one-hook).
 
 ### `GET /api/hashtagcms/public/sites/v1/blog/latests`
 Fetches a list of the latest blog posts.
