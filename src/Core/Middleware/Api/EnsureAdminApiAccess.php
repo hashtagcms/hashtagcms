@@ -33,7 +33,11 @@ class EnsureAdminApiAccess
         return $next($request);
     }
 
-    /** True when one of the user's roles has $permission (e.g. `clear-cache`). */
+    /**
+     * True when one of the user's roles has $permission (e.g. `clear-cache`).
+     *
+     * @param  \Illuminate\Database\Eloquent\Model  $user
+     */
     private static function hasPermission($user, ?string $permission): bool
     {
         if ($permission === null || $permission === '' || !method_exists($user, 'rights') || $user->getKey() === null) {
