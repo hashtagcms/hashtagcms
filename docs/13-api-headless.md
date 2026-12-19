@@ -203,7 +203,7 @@ category's stylesheets and scripts around the HTML, so it can be shown on a page
   category's, goes before the HTML.
 - `withJs`: every `<script>` tag of the same four places, in the same order, goes after the HTML.
 - Other tags there (such as `<meta>`) are left out. `false`, `0`, `no` and `off` turn a flag off. Without
-  `format=html` the two flags do nothing.
+  `format=html` the two flags add `css` and `js` lists to the JSON (below).
 
 ```bash
 curl "http://your-domain.com/api/hashtagcms/public/service/v1/load-module?name=MODULE_HEADER&site=htcms&lang=en&platform=web&category=/&format=html&withCss=true&withJs=true"
@@ -215,6 +215,21 @@ curl "http://your-domain.com/api/hashtagcms/public/service/v1/load-module?name=M
 <header class="...">...</header>
 <script src="/assets/hashtagcms/fe/modern/js/app.js"></script>
 ```
+
+**CSS and JS in the JSON**: without `format=html`, the same `withCss` and `withJs` add `css` and `js` lists beside
+`module` (or `hook`), with the same tags in the same order, so a JavaScript or mobile client can load them itself:
+
+```json
+{
+  "module": {...},
+  "css": [{"href": "/assets/hashtagcms/fe/modern/css/app.css"}, {"inline": ".promo{color:red}"}],
+  "js":  [{"src": "/assets/hashtagcms/fe/modern/js/app.js", "defer": true}, {"inline": "var x = 1;", "type": "module"}]
+}
+```
+
+A stylesheet is `{"href": ...}`, a script `{"src": ...}`, and an inline `<style>` or `<script>` is `{"inline": ...}`.
+Each also has the tag's other attributes (`media`, `integrity`, `type`, `defer`, ...); an attribute with no value,
+such as `defer`, is `true`. With no stylesheets or scripts the list is `[]`. Without the flags the JSON is unchanged.
 
 What the HTML holds:
 - Only the module's own markup, plus the stylesheets and scripts asked for with `withCss` and `withJs`. The page

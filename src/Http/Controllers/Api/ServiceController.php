@@ -54,7 +54,7 @@ class ServiceController extends ApiBaseController
                     return $this->htmlResponse($this->withAssets($request, $data['meta'], $this->renderHtml($data, [$module])));
                 }
 
-                return ['module' => $this->publicModule($module)];
+                return $this->withAssetNodes($request, $data['meta'], ['module' => $this->publicModule($module)]);
             }
         }
 
@@ -83,7 +83,7 @@ class ServiceController extends ApiBaseController
                     return $this->htmlResponse($this->withAssets($request, $data['meta'], $this->renderHtml($data, $hook['modules'] ?? [])));
                 }
 
-                return ['hook' => $this->publicHook($hook)];
+                return $this->withAssetNodes($request, $data['meta'], ['hook' => $this->publicHook($hook)]);
             }
         }
 
@@ -97,25 +97,77 @@ class ServiceController extends ApiBaseController
      */
     private function withAssets(Request $request, array $meta, string $html): string
     {
-        $sources = [];
+        $tags = $this->assetTags($request, $meta);
+        $css = implode('', array_map(fn ($tag) => $tag . "\n", $tags['css']));
+        $js = implode('', array_map(fn ($tag) => "\n" . $tag, $tags['js']));
+
+        return $css . $html . $js;
+    }
+
+    /**
+     * withCss and withJs without format=html: the same stylesheets and scripts as "css" and "js" lists beside the
+     * module or hook. A stylesheet is {"href": ...}, a script {"src": ...}, and an inline one {"inline": ...}; each
+     * also carries the tag's other attributes (media, integrity, type, defer, ...), a bare attribute as true.
+     */
+    private function withAssetNodes(Request $request, array $meta, array $answer): array
+    {
+        $tags = $this->assetTags($request, $meta);
+        if ($this->flag($request, 'withCss')) {
+            $answer['css'] = array_map(fn ($tag) => $this->assetNode($tag, 'href'), $tags['css']);
+        }
+        if ($this->flag($request, 'withJs')) {
+            $answer['js'] = array_map(fn ($tag) => $this->assetNode($tag, 'src'), $tags['js']);
+        }
+
+        return $answer;
+    }
+
+    /**
+     * The stylesheet and script tags of the theme's and the category's header and footer content, in that order:
+     * <link rel="stylesheet"> and <style> under "css" (with withCss), <script> under "js" (with withJs).
+     */
+    private function assetTags(Request $request, array $meta): array
+    {
+        $tags = ['css' => [], 'js' => []];
         foreach (['theme', 'category'] as $owner) {
             foreach (['headerContent', 'footerContent'] as $part) {
-                $sources[] = (string) ($meta[$owner][$part] ?? '');
-            }
-        }
-        $css = $js = '';
-        foreach ($sources as $content) {
-            if ($this->flag($request, 'withCss')) {
-                preg_match_all('~<link\b[^>]*\brel\s*=\s*["\']?stylesheet\b[^>]*>|<style\b[^>]*>.*?</style\s*>~is', $content, $m);
-                $css .= implode("\n", $m[0]) . (empty($m[0]) ? '' : "\n");
-            }
-            if ($this->flag($request, 'withJs')) {
-                preg_match_all('~<script\b[^>]*>.*?</script\s*>~is', $content, $m);
-                $js .= (empty($m[0]) ? '' : "\n") . implode("\n", $m[0]);
+                $content = (string) ($meta[$owner][$part] ?? '');
+                if ($this->flag($request, 'withCss')) {
+                    preg_match_all('~<link\b[^>]*\brel\s*=\s*["\']?stylesheet\b[^>]*>|<style\b[^>]*>.*?</style\s*>~is', $content, $m);
+                    array_push($tags['css'], ...$m[0]);
+                }
+                if ($this->flag($request, 'withJs')) {
+                    preg_match_all('~<script\b[^>]*>.*?</script\s*>~is', $content, $m);
+                    array_push($tags['js'], ...$m[0]);
+                }
             }
         }
 
-        return $css . $html . $js;
+        return $tags;
+    }
+
+    /** One tag as a node: its attributes (rel left out), and "inline" for a <style> or a <script> without $urlAttribute. */
+    private function assetNode(string $tag, string $urlAttribute): array
+    {
+        preg_match('~^<([a-z]+)\b([^>]*?)/?>(.*?)(?:</\1\s*>)?$~is', trim($tag), $m);
+        $node = [];
+        preg_match_all('~([a-zA-Z_:][-a-zA-Z0-9_:.]*)(?:\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s"\'>]+)))?~', $m[2] ?? '', $attrs, PREG_SET_ORDER);
+        foreach ($attrs as $a) {
+            $name = strtolower($a[1]);
+            if ($name === 'rel') {
+                continue;
+            }
+            // "a", 'a' or a (a bare attribute, such as defer, is true).
+            $node[$name] = ! str_contains($a[0], '=') ? true
+                : (($a[2] ?? '') !== '' ? $a[2] : ((($a[3] ?? '') !== '') ? $a[3] : ($a[4] ?? '')));
+        }
+        if (! isset($node[$urlAttribute])) {
+            $node = ['inline' => trim($m[3] ?? '')] + $node;
+        } else {
+            $node = [$urlAttribute => $node[$urlAttribute]] + $node;
+        }
+
+        return $node;
     }
 
     /** The format=html answer: the HTML alone. */

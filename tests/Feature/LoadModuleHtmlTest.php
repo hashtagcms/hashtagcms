@@ -132,6 +132,37 @@ class LoadModuleHtmlTest extends TestCase
         $this->assertArrayNotHasKey('html', $this->getJson($this->api . "load-module?name={$module}&{$this->query}&withCss=true&withJs=true")->json());
     }
 
+    public function test_with_css_and_with_js_add_css_and_js_nodes_to_the_json(): void
+    {
+        [$hook, $module] = $this->firstHookAndModule();
+        \Illuminate\Support\Facades\DB::table('themes')->update([
+            'header_content' => '<meta name="x"><link rel="stylesheet" href="/theme.css" media="print"><style>.t{}</style>',
+            'footer_content' => "<script src='/theme.js' defer></script>",
+        ]);
+        \Illuminate\Support\Facades\DB::table('category_site')->update([
+            'header_content' => '<link rel=stylesheet href=/category.css integrity="sha384-x">',
+            'footer_content' => '<script type="module">var c = 1;</script>',
+        ]);
+        Cache::flush();
+        $url = $this->api . "load-module?name={$module}&{$this->query}";
+
+        $answer = $this->getJson($url . '&withCss=true&withJs=true')->assertOk()->json();
+        $this->assertSame(['module', 'css', 'js'], array_keys($answer));
+        $this->assertSame([
+            ['href' => '/theme.css', 'media' => 'print'],
+            ['inline' => '.t{}'],
+            ['href' => '/category.css', 'integrity' => 'sha384-x'],
+        ], $answer['css']);
+        $this->assertSame([
+            ['src' => '/theme.js', 'defer' => true],
+            ['inline' => 'var c = 1;', 'type' => 'module'],
+        ], $answer['js']);
+
+        $this->assertSame(['module', 'css'], array_keys($this->getJson($url . '&withCss=1')->json()));
+        $this->assertSame(['hook', 'js'], array_keys($this->getJson($this->api . "load-hook?name={$hook}&{$this->query}&withJs=true")->json()));
+        $this->assertSame(['module'], array_keys($this->getJson($url . '&withCss=false&withJs=0')->json()));
+    }
+
     public function test_errors_are_unchanged_with_format_html(): void
     {
         $this->getJson($this->api . "load-module?{$this->query}&format=html")->assertStatus(400);

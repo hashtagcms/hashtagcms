@@ -84,7 +84,9 @@ alias), plus `format` (optional).
 With `format=html` the answer is the HTML alone (`text/html`, no JSON): the module (or each of the hook's modules)
 rendered through its theme view, as the website renders it, without the page layout. Without `format`, or with any
 other value, the answer is JSON. Errors are JSON either way. With `format=html`, `withCss=true` adds the theme's and the category's stylesheets
-(from their header and footer content) before the HTML, and `withJs=true` their scripts after it. See [Headless API](13-api-headless.md#4a-load-one-module-or-one-hook).
+(from their header and footer content) before the HTML, and `withJs=true` their scripts after it. Without
+`format=html` the two flags add `css` and `js` lists to the JSON instead (`{"href"}`, `{"src"}` or `{"inline"}`, plus
+the tag's other attributes). See [Headless API](13-api-headless.md#4a-load-one-module-or-one-hook).
 
 ### `GET /api/hashtagcms/public/sites/v1/blog/latests`
 Fetches a list of the latest blog posts.
