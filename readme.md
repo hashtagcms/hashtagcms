@@ -21,7 +21,7 @@ HashtagCMS supports a fully modular admin panel. You can easily integrate extern
 ### HashtagCMS ecosystem
 HashtagCMS is a part of HashtagCMS ecosystem. How we have structured the ecosystem is shown below.
 
-![HashtagCMS Ecosystem](./docs/img/hashtagcms-ecosystem.png)
+![HashtagCMS Ecosystem](./docs/img/hashtagcms-ecosystem-v2.png)
 
 
 
