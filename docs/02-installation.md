@@ -12,7 +12,7 @@ Before installing HashtagCMS, ensure your system meets these requirements:
 - **Database**: MySQL 5.7+, MariaDB 10.3+, PostgreSQL, or SQLite (one file, no server: fine for a demo or a small site)
 - **Web Server**: Apache or Nginx
 - **Composer**: Latest version
-- **Node.js**: 16+ (for asset compilation - optional)
+- **Node.js**: 22.22.3+ or 24.15+ (only to rebuild the assets - optional)
 - **NPM**: 8+ (for asset compilation - optional)
 
 ### PHP Extensions Required

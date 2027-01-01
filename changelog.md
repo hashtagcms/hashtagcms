@@ -22,7 +22,7 @@ After `composer update`, run `php artisan cms:upgrade-check`. It lists what your
    - If you set `BE_RESOURCE_VERSION` in `.env`, run `php artisan cms:version-bump --be`.
    - Then hard-reload the admin page.
 3. Give staff who are not super admins the right to the new items, if they should see them.
-4. If you build the admin assets yourself, update `@hashtagcms/admin-ui-kit` to 2.1.4 in your `package.json` and build again.
+4. If you build the admin assets yourself, update `@hashtagcms/admin-ui-kit` to 2.1.4 in your `package.json` and build again. To get the new build files too, copy `package.json` and `webpack.config.js` from `vendor/hashtagcms/hashtagcms/resources/support`, and `app.scss` from `vendor/hashtagcms/hashtagcms/resources/assets/be/modern/sass` to `resources/assets/hashtagcms/be/modern/sass`. Node.js 22.22.3 or 24.15 or later is needed.
 
 ### New
 
@@ -84,6 +84,10 @@ After `composer update`, run `php artisan cms:upgrade-check`. It lists what your
 - **Missing translations**: `load-data`, `site-configs` and the website page answered a 500 error when a category (or, in `site-configs`, a country) had no text in the requested language. They now use the site's default language, or another language if it has no text there either.
 - **Download**: the Download button of an admin list failed when the first record had no text in the current language or no related record. Those cells are now empty in the CSV.
 - **`npm install` on Linux and Windows**: it stopped with `EBADPLATFORM`, because a package made only for Macs (`lightningcss-darwin-arm64`) was required. It is now optional. This only affected people who build the assets of this repository.
+- **Building the admin in your own app** (`resources/support`):
+  - Some admin styles were missing from the built CSS, because `app.scss` looked for the admin UI kit in the wrong folder.
+  - The installer script was built outside `public/assets/hashtagcms`, where nothing reads it.
+  - `cssnano` and `postcss` are updated, and `npm audit` is clean.
 
 ## v3.1.5
 

@@ -15,7 +15,7 @@ Yes, the core HashtagCMS is free and open-source under the MIT license. MongoDB 
 - Laravel 13+
 - PHP 8.3+ (8.4+ for the `create-app` starter kit)
 - MySQL 5.7+, MariaDB 10.3+, PostgreSQL or SQLite (MongoDB with the Extended package)
-- Node.js 16+ (only to rebuild assets)
+- Node.js 22.22.3+ or 24.15+ (only to rebuild assets)
 
 ### Can I use HashtagCMS for commercial projects?
 

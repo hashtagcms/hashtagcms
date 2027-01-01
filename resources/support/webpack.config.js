@@ -129,7 +129,7 @@ let themesForBackend = [
 let toBeBuildF = makeArrays(themesForFrontend, `resources/assets${package_dir}/fe`, `public/assets${package_dir}/fe`);
 let toBeBuildB = makeArrays(themesForBackend, `resources/assets${package_dir}/be`, `public/assets${package_dir}/be`);
 //add installer
-toBeBuildB.entries[`public/assets/installer/js/installer`] = `./resources/assets${package_dir}/js/installer.js`;
+toBeBuildB.entries[`public/assets${package_dir}/installer/js/installer`] = `./resources/assets${package_dir}/js/installer.js`;
 
 let buildEntries = {};
 let buildCopies = [];
