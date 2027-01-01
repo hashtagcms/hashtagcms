@@ -14,6 +14,7 @@
 - **Fix, PostgreSQL**: adding a category, page, blog, country, static module, module property or site from the admin failed (`column "id" does not exist`), and Site Cloner copied no categories, static modules or module properties. The language tables (`*_langs`) have no `id` column, but the insert asked PostgreSQL to return it. Other databases were not affected.
 - **Fix, pages in a language they aren't translated to**: `load-data` and the website page answered a 500 error when the category had no text in the requested language, and `site-configs` did when any category or country had none. They now use the text of the site's default language (or of another language, if it has none there either). Translated text is shown as before.
 - **Fix, Download**: the Download button of an admin list answered with an error when the first record had no text in the current language, or no related record. It now downloads the CSV with those cells empty.
+- **Fix, `npm install` on Linux and Windows**: it stopped with `EBADPLATFORM`, because `package.json` needed a package that exists only for Macs with Apple Silicon (`lightningcss-darwin-arm64`). That package is now optional. It only affected people who build the assets of this repository.
 
 #v3.1.5 Changes
 **Upgrading to 3.1.5**

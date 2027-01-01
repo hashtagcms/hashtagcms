@@ -59,6 +59,7 @@ This document provides a comprehensive list of all features available in Hashtag
 - ✅ Category icons and CSS
 - ✅ Header/footer content per category
 - ✅ Category positioning
+- ✅ Category properties (name and value, per site and platform, with translations)
 - ✅ Publish/draft status
 - ✅ Category caching
 - ✅ Exclude from listing option
@@ -229,6 +230,7 @@ This document provides a comprehensive list of all features available in Hashtag
 ### API Endpoints
 - ✅ RESTful API
 - ✅ API versioning (v1)
+- ✅ Menus API (`sites/v1/menus`) for Menu Manager's menus
 - ✅ Health Check
 - ✅ Login
 - ✅ Logout

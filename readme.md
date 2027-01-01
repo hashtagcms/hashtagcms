@@ -12,6 +12,8 @@ HashtagCMS is a production-ready, API-first content management platform built on
 -   **Headless Ready**: Robust API for consuming content on React/Vue/Mobile.
 -   **Everything is a Module**: drag-and-drop module placement for any part of the page.
 -   **Smart Queries**: Fetch data from SQL using JSON configuration (no code needed).
+-   **Menu Manager**: make the header, footer and other menus of each site in the admin, for your themes and over the API.
+-   **Category Properties**: give categories your own name and value properties, per site and platform.
 -   **Extensible Admin**: Flexible view resolution supporting custom packages and theme overrides.
 -   **Extended features** (separate `hashtagcms-extended` package): MongoDB, SSO and Figma integration. Everything in this repository is free under MIT. See [docs/18](docs/18-feature-guide.md).
 
