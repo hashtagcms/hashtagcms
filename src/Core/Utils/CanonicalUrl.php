@@ -2,6 +2,11 @@
 
 namespace HashtagCms\Core\Utils;
 
+use HashtagCms\Models\Category;
+use HashtagCms\Models\Lang;
+use HashtagCms\Models\Platform;
+use HashtagCms\Models\Site;
+use HashtagCms\Models\SiteProp;
 use Illuminate\Http\Request;
 
 /**
@@ -92,6 +97,26 @@ final class CanonicalUrl
             array_map(fn ($p) => $p['linkRewrite'] ?? '', $platforms),
             $defaultCategory,
         );
+    }
+
+    /** From the database. */
+    public static function forSite(Site $site, ?Request $request = null): self
+    {
+        return new self(
+            self::baseFor($site->domain, self::baseProp($site), $request),
+            (string) Lang::where('id', $site->lang_id)->value('iso_code'),
+            (string) Platform::where('id', $site->platform_id)->value('link_rewrite'),
+            $site->language()->orderBy('langs.id')->pluck('langs.iso_code')->all(),
+            $site->platform()->pluck('platforms.link_rewrite')->all(),
+            (string) Category::withoutGlobalScopes()->where('id', $site->category_id)->value('link_rewrite'),
+        );
+    }
+
+    /** The site prop "canonical_base", the default platform's first. */
+    public static function baseProp(Site $site): ?string
+    {
+        return SiteProp::where('site_id', $site->id)->where('name', self::BASE_PROP)
+            ->orderByRaw('CASE WHEN platform_id = ? THEN 0 ELSE 1 END', [$site->platform_id])->value('value');
     }
 
     /**

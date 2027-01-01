@@ -18,7 +18,36 @@
 
             <!-- Main Nav (Desktop) -->
             <nav class="hidden lg:flex items-center space-x-8 text-slate-600 text-sm font-medium">
-                @foreach ($data as $item)
+                {{-- The "header" menu of Menu Manager; without one, the site's categories --}}
+                @php $headerMenu = htcms_get_menu('header'); @endphp
+                @foreach ($headerMenu as $item)
+                    @php $moduleHtml = $item['type'] === 'module' ? htcms_get_module_html($item['moduleAlias']) : ''; @endphp
+                    @if (count($item['child']) > 0 || $moduleHtml !== '')
+                        <div class="relative group">
+                            <a @if ($item['url'] !== '') href="{{ $item['url'] }}" @else href="#" onclick="return false" @endif aria-haspopup="true"
+                                class="flex items-center space-x-2 text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors">
+                                @include('hashtagcms::fe.modern.menu-label', ['item' => $item])
+                                <i class="fa fa-chevron-down text-[10px] transition-transform duration-300 group-hover:rotate-180"></i>
+                            </a>
+                            <div
+                                class="absolute left-0 top-full {{ $moduleHtml === '' ? 'w-48' : 'w-96' }} bg-white/95 backdrop-blur-sm rounded-xl shadow-xl shadow-slate-200/50 py-2 border border-slate-100 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50">
+                                {!! $moduleHtml !!}
+                                @foreach ($item['child'] as $child)
+                                    @if ($child['type'] === 'module')
+                                        {!! htcms_get_module_html($child['moduleAlias']) !!}
+                                    @else
+                                        <a href="{{ $child['url'] }}"
+                                            class="block px-4 py-2 text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">@include('hashtagcms::fe.modern.menu-label', ['item' => $child])</a>
+                                    @endif
+                                @endforeach
+                            </div>
+                        </div>
+                    @elseif ($item['url'] !== '')
+                        <a href="{{ $item['url'] }}"
+                            class="text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors">@include('hashtagcms::fe.modern.menu-label', ['item' => $item])</a>
+                    @endif
+                @endforeach
+                @foreach (count($headerMenu) > 0 ? [] : $data as $item)
                     @php
                         $url = !empty($item['link_navigation']) ? $item['link_navigation'] : $item['link_rewrite'];
                     @endphp

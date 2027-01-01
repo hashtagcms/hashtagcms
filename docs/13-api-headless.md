@@ -29,6 +29,7 @@ No authentication required:
 - Health check
 - Site configuration (`/api/hashtagcms/public/configs/v1/site-configs`)
 - Load page data (`/api/hashtagcms/public/sites/v1/load-data`), one module or one hook
+- Menus (`/api/hashtagcms/public/sites/v1/menus`, see the [API Reference](30-api-reference.md#get-apihashtagcmspublicsitesv1menus))
 - Blog posts, comments, contact and newsletter forms, analytics
 - User registration, login and password reset
 
@@ -85,7 +86,15 @@ curl "http://your-domain.com/api/hashtagcms/public/configs/v1/site-configs?site=
     "defaultData": { "langId": 1, "platformId": 1 },
     "langs": [ { "id": 1, "name": "English", "isoCode": "en" } ],
     "platforms": [ { "id": 1, "name": "Desktop", "linkRewrite": "web" } ],
-    "categories": [ ... ],
+    "categories": [ { "id": 5, "name": "About" }, { "id": 8, "name": "Blog" } ],
+    "categoryProps": [
+        { "id": 1, "name": "bannerColor", "value": "#0f172a", "description": "" },
+        { "id": 2, "name": "showSidebar", "value": "1", "description": "" }
+    ],
+    "categoryPropsMapping": [
+        { "categoryId": 5, "propIds": [1, 2] },
+        { "categoryId": 8, "propIds": [1] }
+    ],
     "currencies": [ ... ],
     "zones": [ ... ],
     "countries": [ ... ],
@@ -94,6 +103,10 @@ curl "http://your-domain.com/api/hashtagcms/public/configs/v1/site-configs?site=
 ```
 
 A missing `site` answers `400`; an unknown one `404`, both as `{"message": "...", "status": 4xx}`.
+
+`categoryProps` (since 3.1.6) has the [category properties](08-categories.md#category-properties) this site uses on the
+requested platform, each one once, in the requested language. `categoryPropsMapping` says which category has which of them;
+a category without any is not listed. Both are empty lists when there are none.
 
 ### 3. Load Page Data
 
@@ -130,7 +143,7 @@ curl "http://your-domain.com/api/hashtagcms/public/sites/v1/load-data?site=htcms
         "site": { ... },
         "platform": { ... },
         "lang": { ... },
-        "category": { ... },
+        "category": { "id": 5, "name": "About", "categoryProps": { "bannerColor": "#0f172a" } },
         "page": { ... },
         "theme": {
             "hooks": [
@@ -145,6 +158,10 @@ curl "http://your-domain.com/api/hashtagcms/public/sites/v1/load-data?site=htcms
 A missing value answers `400` (`Site context is missing`, `Lang is missing`, `Platform is missing`,
 `Category is missing`); an unknown site, language, platform or category answers `404`. Your frontend draws each
 module by its `alias`.
+
+`meta.category.categoryProps` (since 3.1.6) has the category's [properties](08-categories.md#category-properties) for
+the requested platform, as name and value: the requested language's value if there is one, or else the property's own.
+Without any property it is an empty list (`[]`), like `moduleProps`.
 
 ### 4. Load Data for Mobile
 
@@ -510,6 +527,7 @@ HASHTAGCMS_USER_PROFILE_UPDATE_API=    # Default: {BASE}/api/hashtagcms/user/v1/
 HASHTAGCMS_PUBLISH_API=                # Default: {BASE}/api/hashtagcms/public/kpi/v1/publish
 HASHTAGCMS_CONTACT_API=                # Default: {BASE}/api/hashtagcms/public/common/v1/contact
 HASHTAGCMS_SUBSCRIBE_API=              # Default: {BASE}/api/hashtagcms/public/common/v1/subscribe
+HASHTAGCMS_MENUS_API=                  # Default: {BASE}/api/hashtagcms/public/sites/v1/menus
 ```
 
 ### Domain Mapping

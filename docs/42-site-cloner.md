@@ -36,7 +36,7 @@ public function replicate(SiteClonerService $cloner) {
 The service executes the following sequence:
 
 1.  **Attach Pivot Relations**: Replicates many-to-many relationships such as Platforms, Active Languages, and Hooks connected to the target site.
-2.  **Copy Settings**: Duplicates high-level site settings including Module assignments, Themes, and Categories.
+2.  **Copy Settings**: Duplicates high-level site settings including Module assignments, Themes, Categories, and (since 3.1.6) which categories have which [Category Properties](08-categories.md#category-properties).
 3.  **Update Defaults**: Synchronizes the target site's default category, theme, and platform to match the source.
 4.  **Copy Module by Category**: Re-associates all modules with their respective categories in the new site context.
 

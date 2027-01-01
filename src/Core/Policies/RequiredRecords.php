@@ -2,6 +2,7 @@
 
 namespace HashtagCms\Core\Policies;
 
+use HashtagCms\Models\CategoryProp;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
@@ -11,6 +12,8 @@ use Illuminate\Support\Facades\DB;
  * - record 1 of sites, users, langs and platforms (the installer, the cms:* commands and fallbacks use them);
  * - what a site uses as its default: language, platform, theme and category;
  * - a theme that a category still uses, a hook that a module placement or a theme still uses;
+ * - a category property that categories of another site have (all sites share the properties);
+ * - a menu item that still has items inside it;
  * - the core admin modules (and the menus that hold them), without which you could lock yourself out.
  *
  * The Java edition has the same rules (org.hashtagcms.admin.service.RequiredRecords).
@@ -47,6 +50,8 @@ class RequiredRecords
                 'categories' => self::siteDefault('category_id', $id, 'category'),
                 'themes' => self::siteDefault('theme_id', $id, 'theme') ?? self::themeInUse($id),
                 'hooks' => self::hookInUse($id),
+                'category_props' => self::categoryPropertyInUse($id),
+                'menu_managers' => self::menuItemWithChildren($id),
                 'cms_modules' => self::coreModule($id),
                 default => null,
             };
@@ -99,6 +104,21 @@ class RequiredRecords
 
         return $used === [] ? null
             : 'This hook is still used by ' . implode(' and ', $used) . '. Remove it from those first.';
+    }
+
+    private static function categoryPropertyInUse(int $id): ?string
+    {
+        $sites = CategoryProp::find($id)?->otherSites((int) htcms_get_siteId_for_admin()) ?? [];
+
+        return $sites === [] ? null
+            : 'This property is also used on ' . implode(', ', $sites) . '. To stop using it on this site only, edit it and unselect its categories and platforms.';
+    }
+
+    private static function menuItemWithChildren(int $id): ?string
+    {
+        return DB::table('menu_managers')->where('parent_id', $id)->whereNull('deleted_at')->exists()
+            ? 'This menu item still has items inside it. Move or delete them first, or unpublish it to hide them all.'
+            : null;
     }
 
     private static function coreModule(int $id): ?string

@@ -4,6 +4,7 @@ namespace HashtagCms\Core\Main;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use HashtagCms\Core\Traits\LayoutHandler;
@@ -24,6 +25,7 @@ use HashtagCms\Http\Resources\SiteResource;
 use HashtagCms\Http\Resources\ThemeResource;
 use HashtagCms\Http\Resources\ZoneResource;
 use HashtagCms\Models\Category;
+use HashtagCms\Models\CategoryProp;
 use HashtagCms\Models\CategorySite;
 use HashtagCms\Models\Hook;
 use HashtagCms\Models\Lang;
@@ -133,7 +135,11 @@ class DataLoader
             $defaultData['langId'] = $siteData->lang_id;
             $defaultData['countryId'] = $siteData->country_id;
             $defaultData['currencyId'] = $siteData->currency_id;
-            $defaultData['category'] = (new CategoryResource(Category::withoutGlobalScopes()->find($siteData->category_id)))->toArray(request());
+            $defaultCategory = Category::withoutGlobalScopes()->with('lang')->find($siteData->category_id);
+            $this->useDefaultLanguageText([$siteData, $defaultCategory], $siteData->lang_id);
+            $this->useDefaultLanguageText($siteData->categoryLang, $siteData->lang_id);
+            $this->useDefaultLanguageText($siteData->country, $siteData->lang_id);
+            $defaultData['category'] = (new CategoryResource($defaultCategory))->toArray(request());
             //convert to resource
             $siteInfo = (new SiteResource($siteData))->toArray(request());
             $platformsInfo = PlatformResource::collection($siteData->platform)->toArray(request());
@@ -153,6 +159,12 @@ class DataLoader
             $data['zones'] = $zonesInfo;
             $data['countries'] = $countriesInfo;
             $data['categories'] = $categoriesInfo;
+            $categoryProps = $this->withCategoryProps(
+                fn () => CategoryProp::forCategories($siteData->categoryLang->modelKeys(), $site_id, $platform_id),
+                ['props' => [], 'mapping' => []]
+            );
+            $data['categoryProps'] = $categoryProps['props'];
+            $data['categoryPropsMapping'] = $categoryProps['mapping'];
             $data['props'] = $propsInfo;
             if (!empty($festivalInfo)) {
                 $data['festivals'] = $festivalInfo;
@@ -342,7 +354,9 @@ class DataLoader
             return $this->getErrorMessage('Category not found', Response::HTTP_NOT_FOUND);
         }
 
+        $this->useDefaultLanguageText([$siteData, $categoryData], $siteData->lang_id);
         $categoryData->siteWise = $categorySiteData;
+        $categoryData->categoryProps = $this->withCategoryProps(fn () => CategoryProp::valuesFor($categoryData->id, $siteData->id, $platformData->id), []);
 
         logger("DataLoader->loadData: Found in category_site: {$categoryData->id} for platofrm: {$platformData->id}");
 
@@ -762,7 +776,7 @@ class DataLoader
             $pageInfo['name'] = ($seoContent['page_name'] == null) ? '' : $seoContent['page_name'];
         }
 
-        $metaTitle = (empty($categoryTitle)) ? $siteData->lang->title : $categoryTitle;
+        $metaTitle = (empty($categoryTitle)) ? ($siteData->lang->title ?? '') : $categoryTitle;
 
         $headerMeta = [
             'metaCanonical' => $metaCanonical,
@@ -821,18 +835,7 @@ class DataLoader
      */
     public function canonicalFor(Site $siteData, string $lang, string $platform, string $pagePath, ?string $override = null): array
     {
-        $langs = $siteData->language()->orderBy('langs.id')->pluck('langs.iso_code')->all();
-        $platforms = $siteData->platform()->pluck('platforms.link_rewrite')->all();
-        $defaultLang = (string) Lang::where('id', $siteData->lang_id)->value('iso_code');
-        $defaultPlatform = (string) Platform::where('id', $siteData->platform_id)->value('link_rewrite');
-        $defaultCategory = (string) Category::withoutGlobalScopes()->where('id', $siteData->category_id)->value('link_rewrite');
-        $canonicalBase = SiteProp::where('site_id', $siteData->id)->where('name', CanonicalUrl::BASE_PROP)
-            ->orderByRaw('CASE WHEN platform_id = ? THEN 0 ELSE 1 END', [$siteData->platform_id])->value('value');
-
-        $builder = new CanonicalUrl(
-            CanonicalUrl::baseFor($siteData->domain, $canonicalBase, request()),
-            $defaultLang, $defaultPlatform, $langs, $platforms, $defaultCategory
-        );
+        $builder = CanonicalUrl::forSite($siteData);
         $override = trim((string) $override);
         if ($override !== '') {
             $url = preg_match('#^[a-z][a-z0-9+.-]*://#i', $override) ? $override : $builder->base().'/'.ltrim($override, '/');
@@ -844,6 +847,46 @@ class DataLoader
             'canonicalUrl' => $builder->url($lang, $platform, $pagePath),
             'alternates' => config('hashtagcms.seo.hreflang', true) ? $builder->alternates($platform, $pagePath) : [],
         ];
+    }
+
+    /**
+     * A record without text in the requested language gets its text in the site's default language, or else in any
+     * language it has. The records keep their own text otherwise.
+     *
+     * @param  iterable<\Illuminate\Database\Eloquent\Model|null>  $records  models with `lang` and `langs` relations
+     */
+    private function useDefaultLanguageText(iterable $records, ?int $defaultLangId): void
+    {
+        foreach ($records as $record) {
+            if ($record === null || $record->getRelationValue('lang') !== null) {
+                continue;
+            }
+            $texts = $record->load('langs')->getRelation('langs');
+            $record->setRelation('lang', $texts->firstWhere('lang_id', $defaultLangId)
+                ?? $texts->first()
+                ?? $record->newInstance()); // no text at all: every field is null
+        }
+    }
+
+    /**
+     * Read category properties. An app updated to 3.1.6 has no category property tables until `php artisan migrate` has
+     * run; its pages must still open.
+     *
+     * @template T of array
+     *
+     * @param  callable(): T  $read
+     * @param  T  $none
+     * @return T
+     */
+    private function withCategoryProps(callable $read, array $none): array
+    {
+        try {
+            return $read();
+        } catch (QueryException $e) {
+            logger()->error('DataLoader->withCategoryProps: ' . $e->getMessage());
+
+            return $none;
+        }
     }
 
     /**

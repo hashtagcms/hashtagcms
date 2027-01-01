@@ -70,6 +70,40 @@ unknown site. Cached for `cache_sitemap_ttl` seconds.
 }
 ```
 
+### `GET /api/hashtagcms/public/sites/v1/menus`
+Since 3.1.6. The site's published menus from [Menu Manager](51-menu-manager.md), by name.
+
+**Parameters**:
+-   `site`: (Required) see Common Headers.
+-   `lang`, `platform`: (Optional) the site's defaults when left out.
+-   `group`: (Optional) only this menu, such as `header`. A menu that does not exist is an empty list.
+-   `page`: (Optional) only the top-level items for this page and those for every page.
+
+`400` without a site, `404` for an unknown site, language or platform. Cached for `cache_menus_ttl` seconds; a change in Menu
+Manager shows at once.
+
+```json
+{
+    "data": {
+        "header": [
+            {
+                "id": 12, "name": "Products", "link": "/products", "type": "link", "moduleAlias": "", "moduleTag": "",
+                "page": "", "category": "", "mobileAction": "", "iconCss": "fa fa-box",
+                "icon": "https://www.example.com/storage/media/menumanager/products.png", "linkTagImage": "",
+                "targetVersion": "", "loginRequired": false,
+                "url": "https://www.example.com/products",
+                "child": [ { "id": 13, "name": "Phones", "link": "/phones", "url": "https://www.example.com/phones", "...": "..." } ]
+            }
+        ],
+        "footer": []
+    }
+}
+```
+
+`link` is the path as typed in the admin, and `url` the full address in the language and platform asked for (empty for a
+heading). Items with `loginRequired: true` are included: hide them when the visitor is not signed in. An item with the
+`type` `module` names its module in `moduleAlias` or `moduleTag`; get it with `load-module`.
+
 ### `GET /api/hashtagcms/public/sites/v1/load-data-mobile`
 Same as `/load-data`, but excludes the `html` field to reduce payload size.
 
@@ -142,8 +176,8 @@ errors, `422` for a non-numeric id.
 ### `GET /api/hashtagcms/public/configs/v1/site-configs`
 Returns global site settings required for app initialization.
 -   **Parameters**: `site` (required); `lang` and `platform` (optional, default: the site's defaults).
--   **Response**: `site`, `defaultData`, `langs`, `platforms`, `categories`, `currencies`, `zones`, `countries`,
-    `props` (and `festivals` when one is on).
+-   **Response**: `site`, `defaultData`, `langs`, `platforms`, `categories`, `categoryProps`, `categoryPropsMapping`,
+    `currencies`, `zones`, `countries`, `props` (and `festivals` when one is on).
 
 ---
 

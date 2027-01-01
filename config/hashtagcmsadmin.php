@@ -15,12 +15,14 @@ return [
         'site_label' => '#CMS - Admin',
         // Where the admin panel lives (default /admin). Set HASHTAGCMS_ADMIN_BASE_PATH=/cms-admin to move it.
         'base_path' => '/' . trim((string) env('HASHTAGCMS_ADMIN_BASE_PATH', 'admin'), '/'),
-        'version' => env('BE_RESOURCE_VERSION', '131220261300'),
+        'version' => env('BE_RESOURCE_VERSION', '010120271200'),
         'theme' => "hashtagcms::be.$activeTheme",
         'theme_assets' => "assets/hashtagcms/be/$activeTheme",
         'app_url' => env('ADMIN_APP_URL', env('APP_URL')),
         'resource_dir' => "be/$activeTheme",
         'media_path' => '/storage/media', //media path
+        // Width of the open left menu: pixels (280) or a CSS length (18rem).
+        'left_menu_width' => env('HASHTAGCMS_ADMIN_LEFT_MENU_WIDTH', '200'),
         'show_delete_popup' => true,
         'show_download_button' => true,
         'records_per_page' => 20,

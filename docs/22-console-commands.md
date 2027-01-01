@@ -59,6 +59,25 @@ php artisan cms:install-unlock
 
 ---
 
+#### cms:start
+
+Starts Laravel's development server (`php artisan serve`) on the host and port in `APP_URL`, so the address you open is
+the one your site was installed with.
+
+```bash
+# .env: APP_URL=http://localhost:9000
+php artisan cms:start              # http://localhost:9000
+```
+
+- With no port in `APP_URL`, it uses 8000 and tells you to add it to `APP_URL`.
+- If the port is taken, it stops and says so; it does not move to another port.
+- The server has no HTTPS: for an `https://` `APP_URL`, open the `http://` address it prints.
+- After changing `APP_URL`, stop it (Ctrl+C) and start it again.
+
+For local development only. On a live server use Nginx or Apache, see [Deployment](27-deployment.md).
+
+---
+
 #### cms:packages-register
 
 For a package added to a site that is already installed: runs the pending package migrations and fires `HashtagCmsInstalled`, so the package adds its admin modules and permissions as it would during `cms:install`.

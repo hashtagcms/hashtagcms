@@ -43,7 +43,7 @@ class SiteClonerService
     /** Which result rows (by their component) belong to which step. Same in Java. */
     public const STAGE_COMPONENTS = [
         'attach_pivot_relations' => ['platform', 'hook', 'language', 'zone', 'country', 'currency'],
-        'copy_settings' => ['modules', 'staticmodules', 'themes', 'categories', 'siteproperties', 'moduleproperties'],
+        'copy_settings' => ['modules', 'staticmodules', 'themes', 'categories', 'siteproperties', 'moduleproperties', 'categoryproperties'],
         'update_target_site_defaults' => ['site_defaults'],
         'copy_modules_by_category' => ['module_site_copy'],
     ];

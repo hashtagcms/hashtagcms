@@ -43,6 +43,7 @@ use HashtagCms\Core\Auth\ExternalApiUserProvider;
 use HashtagCms\Console\Commands\RegisterModules;
 use HashtagCms\Console\Commands\CmsInstallUnlock;
 use HashtagCms\Console\Commands\CmsPackagesRegister;
+use HashtagCms\Console\Commands\CmsStart;
 use HashtagCms\Listeners\ExportLogEntry;
 use Illuminate\Log\Events\MessageLogged;
 
@@ -385,6 +386,7 @@ class HashtagCmsServiceProvider extends ServiceProvider
             CmsFrontendControllerCommand::class,
 
                 // Utility commands
+            CmsStart::class,
             Cmsversion::class,
             CmsVersionBump::class,
             CmsUpgradeCheck::class,

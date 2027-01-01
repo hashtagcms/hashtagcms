@@ -449,6 +449,43 @@ class ServiceController extends ApiBaseController
         }
     }
 
+    /**
+     * The site's menus from Menu Manager: {"data": {"header": [items], "footer": [items]}}. Items that need a login are
+     * included, with loginRequired true.
+     *
+     * @queryParam $site site context
+     * @queryParam $lang language code (the site's default when left out)
+     * @queryParam $platform platform link rewrite (the site's default when left out)
+     * @queryParam $group only this menu
+     * @queryParam $page only the items for this page and those for every page
+     */
+    public function menus(Request $request): JsonResponse
+    {
+        $context = (string) ($request->query('site') ?? $request->header('x-site'));
+        $lang = $request->query('lang') ?? $request->header('x-lang');
+        $platform = $request->query('platform') ?? $request->header('x-platform');
+        if ($context === '') {
+            return response()->json(['message' => 'Site context is missing.', 'status' => Response::HTTP_BAD_REQUEST], Response::HTTP_BAD_REQUEST);
+        }
+        $loader = new \HashtagCms\Core\Main\MenuLoader();
+        try {
+            $key = $loader::cacheKey($context, $lang, $platform);
+            $loaded = RedisCacheManager::remember($key, fn () => $loader->load($context, $lang, $platform),
+                $this->getCacheTTL('cache_menus_ttl', 3600));
+            if (isset($loaded['status'])) {
+                RedisCacheManager::forget($key);
+
+                return response()->json($loaded, $this->normalizeHttpStatus($loaded['status']));
+            }
+
+            // An object also when there is no menu yet: {} and not [].
+            return response()->json(['data' => (object) $loader->answer($loaded, $request,
+                $request->query('group') ?: null, $request->query('page') ?: null)]);
+        } catch (\Throwable $exception) {
+            return $this->errorResponse($exception);
+        }
+    }
+
 /**
      * Get Latest Blogs
      * @param Request $request

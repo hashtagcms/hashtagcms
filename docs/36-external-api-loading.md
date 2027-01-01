@@ -66,6 +66,11 @@ The system sends a request to the configured External API URL with the following
 ### 3. Response Handling
 The configuration or data returned by the API is processed and used to render the page, just as if it came from the local database.
 
+### 4. Menus
+The menus made in [Menu Manager](51-menu-manager.md) on the Server come from its `sites/v1/menus` endpoint (Server 3.1.6 or
+later), when a view calls `htcms_get_menu()`. The Client keeps them for `external_config_cache_ttl` minutes. When the Server
+doesn't answer, the menu is empty, the reason is in the log, and the Client asks again after a minute.
+
 ## Troubleshooting
 
 ### Error: "No site matches this domain"

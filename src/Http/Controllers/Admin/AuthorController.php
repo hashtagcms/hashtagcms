@@ -49,48 +49,8 @@ class AuthorController extends BaseAdminController
         'allRoles' => ['dataSource' => Role::class, 'method' => 'all'],
         'allSites' => ['dataSource' => Site::class, 'method' => 'all'],
         'userTypes' => ['dataSource' => User::class, 'method' => 'getUserTypes'],
+        'rolePermissionsMap' => ['dataSource' => Role::class, 'method' => 'permissionsMap'],
     ];
-
-    /**
-     * Inject a role → permissions + access-level map so the view can show
-     * what each role allows (and whether sites are auto-assigned) without AJAX.
-     */
-    protected function getExtraDataForEdit($bindData = null, $useBoth = false)
-    {
-        $data = parent::getExtraDataForEdit($bindData, $useBoth);
-
-        // Super-admin role slugs — must match RoleManager::isSuperAdmin()
-        $superAdminSlugs = ['super-admin', 'super-duper-admin'];
-
-        // Eager-load permissions for every role in a single query
-        $rolesWithPermissions = Role::with('permissions')->get();
-
-        $rolePermissionsMap = [];
-        foreach ($rolesWithPermissions as $role) {
-            $isSuperAdmin = in_array(strtolower($role->name), $superAdminSlugs);
-
-            $rolePermissionsMap[$role->id] = [
-                'name' => $role->name,
-                'description' => $role->description ?? '',
-                'is_super_admin' => $isSuperAdmin,
-                // site_access tells the view what to display for the Sites field
-                'site_access' => $isSuperAdmin
-                    ? 'all'        // super-admin: all sites automatically
-                    : 'manual',    // admin/others: must be assigned specific sites
-                'site_access_label' => $isSuperAdmin
-                    ? 'All sites (automatic — no site assignment needed)'
-                    : 'Specific sites only — must be manually assigned below',
-                'permissions' => $role->permissions->map(fn($p) => [
-                    'id' => $p->id,
-                    'name' => $p->name,
-                ])->values()->toArray(),
-            ];
-        }
-
-        $data['rolePermissionsMap'] = json_encode($rolePermissionsMap);
-
-        return $data;
-    }
 
     /**
      * Store a newly created resource in storage.

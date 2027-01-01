@@ -62,6 +62,11 @@ Route::middleware(['api', TrustInternalForwardedFor::class, SingleValueParams::c
     Route::get('sites/v1/sitemap', [ServiceController::class, 'sitemap']);
 
     /**
+     * The menus made in Menu Manager
+     */
+    Route::get('sites/v1/menus', [ServiceController::class, 'menus']);
+
+    /**
      * Load data for mobile
      */
     Route::get('sites/v1/load-data-mobile', [ServiceController::class, 'loadDataMobile']);

@@ -16,6 +16,7 @@ The main configuration file.
     `external_service_timeout`.
 -   `additional_middleware`: Global middleware for all Frontend routes.
 -   `installer.claim_minutes`: How long the browser installer's claim lasts unused.
+-   `installer.tracking`: Whether the browser installer counts the install (`HASHTAGCMS_INSTALL_TRACKING`).
 -   `mail_fallback`: E-mail when SMTP is not set up.
 -   `fe_resource_version`: Frontend asset version (`?v=`).
 -   `custom_module_strict`: Custom module handlers must implement `CustomModuleHandler`.
@@ -60,6 +61,7 @@ HASHTAGCMS_MEDIA_DISK=                 # optional: upload disk; empty means publ
 HASHTAGCMS_PREVENT_LAZY_LOADING=true   # N+1 guard for HashtagCMS models
 HASHTAGCMS_LAZY_LOADING_ACTION=auto    # auto | throw | log
 HTCMS_INSTALLER_CLAIM_MINUTES=30       # browser installer claim
+HASHTAGCMS_INSTALL_TRACKING=true       # false: the browser installer sends no install events
 FE_RESOURCE_VERSION=                   # set by php artisan cms:version-bump
 BE_RESOURCE_VERSION=
 ```

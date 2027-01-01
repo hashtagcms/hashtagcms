@@ -52,6 +52,7 @@ your-app/
 # Installation
 php artisan cms:install --admin-email=you@example.com
 php artisan cms:install-unlock            # free the browser installer
+php artisan cms:start                     # development server on the host and port in APP_URL
 php artisan cms:packages-register         # a package added after the install
 php artisan cms:language-install fr,de
 
@@ -123,6 +124,8 @@ htcms_get_js_resource($path)
 htcms_get_image_resource($path)
 htcms_get_media($file)           // uploaded file URL
 htcms_get_category_info($key)
+htcms_get_menu('header')         // a menu made in Menu Manager
+htcms_get_category_prop($name)   // category property value
 htcms_get_page_info($key)
 htcms_get_site_props()
 htcms_trans($key)

@@ -41,10 +41,10 @@ class AdminPanelBrowserTest extends TestCase
     public static function adminControllerProvider()
     {
         $controllers = [
-            'dashboard', 'author', 'blog', 'category', 'city', 
+            'dashboard', 'author', 'blog', 'category', 'categoryproperty', 'categorypropertymapping', 'city', 
             'cmslog', 'cmsmodule', 'comment', 'contact', 'country', 
             'currency', 'festival', 'gallery', 'homepage', 'hook', 
-            'language', 'layout', 'module', 'moduleproperty', 
+            'language', 'layout', 'menumanager', 'module', 'moduleproperty', 
             'page', 'platform', 'role', 
             'rolesright', 'site', 'siteprop', 'staticmodule', 
             'subscriber', 'theme', 'zone'

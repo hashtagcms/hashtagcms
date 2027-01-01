@@ -9,8 +9,6 @@
     <!-- Fonts -->
     <link href="https://fonts.googleapis.com/css?family=Nunito:200,600" rel="stylesheet" type="text/css">
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.amplitude.com/script/f161277b936cf071b24095fe5299094e.js"></script>
-    <script>window.amplitude.add(window.sessionReplay.plugin({ sampleRate: 1 })); window.amplitude.init('f161277b936cf071b24095fe5299094e', { "fetchRemoteConfig": true, "autocapture": { "attribution": true, "fileDownloads": true, "formInteractions": true, "pageViews": true, "sessions": true, "elementInteractions": true, "networkTracking": true, "webVitals": true, "frustrationInteractions": { "thrashedCursor": true, "errorClicks": true, "deadClicks": true, "rageClicks": true } } });</script>
     <style>
         code {
             border: 1px solid #e6e6e6;
@@ -82,29 +80,26 @@
     <div class="max-w-2xl mx-auto py-12 px-4 sm:px-6 lg:px-8 relative z-10" id="app">
         @php
             $siteInfo->domain = request()->getSchemeAndHttpHost();
+            // Counts installs: see resources/assets/js/installer/tracking.js. HASHTAGCMS_INSTALL_TRACKING=false turns it off.
+            $tracking = config('hashtagcms.installer.tracking', true) ? json_encode([
+                'amplitude' => 'f161277b936cf071b24095fe5299094e',
+                'google' => 'G-CQNZRL6S2G',
+                'version' => config('hashtagcmscommon.version'),
+            ]) : '';
         @endphp
         <site-installer data-site-info="{{json_encode($siteInfo)}}" data-is-installed="{{$isInstalled}}"
-            data-needs-db-setup="{{isset($needsDbSetup) && $needsDbSetup ? '1' : '0'}}"></site-installer>
+            data-needs-db-setup="{{isset($needsDbSetup) && $needsDbSetup ? '1' : '0'}}" data-tracking="{{$tracking}}"></site-installer>
+        @if($tracking !== '')
+            <p class="mt-6 text-center text-xs text-gray-500">
+                To count installs, this page tells the makers of HashtagCMS that it was opened, and this site's name, address
+                and version when the install finishes. Your own name, e-mail and password are not sent.
+                To turn this off, set <code>HASHTAGCMS_INSTALL_TRACKING=false</code> in <code>.env</code> and reload.
+            </p>
+        @endif
     </div>
     {{-- Before the assets are published (no "php artisan cms:install"), the script is served from the package. --}}
     <script async src="{{ file_exists(public_path('assets/hashtagcms/installer/js/installer.js')) ? asset('assets/hashtagcms/installer/js/installer.js') : url('install/installer.js') }}"></script>
 
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-CQNZRL6S2G"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag() { dataLayer.push(arguments); }
-        gtag('js', new Date());
-        gtag('config', 'G-CQNZRL6S2G');
-
-        gtag('event', 'site_installed', {
-            'site_name': window.location.href
-        });
-
-        amplitude.track('Site Installed', {
-            'site_name': window.location.href
-        });
-    </script>
 
 </body>
 

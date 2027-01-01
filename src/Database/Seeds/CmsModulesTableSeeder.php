@@ -48,7 +48,13 @@ class CmsModulesTableSeeder extends Seeder
             array('id' => '22', 'name' => 'Roles Rights', 'controller_name' => 'rolesright', 'display_name' => NULL, 'parent_id' => '5', 'sub_title' => 'Manage roles rights', 'icon_css' => 'fa fa-key', 'list_view_name' => NULL, 'edit_view_name' => NULL, 'position' => '24', 'created_at' => $date, 'updated_at' => $date, 'deleted_at' => NULL, 'menu_group' => 'HashtagCMS'),
             array('id' => '23', 'name' => 'Static Modules', 'controller_name' => 'staticmodule', 'display_name' => NULL, 'parent_id' => '13', 'sub_title' => 'Manage static module', 'icon_css' => 'fa fa-puzzle-piece', 'list_view_name' => NULL, 'edit_view_name' => NULL, 'position' => '16', 'created_at' => $date, 'updated_at' => $date, 'deleted_at' => NULL, 'menu_group' => 'HashtagCMS'),
 
-            //9 more module space for future use
+            //added in v3.1.6
+            array('id' => '24', 'name' => 'Category Properties', 'controller_name' => 'categoryproperty', 'display_name' => NULL, 'parent_id' => '18', 'sub_title' => 'Manage category properties', 'icon_css' => 'fa fa-tags', 'list_view_name' => NULL, 'edit_view_name' => NULL, 'position' => '32', 'created_at' => $date, 'updated_at' => $date, 'deleted_at' => NULL, 'menu_group' => 'HashtagCMS'),
+            array('id' => '25', 'name' => 'Category Property Mapping', 'controller_name' => 'categorypropertymapping', 'display_name' => NULL, 'parent_id' => '18', 'sub_title' => 'Manage which categories have a property', 'icon_css' => 'fa fa-link', 'list_view_name' => NULL, 'edit_view_name' => NULL, 'position' => '33', 'created_at' => $date, 'updated_at' => $date, 'deleted_at' => NULL, 'menu_group' => 'HashtagCMS'),
+
+            array('id' => '26', 'name' => 'Menu Manager', 'controller_name' => 'menumanager', 'display_name' => NULL, 'parent_id' => '13', 'sub_title' => 'Manage the menus of your website', 'icon_css' => 'fa fa-bars', 'list_view_name' => NULL, 'edit_view_name' => NULL, 'position' => '34', 'created_at' => $date, 'updated_at' => $date, 'deleted_at' => NULL, 'menu_group' => 'HashtagCMS'),
+
+            //5 more module space for future use
             array('id' => '32', 'name' => 'Pages Manager', 'controller_name' => 'homepage', 'display_name' => 'Homepage Manager', 'parent_id' => '0', 'sub_title' => 'Page manager', 'icon_css' => 'fa fa-file-code-o', 'list_view_name' => NULL, 'edit_view_name' => NULL, 'position' => '20', 'created_at' => NULL, 'updated_at' => $date, 'deleted_at' => NULL, 'menu_group' => 'HashtagCMS'),
             array('id' => '33', 'name' => 'Language', 'controller_name' => 'language', 'display_name' => NULL, 'parent_id' => '2', 'sub_title' => 'Manage languages', 'icon_css' => 'fa fa-language', 'list_view_name' => NULL, 'edit_view_name' => NULL, 'position' => '6', 'created_at' => $date, 'updated_at' => $date, 'deleted_at' => NULL, 'menu_group' => 'HashtagCMS'),
 

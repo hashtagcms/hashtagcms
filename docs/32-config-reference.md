@@ -14,6 +14,7 @@ publish keeps its default. `php artisan vendor:publish --tag=hashtagcms.config` 
 | `context` | string | `hashtagcms` | The fallback Site Context (`CONTEXT`). A request finds its site by the site's Domain first, then by `domains`, then this. |
 | `mail_fallback` | string | `mail` | `HASHTAGCMS_MAIL_FALLBACK`. `mail` sends through PHP's `mail()` when `MAIL_MAILER=smtp` but SMTP is not set up or cannot be reached, and replaces the `log` mailer in production (it would write reset links into the logs). `none` leaves Laravel's mail settings alone. |
 | `installer.claim_minutes` | int | `30` | `HTCMS_INSTALLER_CLAIM_MINUTES`. How long the browser installer's claim lasts unused. See [Installation](02-installation.md#step-6-install-from-the-terminal-or-the-browser). |
+| `installer.tracking` | bool | `true` | `HASHTAGCMS_INSTALL_TRACKING`. When `false`, the browser installer sends no install events. See [Install tracking](02-installation.md#install-tracking). |
 | `fe_resource_version` | string | empty | `FE_RESOURCE_VERSION`. Frontend asset version: replaces `%{version}%` in theme and category header/footer content and is added as `?v=` to CSS, JS and image helpers. Bump it with `php artisan cms:version-bump`. |
 | `blog_per_page` | int | `10` | Number of posts per page in blog modules. |
 | `more_categories_on_blog_listing` | array | `[]` | Extra category link rewrites listed with the blog (for example `['support']`). |
@@ -90,6 +91,7 @@ Configuration for Headless mode and External API loading.
 | `config_api` | string | URL | Endpoint for site configuration. |
 | `data_api` | string | URL | Endpoint for loading page data. |
 | `sitemap_api` | string | URL | Endpoint for the sitemap data (`sites/v1/sitemap`), used for `/sitemap.xml` in external API mode. |
+| `menus_api` | string | URL | Endpoint for the menus (`sites/v1/menus`), used by `htcms_get_menu()` in external API mode. |
 | `login_api` | string | URL | Endpoint for external user login. |
 | `logout_api` | string | URL | Endpoint for user logout. |
 | `user_me_api` | string | URL | Endpoint for user data. |
@@ -100,7 +102,7 @@ Configuration for Headless mode and External API loading.
 
 Each endpoint has its own env var (`HASHTAGCMS_CONFIG_API`, `HASHTAGCMS_DATA_API`, `HASHTAGCMS_LOGIN_API`,
 `HASHTAGCMS_LOGOUT_API`, `HASHTAGCMS_USER_ME_API`, `HASHTAGCMS_USER_PROFILE_UPDATE_API`, `HASHTAGCMS_PUBLISH_API`,
-`HASHTAGCMS_CONTACT_API`, `HASHTAGCMS_SUBSCRIBE_API`, `HASHTAGCMS_SITEMAP_API`); left out, it is built from `HASHTAGCMS_EXTERNAL_API_BASE_URL`.
+`HASHTAGCMS_CONTACT_API`, `HASHTAGCMS_SUBSCRIBE_API`, `HASHTAGCMS_SITEMAP_API`, `HASHTAGCMS_MENUS_API`); left out, it is built from `HASHTAGCMS_EXTERNAL_API_BASE_URL`.
 The three numbers are `HASHTAGCMS_EXTERNAL_SERVICE_TIMEOUT`, `HASHTAGCMS_EXTERNAL_CONFIG_CACHE_TTL` and
 `HASHTAGCMS_EXTERNAL_DATA_CACHE_TTL`.
 
@@ -166,6 +168,7 @@ Backend configuration.
 | `resource_dir` | `be/modern` | Resource directory relative to assets. |
 | `base_path` | `HASHTAGCMS_ADMIN_BASE_PATH`, default `/admin` | Where the admin panel lives, e.g. `HASHTAGCMS_ADMIN_BASE_PATH=/cms-admin`. Routes, links, the sign-in page and the guest redirect all follow it; `/admin` then answers 404. Run `php artisan config:clear` after changing it. |
 | `version` | `BE_RESOURCE_VERSION` | Admin asset version added as `?v=`. Bump it with `php artisan cms:version-bump --be`. |
+| `left_menu_width` | `HASHTAGCMS_ADMIN_LEFT_MENU_WIDTH`, default 200px | Since 3.1.6. Width of the open left menu, in pixels (`280`) or as a CSS length (`18rem`). If you have published this config file, add the key to it. |
 | `app_url` | `ADMIN_APP_URL`, else `APP_URL` | The admin's own address, when it differs from the site's. |
 | `media_path` | `/storage/media` | Public path of admin uploads. |
 | `records_per_page` | `20` | Rows per page in admin lists. |
@@ -210,6 +213,7 @@ Backend configuration.
 | `cache_load_data_mobile_ttl` | int | `14400` | TTL (seconds) for `sites/v1/load-data-mobile` cache (`HASHTAGCMS_CACHE_LOAD_DATA_MOBILE_TTL`). |
 | `cache_load_config_ttl` | int | `14400` | TTL (seconds) for `configs/v1/site-configs` cache (`HASHTAGCMS_CACHE_LOAD_CONFIG_TTL`). |
 | `cache_sitemap_ttl` | int | `3600` | TTL (seconds) for `sites/v1/sitemap` cache (`HASHTAGCMS_CACHE_SITEMAP_TTL`). |
+| `cache_menus_ttl` | int | `3600` | TTL (seconds) for `sites/v1/menus` cache; a change in Menu Manager clears it (`HASHTAGCMS_CACHE_MENUS_TTL`). |
 | `cache_header_include` | array | `x-api-secret`, `x-site`, `x-lang`, `x-platform`, `x-category`, `x-microsite` | Request headers that are part of the API cache key (`HASHTAGCMS_CACHE_HEADER_INCLUDE`). |
 | `throttle_login` | string | `throttle:10,1` | Rate limit for `public/user/v1/login`. |
 | `throttle_register` | string | `throttle:5,1` | Rate limit for `public/user/v1/register`. |

@@ -2,6 +2,10 @@
 
 namespace HashtagCms\Models;
 
+/**
+ * @property int $id
+ * @property string $name
+ */
 class Permission extends AdminBaseModel
 {
     protected $guarded = [];

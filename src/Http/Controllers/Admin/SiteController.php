@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use HashtagCms\Core\Helpers\Message;
 use HashtagCms\Models\Category;
+use HashtagCms\Models\CategoryCategoryProp;
 use HashtagCms\Models\CategoryLang;
 use HashtagCms\Models\CategorySite;
 use HashtagCms\Models\Country;
@@ -32,6 +33,7 @@ use HashtagCms\Models\StaticModuleContent;
 use HashtagCms\Models\StaticModuleContentLang;
 use HashtagCms\Models\Theme;
 use HashtagCms\Models\Zone;
+use HashtagCms\Services\SiteCloner\CategoryPropertyCopier;
 
 class SiteController extends BaseAdminController
 {
@@ -208,6 +210,7 @@ class SiteController extends BaseAdminController
             'Module Properties',
             'Themes',
             'Categories',
+            'Category Properties',
             'Site Properties'
         ];
 
@@ -331,6 +334,17 @@ class SiteController extends BaseAdminController
                 ];
                 break;
 
+            case 'categoryproperties':
+                $viewName = 'copier';
+                $selectedData = $this->categoryProperties($id);
+                $message = ($selectedData->count() > 0) ? 'Below properties are already available in your site.' : 'You can copy properties from desired site. Choose site option, select and click on Add Selected.';
+                //Because we are shwoing site to choose
+                $data = [
+                    'label' => 'CategoryProperties',
+                    'data' => ['allSites' => Site::with('lang')->get()],
+                    'message' => $message,
+                ];
+                break;
 
         }
 
@@ -452,6 +466,9 @@ class SiteController extends BaseAdminController
         }
         if ($denied = $this->siteAccessDenied($site_id)) {
             return $denied;
+        }
+        if (strtolower($removeWhat) === 'categoryproperties') {
+            return $this->removeCategoryProperties((int) $site_id, $ids);
         }
         //To make it more readable - let use switch.
 
@@ -645,6 +662,10 @@ class SiteController extends BaseAdminController
             return $denied;
         }
 
+        if (strtolower($copyWhat) === 'categoryproperties') {
+            return $this->copyCategoryProperties($fromSite, (int) $toSite_id);
+        }
+
         $resetId = true;
         $compareKey = 'alias';
         $withData = [];
@@ -817,6 +838,61 @@ class SiteController extends BaseAdminController
     }
 
     /**
+     * Which category of a site has which category property on which platform, as the Settings page lists it
+     *
+     * @param  int|string  $siteId
+     * @return \Illuminate\Support\Collection<int, array{id: int, name: string}>
+     */
+    private function categoryProperties($siteId): \Illuminate\Support\Collection
+    {
+        return CategoryCategoryProp::withoutGlobalScope(SiteScope::class)
+            ->with(['property', 'platform', 'category' => fn ($query) => $query->withoutGlobalScopes()->with('lang')])
+            ->where('site_id', '=', $siteId)->orderBy('category_id')->orderBy('platform_id')->orderBy('id')->get()
+            ->map(fn (CategoryCategoryProp $row) => ['id' => $row->id, 'name' => implode(' / ', [
+                $row->category->lang->name ?? $row->category->link_rewrite ?? 'Deleted category',
+                $row->platform->name ?? '-',
+                $row->property === null ? 'Deleted property' : $row->property->name.' = '.Str::limit($row->property->value, 60),
+            ])])->toBase();
+    }
+
+    /**
+     * Take category properties from the categories of one site. The properties themselves stay.
+     *
+     * @param  array<int|string>  $ids
+     * @return array<string, mixed>
+     */
+    private function removeCategoryProperties(int $siteId, array $ids): array
+    {
+        $rows = CategoryCategoryProp::withoutGlobalScope(SiteScope::class)->where('site_id', $siteId)->whereIn('id', $ids)->get();
+        DB::transaction(fn () => $rows->each->delete());
+        Site::clearConfigCache($siteId);
+
+        return ['deleted' => $rows->modelKeys(), 'skipped' => [], 'siteData' => $this->categoryProperties($siteId)];
+    }
+
+    /**
+     * All sites share the category properties: copying gives them to the same categories (by link_rewrite) of the site.
+     *
+     * @param  array<string, mixed>  $fromSite
+     * @return array<string, mixed>
+     */
+    private function copyCategoryProperties(array $fromSite, int $toSiteId): array
+    {
+        $ids = array_map('intval', array_column($fromSite['data'] ?? [], 'id'));
+        $result = (new CategoryPropertyCopier())->copyAssignments((int) ($fromSite['site_id'] ?? 0), $toSiteId, $ids);
+        $inserted = $result['copied'] !== [];
+        if ($inserted) {
+            Site::clearConfigCache($toSiteId);
+        }
+
+        return $result + [
+            'siteData' => $this->categoryProperties($toSiteId),
+            'inserted' => $inserted,
+            'message'  => $inserted ? '' : 'Nothing was copied. This site has no such category, or the category already has a property with that name on the platform.',
+        ];
+    }
+
+    /**
      * Get all sites
      *
      * @return Site[]|\Illuminate\Database\Eloquent\Collection
@@ -895,6 +971,10 @@ class SiteController extends BaseAdminController
                             $query->withoutGlobalScopes()->select('id', 'alias');
                         }
                     ])->where('site_id', '=', $site_id)->orderBy('module_id')->orderBy('platform_id')->get();
+                    break;
+
+                case 'categoryproperties':
+                    $data = $this->categoryProperties($site_id);
                     break;
             }
 

@@ -14,6 +14,7 @@ return [
     'cache_load_data_mobile_ttl'=>env('HASHTAGCMS_CACHE_LOAD_DATA_MOBILE_TTL', 14400), // 4 hours
     'cache_load_config_ttl'=>env('HASHTAGCMS_CACHE_LOAD_CONFIG_TTL', 14400), // 4 hours
     'cache_sitemap_ttl'=>env('HASHTAGCMS_CACHE_SITEMAP_TTL', 3600), // 1 hour
+    'cache_menus_ttl'=>env('HASHTAGCMS_CACHE_MENUS_TTL', 3600), // 1 hour; a change in Menu Manager shows at once
     'cache_header_include'=>env('HASHTAGCMS_CACHE_HEADER_INCLUDE', ['x-api-secret','x-site','x-lang','x-platform','x-category','x-microsite']),
     'throttle_contact' => 'throttle:2,1', // 2 requests per minute
     'throttle_subscribe' => 'throttle:2,1', // 2 requests per minute

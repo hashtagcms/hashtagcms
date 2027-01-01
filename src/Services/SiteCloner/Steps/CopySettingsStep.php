@@ -3,6 +3,7 @@
 namespace HashtagCms\Services\SiteCloner\Steps;
 
 use HashtagCms\Http\Controllers\Admin\SiteController;
+use HashtagCms\Services\SiteCloner\CategoryPropertyCopier;
 
 /**
  * Copy settings like modules, themes, categories, etc.
@@ -15,7 +16,8 @@ class CopySettingsStep
         'themes',
         'categories',
         'siteproperties',
-        'moduleproperties'
+        'moduleproperties',
+        'categoryproperties'
     ];
 
     /**
@@ -55,6 +57,17 @@ class CopySettingsStep
         int $targetSiteId,
         $controller
     ): array {
+        // Not a Site Settings tab: it also has to follow the copied categories.
+        if ($item === 'categoryproperties') {
+            $counts = app(CategoryPropertyCopier::class)->copy($sourceSiteId, $targetSiteId);
+
+            return [
+                'message' => "{$counts['copied']} {$item} copied and {$counts['ignored']} {$item} ignored",
+                'component' => $item,
+                'success' => true,
+            ] + $counts;
+        }
+
         $data = [
             'fromSite' => [
                 'site_id' => $sourceSiteId,

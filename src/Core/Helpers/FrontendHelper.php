@@ -59,6 +59,84 @@ if (!function_exists('htcms_get_header_menu_html')) {
     }
 }
 
+if (!function_exists('htcms_get_menu')) {
+
+    /**
+     * A menu made in Menu Manager (for example 'header'), in the current language and for the current platform: its
+     * published items in order, each with the items inside it. `link` is the path as typed, `url` the address to use
+     * in a page ('' when the item has no path). With $page, only the items for that page and those for every page.
+     * An item that needs a login is left out for a visitor who is not signed in. Empty when the site has no such
+     * menu. A site on the external API gets its menus from the menus API.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    function htcms_get_menu(string $group, ?string $page = null): array
+    {
+        $isExternal = app('HashtagCms')->useExternalApi();
+        $image = fn (string $file): string => $isExternal ? $file : (string) htcms_get_media($file); // the API's are full addresses
+        $withUrl = fn (array $item): array => array_merge($item, [
+            'url' => str_starts_with($item['link'], '/') ? htcms_get_path($item['link']) : $item['link'],
+            'icon' => $image($item['icon']),
+            'linkTagImage' => $image($item['linkTagImage']),
+        ]);
+
+        try {
+            $tree = $isExternal
+                ? (new \HashtagCms\Core\Main\MenuLoader())->fromApi((string) htcms_get_site_info('context'),
+                    (string) htcms_get_lang_info('isoCode'), (string) htcms_get_platform_info('linkRewrite'))[$group] ?? []
+                : \HashtagCms\Models\MenuManager::tree($group, htcms_get_site_id(), htcms_get_language_id(),
+                    (int) htcms_get_site_info('langId'), platformId: (int) htcms_get_platform_info('id'));
+        } catch (\Illuminate\Database\QueryException $e) {
+            // An app updated to 3.1.6 lacks a table until `php artisan migrate` has run; its pages must still open.
+            logger()->error('htcms_get_menu: ' . $e->getMessage());
+
+            return [];
+        }
+
+        return \HashtagCms\Core\Main\MenuLoader::shown($tree, $withUrl, $page,
+            fn (array $item): bool => ! $item['loginRequired'] || auth()->check());
+    }
+}
+
+if (!function_exists('htcms_get_module_html')) {
+
+    /**
+     * The HTML of one of this site's frontend modules, rendered through its theme view as on a page. Empty when there
+     * is no such module, when it fails (the reason is in the log), and when the site is loaded from an external API.
+     */
+    function htcms_get_module_html(string $alias): string
+    {
+        static $rendering = []; // a module that shows itself, such as a header whose menu has the header in it
+
+        if ($alias === '' || isset($rendering[$alias]) || app('HashtagCms')->useExternalApi()) {
+            return '';
+        }
+        $rendering[$alias] = true;
+        try {
+            $loader = app('HashtagCms')->moduleLoader();
+            $module = $loader->getModuleInfo($alias, false);
+            if ($module === null) {
+                return '';
+            }
+
+            return (string) app('HashtagCms')->layoutManager()->getParsedViewData([
+                'id' => $module->id,
+                'name' => $module->name,
+                'alias' => $module->alias,
+                'viewName' => $module->view_name,
+                'dataType' => $module->data_type,
+                'data' => $loader->getModuleData($module) ?? [],
+            ]);
+        } catch (\Throwable $e) {
+            logger()->error("htcms_get_module_html: $alias: " . $e->getMessage());
+
+            return '';
+        } finally {
+            unset($rendering[$alias]);
+        }
+    }
+}
+
 if (!function_exists('htcms_parse_string_for_view')) {
 
     /**
@@ -347,6 +425,17 @@ if (!function_exists('htcms_get_category_info')) {
     }
 }
 
+if (!function_exists('htcms_get_category_prop')) {
+
+    /**
+     * Get a category property of the current page's category, or $default when the category doesn't have it
+     */
+    function htcms_get_category_prop(string $name, ?string $default = null): ?string
+    {
+        return app('HashtagCmsInfoLoader')->getCategoryData()['categoryProps'][$name] ?? $default;
+    }
+}
+
 if (!function_exists('htcms_get_page_info')) {
 
     /**
@@ -512,6 +601,7 @@ if (!function_exists('htcms_get_site_props')) {
             'categoryId' => $categoryInfo['id'],
             'categoryName' => $categoryInfo['name'],
             'categoryLinkRewrite' => $categoryInfo['linkRewrite'],
+            'categoryProps' => $categoryInfo['categoryProps'] ?? [],
             'pageId' => $pageInfo['id'] ?? -1,
             'pageLinkRewrite' => $pageInfo['linkRewrite'] ?? '',
             'pageName' => $pageInfo['name'] ?? '',

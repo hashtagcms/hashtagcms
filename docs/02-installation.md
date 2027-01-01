@@ -210,6 +210,25 @@ instead.
 > To remove the browser installer altogether (for example on servers installed from the terminal), call
 > `HashtagCms::disableInstallation()` in your `AppServiceProvider`.
 
+#### Install tracking
+
+To count installs, the browser installer sends two events to the makers of HashtagCMS:
+
+| Event | When | What it has | Sent to |
+| :--- | :--- | :--- | :--- |
+| Installer Opened | `/install` opens (once per browser tab) | The edition (`php`) and version of HashtagCMS | Amplitude |
+| Site Installed | The install finishes | The site's address (such as `https://example.com`), whether that is a local address, the Site Name unless it is still "Hashtag CMS", and the edition (`php`) and version of HashtagCMS | Amplitude and Google Analytics |
+
+Nothing else from the form is sent: not the title, nor your name, e-mail or password. Clicks and forms are not recorded, and there is no
+session recording. Google's script is loaded only after the install finishes; like on any page that uses it, it sets
+its own cookies and sees the browser and its approximate location. `php artisan cms:install` sends nothing.
+
+To turn it off, add this to `.env` before you open `/install`:
+
+```ini
+HASHTAGCMS_INSTALL_TRACKING=false
+```
+
 ### Step 7: Access Admin Panel
 
 ```

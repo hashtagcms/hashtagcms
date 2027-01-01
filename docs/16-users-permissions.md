@@ -101,6 +101,8 @@ Some records hold HashtagCMS together, so the admin refuses to delete them and s
 | A site's default language, platform, theme and category | The site can't render without them. Choose another default for the site first. |
 | A theme that a category still uses | Give those categories another theme first. |
 | A hook that a module placement or a theme's skeleton still uses | Remove it from those first. |
+| A menu item that still has items inside it | Move or delete those first. |
+| A category property that categories of another site have | All sites share the properties. Edit it to take it from this site only. |
 | The core admin modules (Dashboard, Sites, CMS Modules, Authors, Roles, Roles Rights) and the menus that hold them | Without them you could lock yourself out of the admin. |
 | The site property `site_installed` | It keeps the installer closed. |
 

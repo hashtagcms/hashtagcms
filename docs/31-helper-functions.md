@@ -37,6 +37,15 @@ Get path for Image file in current theme.
 
 ### Layout & Content
 
+#### `htcms_get_menu(string $group, ?string $page = null): array`
+Since 3.1.6. A menu made in [Menu Manager](51-menu-manager.md), for example `htcms_get_menu('header')`: its published items
+with `id`, `name`, `link`, `url`, `child` (the items inside it) and the other fields listed in
+[Show a menu in a theme](51-menu-manager.md#show-a-menu-in-a-theme). With `$page`, only the items for that page and those
+for every page. Empty when the site has no such menu. On a frontend that uses the external API, the menus come from it.
+
+#### `htcms_get_module_html(string $alias): string`
+Since 3.1.6. The HTML of one of the site's modules, rendered through its theme view. Empty when there is no such module.
+
 #### `htcms_get_header_menu(string $active = ''): array`
 Get header menu structure as array.
 
@@ -83,6 +92,10 @@ Get current Platform information.
 #### `htcms_get_category_info(?string $key = null): mixed`
 Get current Category information.
 
+#### `htcms_get_category_prop(string $name, ?string $default = null): ?string`
+Since 3.1.6. Get the value of one of the current category's [properties](08-categories.md#category-properties) (translated to the current
+language if it has a translation), or `$default` when the category doesn't have it.
+
 #### `htcms_get_page_info(?string $key = null): mixed`
 Get current Page information.
 
@@ -91,6 +104,7 @@ Get current Theme information.
 
 #### `htcms_get_site_props(bool $asJson = false): string|array`
 Get all site properties (IDs, names, context) for frontend use (e.g. React/Vue).
+Since 3.1.6 it has `categoryProps` too: the current category's [properties](08-categories.md#category-properties).
 
 #### `htcms_get_shared_data(string $module_alias = ''): mixed`
 Get data from a shared module.
@@ -120,7 +134,7 @@ site's default language and platform). Without `$path` it is the page being view
 Breadcrumb of the current category and page.
 
 #### `htcms_get_config_data(?string $key = null): mixed`
-The current site's config (the same data as the `site-configs` API).
+The current site's config (the same data as the `site-configs` API, for the site's default language and platform).
 
 #### `htcms_render_content(?string $content, array $data = []): string`
 Runs CMS content through `Blade::render()`, so `{{ }}` and `@if` in it work. It runs PHP written in the content: use

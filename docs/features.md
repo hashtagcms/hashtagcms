@@ -190,6 +190,7 @@ This document provides a comprehensive list of all features available in Hashtag
 - ✅ Header/footer content
 - ✅ Body content management
 - ✅ Menu generation
+- ✅ Menu Manager (header, footer and your own menus)
 
 ---
 
@@ -399,6 +400,7 @@ This document provides a comprehensive list of all features available in Hashtag
 ### Console Commands
 - ✅ `cms:install` - Install HashtagCMS
 - ✅ `cms:install-unlock` - Free the browser installer
+- ✅ `cms:start` - Start the development server on the host and port in `APP_URL`
 - ✅ `cms:packages-register` - Register a package added after the install
 - ✅ `cms:language-install` - Add languages to a site
 - ✅ `cms:module` - Interactive admin module wizard

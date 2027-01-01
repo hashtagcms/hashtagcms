@@ -28,6 +28,7 @@ This is the heart of the system. Instead of hard links, HashtagCMS uses pivot ta
 
 *   **`lang_site` & `platform_site`**: Determines which languages and platforms are enabled for a specific site.
 *   **`category_site`**: Links a Category to a Site/Platform combination and assigns a **Theme**.
+*   **`category_category_props`**: Gives a category property (`category_props`, shared by all sites, with optional translations in `category_prop_langs`) to a Category on a Site/Platform combination.
 *   **`module_site`**: The most critical configuration table. It maps:
     `Site` + `Platform` + `Category` + `Hook` + `Module`.
     *   **Logic**: *"On Site A, for the Web Platform, in the Products Category, put the 'Price Filter Module' into the 'Left Column Hook' at Position 1."*

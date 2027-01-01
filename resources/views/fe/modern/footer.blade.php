@@ -21,6 +21,34 @@
 
             <!-- Links -->
             <div>
+                {{-- The "footer" menu of Menu Manager: an item with others inside it is a heading --}}
+                @php $footerMenu = htcms_get_menu('footer'); @endphp
+                @if (count($footerMenu) > 0)
+                    <ul class="space-y-3">
+                        @foreach ($footerMenu as $item)
+                            @php $moduleHtml = $item['type'] === 'module' ? htcms_get_module_html($item['moduleAlias']) : ''; @endphp
+                            <li>
+                                @if (count($item['child']) > 0 || $moduleHtml !== '')
+                                    <h5 class="text-xs font-bold mb-6 text-slate-900 uppercase tracking-widest">@include('hashtagcms::fe.modern.menu-label', ['item' => $item])</h5>
+                                    {!! $moduleHtml !!}
+                                    <ul class="space-y-3 mb-6">
+                                        @foreach ($item['child'] as $child)
+                                            <li>
+                                                @if ($child['type'] === 'module')
+                                                    {!! htcms_get_module_html($child['moduleAlias']) !!}
+                                                @else
+                                                    <a class="text-slate-500 hover:text-slate-900 transition-colors text-sm" href="{{ $child['url'] }}">@include('hashtagcms::fe.modern.menu-label', ['item' => $child])</a>
+                                                @endif
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                @elseif ($item['url'] !== '')
+                                    <a class="text-slate-500 hover:text-slate-900 transition-colors text-sm" href="{{ $item['url'] }}">@include('hashtagcms::fe.modern.menu-label', ['item' => $item])</a>
+                                @endif
+                            </li>
+                        @endforeach
+                    </ul>
+                @else
                 <h5 class="text-xs font-bold mb-6 text-slate-900 uppercase tracking-widest">{{ htcms_trans('hashtagcms::links.resources') }}</h5>
                 <ul class="space-y-3">
                     <li><a class="text-slate-500 hover:text-slate-900 transition-colors text-sm"
@@ -29,6 +57,7 @@
                     </li>
                     <li><a class="text-slate-500 hover:text-slate-900 transition-colors text-sm" href="#">{{ htcms_trans('hashtagcms::links.theme_setup') }}</a></li>
                 </ul>
+                @endif
             </div>
 
             <div>

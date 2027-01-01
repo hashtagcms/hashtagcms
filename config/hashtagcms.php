@@ -20,6 +20,9 @@ return [
     'mail_fallback' => env('HASHTAGCMS_MAIL_FALLBACK', 'mail'),
     'installer' => [
         'claim_minutes' => (int) env('HTCMS_INSTALLER_CLAIM_MINUTES', 30),
+        // The browser installer tells the makers of HashtagCMS that it was opened, and the site's name, address and
+        // version when the install finishes. false sends nothing.
+        'tracking' => (bool) env('HASHTAGCMS_INSTALL_TRACKING', true),
     ],
     'info' => [
         'view_folder' => 'hashtagcms::fe',
@@ -122,6 +125,7 @@ return [
         'config_api' => env('HASHTAGCMS_CONFIG_API', env('HASHTAGCMS_EXTERNAL_API_BASE_URL') . '/api/hashtagcms/public/configs/v1/site-configs'),
         'data_api' => env('HASHTAGCMS_DATA_API', env('HASHTAGCMS_EXTERNAL_API_BASE_URL') . '/api/hashtagcms/public/sites/v1/load-data'),
         'sitemap_api' => env('HASHTAGCMS_SITEMAP_API', env('HASHTAGCMS_EXTERNAL_API_BASE_URL') . '/api/hashtagcms/public/sites/v1/sitemap'),
+        'menus_api' => env('HASHTAGCMS_MENUS_API', env('HASHTAGCMS_EXTERNAL_API_BASE_URL') . '/api/hashtagcms/public/sites/v1/menus'),
         'login_api' => env('HASHTAGCMS_LOGIN_API', env('HASHTAGCMS_EXTERNAL_API_BASE_URL') . '/api/hashtagcms/public/user/v1/login'),
         'logout_api' => env('HASHTAGCMS_LOGOUT_API', env('HASHTAGCMS_EXTERNAL_API_BASE_URL') . '/api/hashtagcms/user/v1/logout'),
         'user_me_api' => env('HASHTAGCMS_USER_ME_API', env('HASHTAGCMS_EXTERNAL_API_BASE_URL') . '/api/hashtagcms/user/v1/me'),

@@ -56,7 +56,10 @@ trait Downloader
                 //Children keys
                 foreach ($dataWith as $dKey => $dVal) {
                     $childKey = $dVal;
-                    $currentRec = $firstRec[$dVal];
+                    // The first record may have no such relation (no text in this language, no parent): use one that has it.
+                    $currentRec = $firstRec[$dVal]
+                        ?? $data->first(fn ($record) => ($record->getRelations()[$dVal] ?? null) !== null)?->getRelation($dVal)->toArray()
+                        ?? [];
                     foreach ($currentRec as $key => $val) {
                         if ($key != 'deleted_at' && $key != 'created_at' && $key != 'updated_at' && $key != 'id') {
                             array_push($fields, $childKey.'.'.$key);

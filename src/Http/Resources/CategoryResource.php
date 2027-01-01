@@ -65,6 +65,10 @@ class CategoryResource extends JsonResource
             $reseouce['position'] = $this->siteWise->position;
             $reseouce['cacheCategory'] = $this->siteWise->cache_category;
         }
+        // Only the page's own category has them (load-data); lists of categories don't.
+        if (isset($this->categoryProps)) {
+            $reseouce['categoryProps'] = $this->categoryProps;
+        }
 
         return $reseouce;
     }

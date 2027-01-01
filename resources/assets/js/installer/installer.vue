@@ -183,12 +183,16 @@
 <script setup>
     import { ref, reactive, computed, onMounted } from 'vue';
     import Form from "../helpers/form";
+    import { trackOpened, trackInstalled } from "./tracking";
 
     const props = defineProps({
         dataSiteInfo:     String,
         dataIsInstalled:  [String, Number],
         dataNeedsDbSetup: [String, Number],
+        dataTracking:     String, // empty when HASHTAGCMS_INSTALL_TRACKING is off
     });
+
+    const tracking = props.dataTracking ? JSON.parse(props.dataTracking) : null;
 
     // -----------------------------------------------------------------------
     // Core state
@@ -388,6 +392,9 @@
                     siteInfo.value     = response.siteInfo;
                     setupWarnings.value = response.setupWarnings || [];
                     showLoader(false);
+                    if (isInstalled.value) {
+                        trackInstalled(tracking, response.siteInfo?.name);
+                    }
                 }
             })
             .catch(response => showError(response));
@@ -395,6 +402,7 @@
 
     onMounted(() => {
         initForm();
+        trackOpened(tracking);
         // If the backend flagged that tables are missing, kick off setup immediately.
         if (needsDbSetup.value) {
             runDbSetup();

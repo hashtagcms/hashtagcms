@@ -1,6 +1,6 @@
 {
   "name": "hashtagcms",
-  "version": "3.1.5",
+  "version": "3.1.6",
   "description": "Hashtag CMS, Use it as Headless CMS or Bundled, API enabled, Admin Panel, Multisite, Multi-platform, Multilingual.",
   "main": "app.js",
   "directories": {
@@ -38,7 +38,7 @@
   },
   "dependencies": {
     "@hashtagcms/admin-sdk": "2.0.0",
-    "@hashtagcms/admin-ui-kit": "2.1.3",
+    "@hashtagcms/admin-ui-kit": "2.1.4",
     "@hashtagcms/web-sdk": "2.0.0",
     "@hashtagcms/web-ui-kit": "2.0.0",
     "axios": "1.22.0",
@@ -62,10 +62,9 @@
     "copy-webpack-plugin": "14.0.0",
     "cross-env": "7.0.3",
     "css-loader": "7.1.2",
-    "cssnano": "7.0.6",
-    "lightningcss-darwin-arm64": "^1.33.0",
+    "cssnano": "^10.3.0",
     "mini-css-extract-plugin": "2.10.1",
-    "postcss": "8.5.34",
+    "postcss": "8.5.35",
     "postcss-loader": "8.2.1",
     "sass": "1.98.0",
     "sass-loader": "16.0.5",
@@ -76,5 +75,8 @@
     "webpack-cli": "6.0.1",
     "webpack-dev-server": "6.1.0",
     "webpack-merge": "6.0.1"
+  },
+  "optionalDependencies": {
+    "lightningcss-darwin-arm64": "^1.33.0"
   }
 }

@@ -52,6 +52,7 @@ HashtagCMS reuses a few everyday words with a precise meaning. These are the one
 11. [Themes](11-themes.md)
 12. [Media](12-media.md) - Uploads, galleries and allowed file types
 34. [Festivals](34-festivals.md) - Seasonal theming
+51. [Menu Manager](51-menu-manager.md) - The header, footer and other menus of the website
 39. [Content Scheduling](39-content-scheduling.md) - Publish and unpublish on a date
 
 ### Headless and API

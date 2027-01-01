@@ -69,6 +69,7 @@ class CacheKeys
     public const LOAD_DATA = 'load_data';
     public const BLOG_LATESTS = 'blog_latests';
     public const SITEMAP = 'sitemap';
+    public const MENUS = 'menus';
 
     // Internal Keys — always use with RedisCacheManager::getInternalPrefix() / getDatabasePrefix() / getExternalSourcePrefix()
     public const SITE_CONFIG = 'site_config'; // singular — used by SiteConfigResolver & Site model
@@ -76,6 +77,7 @@ class CacheKeys
     public const EXTERNAL_DATA = 'external_data';
     public const EXTERNAL_BLOG = 'external_blog';
     public const EXTERNAL_SITEMAP = 'external_sitemap';
+    public const EXTERNAL_MENUS = 'external_menus';
     public const CLONE_JOB = 'clone_job';
     // Previously 'cms_permissions_boot' — prefix now supplied by getInternalPrefix(), value must not repeat it
     public const CMS_PERMISSIONS_BOOT = 'permissions_boot';
