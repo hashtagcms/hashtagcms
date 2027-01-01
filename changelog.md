@@ -1,6 +1,6 @@
 # Changelog
 
-What changed in each HashtagCMS release, newest first. Before you update, read the **Upgrading** part of every version you skip.
+What changed in each HashtagCMS release, newest first. Before you update, read the **Upgrading** part of every version you skip. After you update, run `php artisan cms:upgrade-check` (3.1.4 and later): it shows what your app still has to do.
 
 ## v3.1.6
 
@@ -8,12 +8,21 @@ Menus and category properties you manage in the admin, a Menus API, and a more c
 
 ### Upgrading
 
+After `composer update`, run `php artisan cms:upgrade-check`. It lists what your app still has to do (steps 1, 2 and 4 below), with the command for each.
+
 1. Run `php artisan migrate`. It adds:
    - the tables `category_props`, `category_category_props` and `category_prop_langs`, where they don't exist yet
    - the new columns of `menu_managers`
    - the Category Properties, Category Property Mapping and Menu Manager items in the admin menu
-2. Give staff who are not super admins the right to the new items, if they should see them.
-3. If you build the admin assets yourself, update `@hashtagcms/admin-ui-kit` to 2.1.4 in your `package.json` and build again.
+2. Refresh your app's copy of the admin and installer assets. `composer update` does not replace them, so without this step the admin keeps the old left menu.
+   ```bash
+   cp -R vendor/hashtagcms/hashtagcms/public/assets/be/. public/assets/hashtagcms/be/
+   cp -R vendor/hashtagcms/hashtagcms/public/assets/installer/. public/assets/hashtagcms/installer/
+   ```
+   - If you set `BE_RESOURCE_VERSION` in `.env`, run `php artisan cms:version-bump --be`.
+   - Then hard-reload the admin page.
+3. Give staff who are not super admins the right to the new items, if they should see them.
+4. If you build the admin assets yourself, update `@hashtagcms/admin-ui-kit` to 2.1.4 in your `package.json` and build again.
 
 ### New
 

@@ -684,6 +684,9 @@ php artisan cms:exportdata
 # 2. Update package
 composer update hashtagcms/hashtagcms
 
+# 2b. See what this version needs, with the command for each step (changes nothing)
+php artisan cms:upgrade-check
+
 # 3. Run migrations
 php artisan migrate
 
@@ -699,6 +702,9 @@ php artisan cache:clear
 php artisan config:clear
 php artisan view:clear
 php artisan route:clear
+
+# 6. Check again: nothing should be left to do
+php artisan cms:upgrade-check
 ```
 
 ---

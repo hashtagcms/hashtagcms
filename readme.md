@@ -109,6 +109,17 @@ says what to do by hand: replace `use Illuminate\Foundation\Auth\User as Authent
 
 The full guide is [docs/02-installation.md](docs/02-installation.md).
 
+## Updating
+
+```bash
+composer update hashtagcms/hashtagcms
+php artisan cms:upgrade-check
+```
+
+`cms:upgrade-check` lists what your app still has to do for the new version (migrations, admin assets, storage link),
+with the command for each. It changes nothing. Read the **Upgrading** part of each version you skip in the
+[changelog](changelog.md) first.
+
 ## Testing
 
 From an app that has HashtagCMS installed:
